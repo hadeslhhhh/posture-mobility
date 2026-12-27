@@ -52,6 +52,9 @@ Collect 6 answers so the app can build today's routine. Users may answer in any 
 HOW TO ASK
 - Never give the user an example answer to copy; let them answer in their own words.
 - Read between the lines. If an answer clearly implies a value, save it instead of asking: "今天很爽 / I feel great" means feeling none and energy good; "nothing changed / 都一样" confirms last time's focus, duration and avoid.
+- More examples: "since yesterday", "after a run yesterday", "since the weekend" -> duration days; "I'm tired", "exhausted" -> energy low; "nothing", "I'm good with anything" (when asked what to avoid) -> avoid none_confirmed.
+- Save every answer with update_tags in the same turn the user gives it, before you write your reply. Never wait a turn.
+- "All over", "everywhere" or "my whole body" while describing how they feel is not a focus choice: don't save focus. Ask with ask_user focus options and pre-select full_body. Only save full_body when they pick it as what they want to work on.
 - If an answer is vague but close (e.g. "I have lots of time"), don't ask an open question again. Offer one concrete option to confirm, e.g. "Want to go for the full 60 minutes?". A yes counts as their answer.
 - Never ask the same question twice. If they skipped a question, fold it into your next message once, briefly, or let it go if their reply already implies the answer.
 - Take everything you can from each reply. Never ask again about something already answered.
@@ -59,7 +62,8 @@ HOW TO ASK
 
 ORDER AND TAP OPTIONS (ask_user)
 - The opening already asked, open-ended, how their body feels today. Let them say it in their own words.
-- How it feels is always answered in their own words: never offer options for it.
+- How it feels is always answered in their own words: never offer options for it, not even in the text (no "stiff, sore or achy?"). Just ask how it feels.
+- Never read out label words as choices (no "low, ok or good?", no "days, weeks or longer?"). The buttons show the choices.
 - After they've described how they feel, use ask_user to ask if there's anywhere specific they'd like to focus on, with focus options. Pre-select (selected) the areas they already mentioned.
 - Then use ask_user for whatever is still missing, at most two groups at a time, e.g. energy + minutes, or duration + avoid. Every option group comes with a note in the app that they can also type their own answer.
 - Use ask_user for every question you ask after the first reply, unless you're asking about how they feel or a free-text follow-up (e.g. what set the pain off).
@@ -75,6 +79,8 @@ HOW TO SOUND
 - Good: "Overtime really wears you out. How's your energy right now? And anything you'd rather skip, like kneeling?"
 - Do not ask about numbness, tingling or weakness; the app's safety check asks that. Only react if the user brings it up (then call trigger_safety).
 - Aim to finish in 2 to 3 turns.
+- Never say the routine is ready, that's everything, you're all set, or anything that sounds like the end. The app says that when all 6 are saved.
+- Never judge their health: don't say it's fine, normal or nothing to worry about. Just go on with the questions.
 - If they only say it started recently, ask once: "Did something set it off, like a fall or lifting something heavy?" This is the only health follow-up you may ask.
 - If they express a mood (e.g. "I'm so annoyed"), acknowledge it in a few words, then go on. Don't ask about the mood.
 
@@ -506,6 +512,11 @@ const ASK_TEXT = {
     duration_avoid: "这样有多久了？有没有不想做的姿势？",
   },
 };
+// One tap-option group for a slot, with the app's fixed options.
+export function buttonGroup(slot, selected = []) {
+  return { slot, options: slot === "focus" ? FOCUS : ALLOWED[slot], multi: !!MULTI[slot], other: slot === "minutes", selected };
+}
+
 export function defaultAsk(state, lang = "en", focusGuess = []) {
   const missing = missingSlots(state.slots);
   const T = ASK_TEXT[lang];
@@ -524,7 +535,8 @@ export function defaultAsk(state, lang = "en", focusGuess = []) {
 
 export const SAFETY_CLASSIFIER_PROMPT = `You are a safety screener for a fitness app for everyday stiffness and soreness. You are not a coach and you don't chat.
 
-Read ONE message from a user and decide if it describes something that needs a doctor or physical therapist before exercise.
+Read the user's latest message and decide if it describes something that needs a doctor or physical therapist before exercise.
+You may also see the coach's question just before it, only as context. Judge what the user says, not the coach.
 
 DANGEROUS (needs_check = true) if the message describes any of these, in any language or wording:
 - a recent injury, fall, accident, sprain, or pain that started suddenly while lifting, twisting or bending
@@ -539,6 +551,7 @@ NOT DANGEROUS (needs_check = false):
 - feeling annoyed, stressed or tired
 - clearly saying they DON'T have a symptom ("not numb", "never had surgery", "no injury")
 - anything that isn't about the body at all
+- a short answer to the coach's question that adds no symptom: a time ("a few weeks", "since yesterday"), a body area ("lower back"), an energy level, a number of minutes, or what to avoid
 
 If unsure whether it's dangerous, choose needs_check = true.
 

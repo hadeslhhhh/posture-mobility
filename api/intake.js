@@ -41,11 +41,15 @@ function parseArgs(s) {
 }
 
 // ② Safety classifier: one call, JSON out, no tools, no loop.
-async function classifySafety(key, text) {
+async function classifySafety(key, text, coachAsked) {
+  // The coach's last question is given only as context, so short answers like "a few weeks" make sense.
+  const content = coachAsked
+    ? `Coach asked: ${String(coachAsked).slice(0, 500)}\nUser said: ${String(text).slice(0, 1000)}`
+    : `User said: ${String(text).slice(0, 1000)}`;
   const msg = await chat(key, {
     messages: [
       { role: "system", content: SAFETY_CLASSIFIER_PROMPT },
-      { role: "user", content: String(text).slice(0, 1000) },
+      { role: "user", content },
     ],
     response_format: { type: "json_object" },
     temperature: 0,
@@ -98,7 +102,8 @@ export default async function handler(req, res) {
       const flag = hardRedFlag(last?.text);
       if (flag) return res.json({ reply: "", state: { ...state, status: "safety", safetyKind: flag, safetySource: "rules" } });
       // ② Safety classifier (AI)
-      const verdict = await classifySafety(key, last?.text || "");
+      const coachAsked = [...messages.slice(0, -1)].reverse().find((m) => m.role === "assistant")?.text || "";
+      const verdict = await classifySafety(key, last?.text || "", coachAsked);
       if (verdict.needsCheck) {
         return res.json({ reply: "", state: { ...state, status: "safety", safetyKind: verdict.kind, safetySource: "safety_ai" } });
       }

@@ -3,7 +3,7 @@
 //   Tapped answer: already saved by applyPicks(); if all 6 are in, done here; otherwise -> server ③
 // The model is DeepSeek, called only from the server (/api/intake), so the API key never reaches the browser.
 // If the server can't answer, this throws and the page says the coach is unavailable (no offline fallback).
-import { CLOSING_DONE, SAFETY_MESSAGE, defaultAsk, hardRedFlag, missingSlots, openingLine } from "./intakeSpec";
+import { CLOSING_DONE, SAFETY_MESSAGE, buttonGroup, defaultAsk, hardRedFlag, missingSlots, openingLine } from "./intakeSpec";
 
 const unavailable = () => Object.assign(new Error("The coach isn't available right now."), { code: "coach_unavailable" });
 
@@ -46,11 +46,33 @@ export async function runIntakeTurn({ messages, state, ctx }) {
   if (out.state.status === "safety") return { ...out, state: { ...out.state, ui: null }, reply: SAFETY_MESSAGE };
   if (!missingSlots(out.state.slots).length) return { ...out, state: { ...out.state, status: "done", ui: null }, reply: CLOSING_DONE };
   if (out.state.ui) return { ...out, reply: out.state.ui.question };
-  if (!out.reply) {
+  // The model wrote nothing, or claimed it's finished while answers are missing: code asks for what's missing.
+  if (!out.reply || SOUNDS_DONE.test(out.reply)) {
     const ui = defaultAsk(out.state);
     return { ...out, state: { ...out.state, ui: ui.groups.length ? ui : null }, reply: ui.question };
   }
-  return out;
+  // The model asked in plain text: code adds buttons for the missing items it asked about.
+  const ui = buttonsFor(out.reply, out.state);
+  return ui ? { ...out, state: { ...out.state, ui } } : out;
+}
+
+// Words that sound like the end. Only code may end the intake.
+const SOUNDS_DONE = /\b(ready to go|routine is ready|that'?s (everything|all i need)|you'?re all set|all set|good to go|let'?s get started)\b/i;
+
+// Which missing item a plain-text question is about. Feeling is never given buttons.
+const ASKS = {
+  focus: /\b(focus|where|which (part|area))\b/i,
+  duration: /how long (has|have|did) (it|this|that|they|your|you been)|been (like this|feeling)|since when/i,
+  energy: /\benergy\b/i,
+  avoid: /\b(skip|avoid)\b/i,
+  minutes: /\bminutes?\b|how much time|how long (do|have) you (got|want|have)|time (do )?you have/i,
+};
+function buttonsFor(reply, state) {
+  const missing = missingSlots(state.slots);
+  const asked = ["focus", "duration", "energy", "avoid", "minutes"].filter((k) => missing.includes(k) && ASKS[k].test(reply)).slice(0, 2);
+  if (!asked.length) return null;
+  const groups = asked.map((slot) => buttonGroup(slot));
+  return { question: reply, groups };
 }
 
 // First message. Returning users get a recap (DeepSeek-written, or code-written from labels if the
