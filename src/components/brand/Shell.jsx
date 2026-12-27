@@ -18,9 +18,9 @@ export default function Shell({ children, step = 0, wide = false, hideProgress =
             <Mark className="h-7 w-7" />
             <span className="text-[13px] font-extrabold tracking-tight">Posture &amp; Mobility</span>
           </Link>
-          {!hideProgress && (
+          {!hideProgress && step > 0 && (
             <span className="rounded-full border border-brand-ink/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-slate">
-              {step === 0 ? "No account needed" : `Step ${step + 1} · ${STEPS[step]}`}
+              {`Step ${step + 1} · ${STEPS[step]}`}
             </span>
           )}
         </div>

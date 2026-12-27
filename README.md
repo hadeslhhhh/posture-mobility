@@ -19,7 +19,7 @@ npm run dev
    - `DEEPSEEK_API_KEY` (needed for the AI chat): create one at platform.deepseek.com. Note: DeepSeek processes and stores API data in China and its policy says it is not designed for sensitive personal data, so use it for testing only and switch providers before real users.
    - `DEEPSEEK_MODEL` (optional): defaults to `deepseek-chat`.
    - `VITE_ACCESS_FORM_ENDPOINT`: where equipment access requests go (for example a free Formspree form, which emails you). Without it, the form shows the thank-you message but sends nothing.
-   - `VITE_HARDWARE_CODE`: the code that unlocks the equipment preview (default `HW-PREVIEW`). This is a showcase gate only; send truly confidential material after the NDA is signed.
+   - `HARDWARE_CODE` (server only, no `VITE_` prefix): the code that unlocks the equipment section. It's checked in `api/hardware.js` and never ships in the website's code. Without it, no code works.
 
 ## Where things live
 

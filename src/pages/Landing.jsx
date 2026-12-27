@@ -50,7 +50,7 @@ export default function Landing() {
             <p className="mt-2 text-[12.5px] leading-relaxed text-brand-slate">
               {isReturning
                 ? `You've done ${history.length} session${history.length > 1 ? "s" : ""} here. A quick check-in, then today's routine.`
-                : "Pick up where you left off."}
+                : "Start with a short chat about how your body feels today."}
             </p>
             <ActionButton className="mt-4" onClick={begin}>
               Start today's session
@@ -105,7 +105,7 @@ export default function Landing() {
             </ActionButton>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-brand-slate/80">
               <Lock className="h-3 w-3" strokeWidth={2.4} />
-              No sign-up, no email, no account.
+              No sign-up or account needed.
             </p>
           </>
         )}

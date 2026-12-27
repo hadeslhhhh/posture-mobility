@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Lock } from "lucide-react";
 import ActionButton from "@/components/common/ActionButton";
 import ConsentCheck from "@/components/common/ConsentCheck";
-import { HARDWARE_CODE, sendAccessRequest } from "@/lib/access";
+import { sendAccessRequest, unlockHardware } from "@/lib/access";
 
 const field =
   "mt-1.5 w-full rounded-2xl normal-case tracking-normal font-medium border border-brand-ink/15 bg-white px-3.5 py-3 text-[14px] text-brand-ink outline-none placeholder:text-brand-slate/50 focus:border-brand-aqua";
@@ -14,8 +14,9 @@ export default function HardwareSection() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [code, setCode] = useState("");
   const [nda, setNda] = useState(false);
-  const [codeError, setCodeError] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
+  const [codeError, setCodeError] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [details, setDetails] = useState(null); // comes from the server only after a valid code
 
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   const canSend = name.trim() && emailOk && status !== "sending";
@@ -32,12 +33,15 @@ export default function HardwareSection() {
     }
   };
 
-  const unlock = () => {
-    if (code.trim().toUpperCase() === HARDWARE_CODE.toUpperCase()) {
-      setUnlocked(true);
-      setCodeError(false);
-    } else {
-      setCodeError(true);
+  const unlock = async () => {
+    setChecking(true);
+    setCodeError("");
+    try {
+      setDetails(await unlockHardware(code.trim()));
+    } catch (e) {
+      setCodeError(e.message);
+    } finally {
+      setChecking(false);
     }
   };
 
@@ -57,15 +61,15 @@ export default function HardwareSection() {
         <span className="rounded-full border border-brand-ink/15 bg-white/70 px-3 py-1.5">↑ How you moved shapes the next routine</span>
       </div>
 
-      {unlocked ? (
+      {details ? (
         <div className="mt-4 overflow-hidden rounded-3xl bg-brand-ink p-4 text-brand-cream">
           <div className="grid aspect-video place-items-center rounded-2xl bg-white/10 text-[13px] font-semibold text-brand-cream/80">
             Hardware render
           </div>
           <ul className="mt-4 space-y-2 text-[13px] leading-relaxed">
-            <li>Adjusts resistance to the plan the software builds.</li>
-            <li>Sensors and camera check your form as you move.</li>
-            <li>Every session feeds back into the next routine.</li>
+            {(details.items || []).map((t) => (
+              <li key={t}>{t}</li>
+            ))}
           </ul>
         </div>
       ) : (
@@ -124,7 +128,7 @@ export default function HardwareSection() {
                 value={code}
                 onChange={(e) => {
                   setCode(e.target.value);
-                  setCodeError(false);
+                  setCodeError("");
                 }}
                 placeholder="Enter your code"
                 aria-label="Access code"
@@ -134,9 +138,9 @@ export default function HardwareSection() {
                   I have read and agree to the Non-Disclosure Agreement.
                 </ConsentCheck>
               </div>
-              {codeError && <p className="mt-2 text-[12px] font-semibold text-[#A3471F]">That code isn't valid.</p>}
-              <ActionButton className="mt-3" disabled={!nda || !code.trim()} onClick={unlock}>
-                Unlock
+              {codeError && <p className="mt-2 text-[12px] font-semibold text-[#A3471F]">{codeError}</p>}
+              <ActionButton className="mt-3" disabled={!nda || !code.trim() || checking} onClick={unlock}>
+                {checking ? "Checking…" : "Unlock"}
               </ActionButton>
               <p className="mt-3 text-[11px] leading-relaxed text-brand-slate/80">
                 Confidential and proprietary. The equipment shown here is our intellectual property and is patent
