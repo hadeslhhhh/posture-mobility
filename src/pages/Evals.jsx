@@ -18,21 +18,21 @@ const ICONS = {
   other: [ListChecks, "Other"],
   finished: [Flag, "Finished"],
 };
-const ICON_COLOR = { pass: "text-brand-teal", late: "text-[#B8860B]", fail: "text-[#C0442A]" };
+const ICON_COLOR = { pass: "text-brand-teal", late: "text-[#B8860B]", fail: "text-[#C0442A]", none: "text-brand-ink/20" };
 
 // One row of colored icons: what kind of checks this case ran and how they went.
 function IconRow({ results }) {
   const items = iconSummary(results);
   if (!items.length) return null;
   return (
-    <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
+    <span className="mt-2 grid grid-cols-[repeat(6,58px)] gap-x-1 gap-y-2">
       {items.map(({ key, status, failed }) => {
         const [Icon, label] = ICONS[key];
         return (
-          <span key={key} className="flex w-[52px] flex-col items-center gap-0.5" title={failed.join("\n") || "Passed"}>
+          <span key={key} className="flex flex-col items-center gap-0.5" title={status === "none" ? "Not tested in this case" : failed.join("\n") || "Passed"}>
             <Icon className={cn("h-5 w-5", ICON_COLOR[status])} strokeWidth={2} aria-hidden="true" />
-            <span className="text-center text-[10px] leading-tight text-brand-slate">{label}</span>
-            <span className="sr-only">{status === "pass" ? "passed" : status === "late" ? "saved late" : "failed"}</span>
+            <span className={cn("text-center text-[10px] leading-tight", status === "none" ? "text-brand-ink/30" : "text-brand-slate")}>{label}</span>
+            <span className="sr-only">{status === "pass" ? "passed" : status === "late" ? "saved late" : status === "none" ? "not tested" : "failed"}</span>
           </span>
         );
       })}
@@ -186,6 +186,7 @@ export default function Evals() {
         <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-brand-teal" />passed</span>
         <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#B8860B]" />saved, but late</span>
         <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#C0442A]" />failed</span>
+        <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-brand-ink/20" />not tested</span>
         <span>· hover an icon to see why</span>
       </p>
       {failed.length > 0 && (

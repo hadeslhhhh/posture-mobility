@@ -397,8 +397,9 @@ export function iconSummary(results = []) {
     else if (/numbered|listed in text|short answer|range/i.test(n)) add("wording", "final", x);
     else add("other", "final", x);
   }
-  return ICON_ORDER.filter((k) => cats[k]).map((k) => {
+  return ICON_ORDER.map((k) => {
     const c = cats[k];
+    if (!c) return { key: k, status: "none", failed: [] }; // not tested in this case: shown gray
     const failed = c.all.filter((x) => !x.pass).map((x) => x.name);
     let status = failed.length ? "fail" : "pass";
     // Saved in the end but not on the turn the user said it = late.
