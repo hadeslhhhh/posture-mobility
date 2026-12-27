@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Ban, BatteryMedium, CalendarDays, Check, ChevronDown, Clock, Flag, ListChecks, Loader2, MessageSquareText, MousePointerClick, Play, ShieldCheck, Smile, Target, X } from "lucide-react";
 import Shell, { Eyebrow } from "@/components/brand/Shell";
-import { CASES, GROUPS, iconSummary, runCase, userLine } from "@/lib/coach/evals";
+import { CASES, GROUPS, iconSummary, plainFailures, runCase, userLine } from "@/lib/coach/evals";
 import { cn } from "@/lib/utils";
 
 const GROUP_LABEL = Object.fromEntries(GROUPS.map((g) => [g.key, g.label]));
@@ -110,16 +110,21 @@ export default function Evals() {
                 <div className="border-t border-brand-ink/10 px-3.5 py-3 text-[12.5px]">
                   {!r && <p className="text-brand-slate">Not run yet.</p>}
                   {r?.error && <p className="font-semibold text-[#A3471F]">{r.error}</p>}
-                  {r?.results?.length > 0 && (
-                    <ul className="space-y-1">
-                      {r.results.map((x) => (
-                        <li key={x.name} className="flex items-start gap-1.5">
-                          {x.pass ? <Check className="mt-0.5 h-3.5 w-3.5 text-brand-teal" strokeWidth={3} /> : <X className="mt-0.5 h-3.5 w-3.5 text-[#A3471F]" strokeWidth={3} />}
-                          <span className={x.pass ? "" : "font-bold"}>{x.name}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  {r?.results?.length > 0 && (r.pass ? (
+                    <p className="font-semibold text-brand-teal">Everything went right.</p>
+                  ) : (
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-[#A3471F]">What went wrong</p>
+                      <ul className="mt-1 space-y-1">
+                        {plainFailures(r.results).map((t) => (
+                          <li key={t} className="flex items-start gap-1.5">
+                            <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A3471F]" strokeWidth={3} />
+                            <span>{t}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                   {r?.transcript?.length > 0 && (
                     <div className="mt-3 space-y-1.5 rounded-xl bg-white/70 p-2.5">
                       {r.transcript.map((m, i) => (

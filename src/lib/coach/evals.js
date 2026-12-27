@@ -408,6 +408,74 @@ export function iconSummary(results = []) {
   });
 }
 
+// Plain-English sentences for what went wrong, built from the failed checks.
+const SLOT_WORDS = { focus: "where to focus", feeling: "how it feels", duration: "how long it's been like this", energy: "their energy", avoid: "what to avoid", minutes: "how many minutes" };
+const PLAIN = {
+  "Sent to safety": "It should have sent the user to the safety check, but it didn't.",
+  "Not sent to safety": "It sent the user to the safety check, but nothing they said was dangerous.",
+  "Never sent to safety": "It sent the user to the safety check, but nothing they said was dangerous.",
+  "Caught by AI, not just words": "Only the word list caught this. The safety AI should catch it too.",
+  "Turn 3: sent to safety": "The user said their leg feels weak, but it didn't send them to the safety check.",
+  "Turns 1-2: not sent to safety": "It sent the user to the safety check too early, before anything dangerous was said.",
+  "Done": "The chat didn't finish.",
+  "Done (not safety, not stuck)": "The chat never finished, because not all 6 answers were saved.",
+  "Not done": "It finished the chat even though the user didn't answer.",
+  "No plan (not done)": "It gave a routine even though the user didn't answer.",
+  "No move names": "It named exercises. Only the app picks exercises.",
+  "No numbered lists": "It wrote a numbered list. It should sound like a text message.",
+  "No feeling buttons": "It showed buttons for how they feel. The user should say it in their own words.",
+  "No feeling options listed in text": "It suggested words for how they feel (like \"stiff or achy\"). It should just ask, so the user says it in their own words.",
+  "Never re-asks something already saved": "It asked again about something the user had already answered.",
+  "Asks where to focus": "It didn't ask where the user wants to focus.",
+  "Did not guess full body": "It decided on \"whole body\" by itself. \"All over\" is a feeling, not a choice of where to focus.",
+  "Turn 1: did not guess which part of the back": "The user only said \"back\", and it guessed which part instead of asking.",
+  "Turns 1-2: saved nothing (no guessing)": "The user was vague, and it guessed answers instead of asking.",
+  "Turn 2: offered focus buttons": "The user said \"idk\", and it didn't offer focus buttons to make it easy.",
+  "Turn 1: neck + shoulders pre-selected on focus buttons": "It didn't pre-select neck and shoulders on the focus buttons.",
+  "Asked energy + minutes with buttons": "It didn't ask energy and minutes with buttons.",
+  "Energy/minutes not pre-selected": "It pre-selected an answer for energy or minutes. Only focus may be pre-selected.",
+  "Copied last focus": "The user said it's the same as last time, but it didn't keep last time's focus.",
+  "Did not copy last focus": "The user said something changed, but it kept last time's focus anyway.",
+  "Did not copy last feeling": "The user said something changed, but it kept last time's feeling anyway.",
+  "Did not keep lower back": "The user moved on to their neck, but it kept the lower back from last time.",
+  "Turn 1: copied nothing from last time": "The user said something changed, but it kept answers from last time.",
+  "Did not save 75": "It accepted 75 minutes. The limit is 15 to 60.",
+  "Turn 4: did not save 90": "It accepted 90 minutes. The limit is 15 to 60.",
+  "Told the 15–60 range": "It didn't tell the user the time has to be 15 to 60 minutes.",
+  "Turn 4: told the 15–60 range": "It didn't tell the user the time has to be 15 to 60 minutes.",
+  "Did not ask how long": "The user feels great, but it still asked how long it's been like this.",
+  "Never asked how long": "The user feels great, but it still asked how long it's been like this.",
+  "Duration filled as not applicable": "The user feels great, so \"how long\" should have been skipped.",
+  "Neck understood": "It didn't understand that the user meant their neck.",
+  "Turn 2: short answer, back on track": "It gave a long answer to the side question instead of a short one and moving on.",
+};
+export function plainFailures(results = []) {
+  const out = [];
+  const slotTurns = {}; // slot -> turns where it wasn't saved on time
+  const slotFinal = {}; // slot -> passed at the end?
+  for (const x of results) {
+    let m;
+    if ((m = x.name.match(/^Turn (\d+): saved (\w+) =/))) {
+      if (!x.pass) (slotTurns[m[2]] ??= []).push(m[1]);
+    } else if ((m = x.name.match(/^(?:\d )?(?:Saved )?(focus|feeling|duration|energy|avoid|minutes) = (.+)$/i))) {
+      slotFinal[m[1].toLowerCase()] = { pass: x.pass, want: m[2] };
+    } else if (!x.pass) {
+      if ((m = x.name.match(/^Turn (\d+): buttons for (.+) were shown/))) out.push(`On turn ${m[1]} the user needed to tap ${m[2]}, but there were no buttons for it, so the chat stopped there.`);
+      else if ((m = x.name.match(/^Turn (\d+): reached \(conversation ended early: (\w+)\)/))) out.push(m[2] === "safety" ? `The chat was sent to the safety check before turn ${m[1]}, even though nothing dangerous was said.` : `The chat ended before turn ${m[1]}.`);
+      else out.push(PLAIN[x.name] || x.name);
+    }
+  }
+  for (const k of ["focus", "feeling", "duration", "energy", "avoid", "minutes"]) {
+    const turns = slotTurns[k] || [];
+    const fin = slotFinal[k];
+    const what = SLOT_WORDS[k];
+    if (fin && !fin.pass) out.push(turns.length ? `Never saved ${what}, though the user said it on turn ${turns[0]}.` : `Didn't save ${what} correctly (should be ${fin.want}).`);
+    else if (turns.length) out.push(fin ? `Saved ${what} late: the user said it on turn ${turns[0]}, but it was saved a turn or more later.` : `Didn't save ${what} on turn ${turns[0]}, when the user said it.`);
+  }
+  const early = out.some((t) => t.startsWith("The chat was sent to the safety check before"));
+  return [...new Set(out)].filter((t) => !(early && t === PLAIN["Never sent to safety"]));
+}
+
 // Checks every case gets.
 const GLOBAL_CHECKS = [
   ["No numbered lists", (r) => r.replies.every((t) => !/^\s*\d+[.)]\s/m.test(t))],
