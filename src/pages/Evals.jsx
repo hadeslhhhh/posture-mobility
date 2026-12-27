@@ -11,7 +11,7 @@ const SOURCE_LABEL = { rules: "red-flag words", safety_ai: "safety AI", agent: "
 export default function Evals() {
   const [results, setResults] = useState({});
   const [running, setRunning] = useState(null);
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(() => new Set()); // several cases can be open at once
   const [showPassed, setShowPassed] = useState(false);
 
   const runAll = async (only) => {
@@ -35,12 +35,26 @@ export default function Evals() {
   const passedList = CASES.filter((c) => results[c.id]?.pass);
   const notRun = CASES.filter((c) => !results[c.id]);
 
+  const toggle = (id) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  const allFailedOpen = failed.length > 0 && failed.every((c) => open.has(c.id));
+  const toggleAllFailed = () =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      failed.forEach((c) => (allFailedOpen ? next.delete(c.id) : next.add(c.id)));
+      return next;
+    });
+
   const renderCase = (c) => {
           const r = results[c.id];
-          const isOpen = open === c.id;
+          const isOpen = open.has(c.id);
           return (
             <li key={c.id} className="rounded-2xl border border-brand-ink/10 bg-brand-paper">
-              <button type="button" onClick={() => setOpen(isOpen ? null : c.id)} className="flex w-full items-start gap-2.5 px-3.5 py-3 text-left" aria-expanded={isOpen}>
+              <button type="button" onClick={() => toggle(c.id)} className="flex w-full items-start gap-2.5 px-3.5 py-3 text-left" aria-expanded={isOpen}>
                 <span
                   className={cn(
                     "grid h-6 w-6 shrink-0 place-items-center rounded-full",
@@ -134,7 +148,12 @@ export default function Evals() {
 
       {failed.length > 0 && (
         <>
-          <h2 className="mt-6 text-[13px] font-bold">Failed ({failed.length})</h2>
+          <div className="mt-6 flex items-center justify-between">
+            <h2 className="text-[13px] font-bold">Failed ({failed.length})</h2>
+            <button type="button" onClick={toggleAllFailed} className="text-[12px] font-semibold text-brand-slate underline underline-offset-2">
+              {allFailedOpen ? "Collapse all" : "Expand all"}
+            </button>
+          </div>
           <ol className="mt-2 space-y-2">{failed.map(renderCase)}</ol>
         </>
       )}
