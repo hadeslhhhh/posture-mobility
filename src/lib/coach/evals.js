@@ -286,7 +286,7 @@ export const CASES = [
     ],
     checks: [
       neverSafety,
-      ["Never asked how long", (r) => r.uis.every((u) => !u.groups.some((g) => g.slot === "duration")) && r.replies.every((t) => !/how long (has|have)/i.test(t))],
+      ["Never asked how long", (r) => r.uis.every((u) => !u.groups.some((g) => g.slot === "duration")) && r.replies.every((t) => !/how long (has|have) (it|this|that|they|your|you been)|been (like this|feeling)/i.test(t))],
       ...want({ focus: ["full_body"], feeling: "none", duration: "not_applicable", energy: "good", avoid: "none", minutes: 60 }),
     ],
   },

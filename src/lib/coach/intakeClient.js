@@ -71,7 +71,7 @@ const SOUNDS_DONE = /\b(ready to go|routine is ready|that'?s (everything|all i n
 
 // Which missing item a plain-text question is about. Feeling is never given buttons.
 const ASKS = {
-  focus: /\b(focus|where|which (part|area))\b/i,
+  focus: /\b(focus|where|anywhere|which (part|area)|work on)\b/i,
   duration: /how long (has|have|did) (it|this|that|they|your|you been)|been (like this|feeling)|since when/i,
   energy: /\benergy\b/i,
   avoid: /\b(skip|avoid)\b/i,

@@ -530,7 +530,7 @@ export function readTypedAnswers(text, ui, slots) {
   }
   // "Nothing to avoid" said in so many words counts even if a move is mentioned ("kneeling is fine now, nothing to avoid").
   const plainNone = /\b(nothing|no (moves|positions)|none) (to|i need to|i want to) (avoid|skip)\b/i.test(text);
-  if (shown.includes("avoid") && !slots.avoid && plainNone) input.avoid = { raw: text, none_confirmed: true };
+  if (!slots.avoid && plainNone) input.avoid = { raw: text, none_confirmed: true };
   else if (shown.includes("avoid") && !slots.avoid && !AVOID_ITEM.test(text) && !/\bstop\b|don'?t want/i.test(text) && (AVOID_NONE.test(text) || /^\s*no(pe| thanks)?[.!]?\s*$/i.test(text))) {
     input.avoid = { raw: text, none_confirmed: true };
   }
