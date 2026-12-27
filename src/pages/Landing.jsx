@@ -36,6 +36,15 @@ export default function Landing() {
         <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-brand-slate">
           Tell the coach how your body feels, do a one-minute movement check, and get a mat routine built for today.
         </p>
+        <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Link to="/evals" className="text-[11.5px] font-semibold text-brand-slate/70 underline underline-offset-4">
+            Developer: run agent evals
+          </Link>
+          <span className="text-[11px] text-brand-slate/40">·</span>
+          <Link to="/how-it-works" className="text-[11.5px] font-semibold text-brand-slate/70 underline underline-offset-4">
+            How does this agent work?
+          </Link>
+        </p>
       </motion.div>
 
       <motion.section
@@ -110,16 +119,6 @@ export default function Landing() {
           </>
         )}
       </motion.section>
-      <p className="mt-6 text-center">
-        <Link to="/evals" className="text-[11px] font-semibold text-brand-slate/60 underline underline-offset-4">
-          Developer: run agent evals
-        </Link>
-        <span className="mx-2 text-[11px] text-brand-slate/40">·</span>
-        <Link to="/how-it-works" className="text-[11px] font-semibold text-brand-slate/60 underline underline-offset-4">
-          How does this agent work?
-        </Link>
-      </p>
-
       <HardwareSection />
     </Shell>
   );

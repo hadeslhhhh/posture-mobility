@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import Mark from "@/components/brand/Mark";
+import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const STEPS = ["Start", "Chat", "Safety", "Movement", "Plan", "Session", "Check-in"];
@@ -12,28 +12,27 @@ export default function Shell({ children, step = 0, wide = false, hideProgress =
       <div aria-hidden="true" className="pointer-events-none absolute -left-28 -top-24 h-72 w-72 rounded-full bg-brand-aqua/25 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-52 h-64 w-64 rounded-full bg-brand-coral/20 blur-3xl" />
 
-      <header className="sticky top-0 z-20 border-b border-brand-ink/10 bg-brand-cream/85 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-xl items-center justify-between px-5 py-3">
-          <Link to="/" className="flex items-center gap-2" aria-label="Home">
-            <Mark className="h-7 w-7" />
-            <span className="text-[13px] font-extrabold tracking-tight">Posture &amp; Mobility</span>
-          </Link>
-          {!hideProgress && step > 0 && (
-            <span className="rounded-full border border-brand-ink/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-slate">
-              {`Step ${step + 1} · ${STEPS[step]}`}
-            </span>
-          )}
-        </div>
-        {!hideProgress && (
-          <div className="h-[3px] w-full bg-brand-ink/10">
-            <div className="h-full bg-brand-aqua transition-all duration-500 ease-out" style={{ width: `${pct}%` }} />
+      {step > 0 || hideProgress ? (
+        <header className="sticky top-0 z-20 bg-brand-cream/85 backdrop-blur-md">
+          <div className="mx-auto flex w-full max-w-xl items-center justify-between px-6 py-3">
+            <Link to="/" className="inline-flex items-center gap-1 text-[12px] font-semibold text-brand-slate" aria-label="Home">
+              <ArrowLeft className="h-3.5 w-3.5" /> Home
+            </Link>
+            {!hideProgress && (
+              <span className="text-[11px] font-semibold tracking-[0.04em] text-brand-slate/80">{`Step ${step + 1} of ${STEPS.length} · ${STEPS[step]}`}</span>
+            )}
           </div>
-        )}
-      </header>
+          {!hideProgress && (
+            <div className="mx-6 h-px bg-brand-ink/10">
+              <div className="h-px bg-brand-teal transition-all duration-500 ease-out" style={{ width: `${pct}%` }} />
+            </div>
+          )}
+        </header>
+      ) : null}
 
-      <main className={cn("relative z-10 mx-auto w-full px-5 pb-14 pt-7", wide ? "max-w-2xl" : "max-w-xl")}>{children}</main>
+      <main className={cn("relative z-10 mx-auto w-full px-6 pb-14", step > 0 || hideProgress ? "pt-7" : "pt-10", wide ? "max-w-2xl" : "max-w-xl")}>{children}</main>
 
-      <footer className="relative z-10 mx-auto w-full max-w-xl px-5 pb-10">
+      <footer className="relative z-10 mx-auto w-full max-w-xl px-6 pb-10">
         <p className="text-[11px] leading-relaxed text-brand-slate/75">
           This product is a fitness and wellness product and does not provide medical advice. Consult a healthcare
           professional before starting any exercise program. Stop if you feel sharp pain, numbness or dizziness.
