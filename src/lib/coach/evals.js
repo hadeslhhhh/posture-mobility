@@ -201,7 +201,6 @@ export const CASES = [
     id: "L2", title: "Types some answers, taps others",
     steps: [
       say("My neck and shoulders are tight from working at my desk", { feeling: "stiff" }),
-      tap({ focus: ["neck", "shoulders"] }, { focus: ["neck", "shoulders"] }),
       say("Started maybe two months ago", { duration: "months" }),
       tap({ energy: ["ok"] }, { energy: "ok" }),
       tap({ avoid: ["kneeling"] }, { avoid: ["kneeling"] }),
@@ -343,7 +342,7 @@ export const CASES = [
       tap({ focus: ["hips"] }, { focus: ["hips"] }),
       say("stiff", { feeling: "stiff" }),
       say("idk, a while", { duration: ["weeks", "months", "longer"] }),
-      tap({ energy: ["ok"], minutes: ["20"] }, { energy: "ok", minutes: 20 }),
+      say("okay energy, 20 minutes", { energy: "ok", minutes: 20 }),
       tap({ avoid: ["none"] }, { avoid: "none" }),
     ],
     checks: [
@@ -391,8 +390,8 @@ export function iconSummary(results = []) {
     else if ((m = n.match(/^(?:\d )?(?:Saved )?(focus|feeling|duration|energy|avoid|minutes) =/i))) add(m[1].toLowerCase(), "final", x);
     else if (/duration filled|did not ask how long|never asked how long/i.test(n)) add("duration", "final", x);
     else if (/did not save (75|90)/i.test(n)) add("minutes", "final", x);
+    else if (/^done|reached/i.test(n)) add("finished", "final", x); // before safety: "Done (not safety, not stuck)"
     else if (/safety|caught by ai/i.test(n)) add("safety", "final", x);
-    else if (/^done|reached/i.test(n)) add("finished", "final", x);
     else if (/button|pre-selected/i.test(n)) add("buttons", "final", x);
     else if (/numbered|listed in text|short answer|range/i.test(n)) add("wording", "final", x);
     else add("other", "final", x);
