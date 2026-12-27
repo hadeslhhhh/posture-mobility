@@ -8,6 +8,7 @@ import Plan from "./pages/Plan";
 import Session from "./pages/Session";
 import Checkin from "./pages/Checkin";
 import Progress from "./pages/Progress";
+import HowItWorks from "./pages/HowItWorks";
 import Evals from "./pages/Evals";
 
 function ScrollTop() {
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="/checkin" element={<Checkin />} />
         <Route path="/progress" element={<Progress />} />
         <Route path="/evals" element={<Evals />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

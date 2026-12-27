@@ -141,6 +141,10 @@ export default function Landing() {
         <Link to="/evals" className="text-[11px] font-semibold text-brand-slate/60 underline underline-offset-4">
           Developer: run agent evals
         </Link>
+        <span className="mx-2 text-[11px] text-brand-slate/40">·</span>
+        <Link to="/how-it-works" className="text-[11px] font-semibold text-brand-slate/60 underline underline-offset-4">
+          How does this agent work?
+        </Link>
       </p>
 
       <HardwareSection />
