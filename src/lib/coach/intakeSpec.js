@@ -520,17 +520,24 @@ export function readTypedAnswers(text, ui, slots) {
     const n = wordsToMinutes(text);
     if (n) input.minutes = { raw: text, label: String(n) };
   }
-  if ((shown.includes("energy") || /\benergy\b/i.test(text)) && !slots.energy) {
+  // Saying "energy" out loud wins, even over an earlier guess ("Energy is low" after "Okay, just shoulders").
+  const saysEnergy = /\benergy\b/i.test(text);
+  if ((shown.includes("energy") || saysEnergy) && (!slots.energy || saysEnergy)) {
     // "Tired" words always count. "Good"/"okay" only if they talk about energy, or the whole answer is a few words
-    // (so "I'm good with anything" about avoid isn't read as energy).
+    // and not about something else ("I'm good with anything", "Okay, just shoulders").
     const words = String(text).trim().split(/\s+/).length;
-    const aboutEnergy = /\benergy\b/i.test(text) || (words <= 3 && !/anything|avoid|skip|nothing|min/i.test(text));
+    const aboutSomethingElse = /anything|avoid|skip|nothing|min|neck|shoulder|back|hip|glute|leg|body|knee/i.test(text);
+    const aboutEnergy = saysEnergy || (words <= 3 && !aboutSomethingElse);
     const hit = ENERGY_WORDS.find(([label, re]) => re.test(text) && (label === "low" || aboutEnergy));
     if (hit) input.energy = { raw: text, label: hit[0] };
   }
   // "Nothing to avoid" said in so many words counts even if a move is mentioned ("kneeling is fine now, nothing to avoid").
   const plainNone = /\b(nothing|no (moves|positions)|none) (to|i need to|i want to) (avoid|skip)\b/i.test(text);
   if (!slots.avoid && plainNone) input.avoid = { raw: text, none_confirmed: true };
+  else if (shown.includes("avoid") && !slots.avoid && AVOID_ITEM.test(text) && /\b(skip|avoid|no|not|without|can'?t|don'?t)\b/i.test(text) && !/\b(fine|okay|ok|good)\b/i.test(text)) {
+    const items = [/kneel/i.test(text) && "kneeling", /face.?down|prone|stomach|belly/i.test(text) && "lying face down", /squat/i.test(text) && "deep squats"].filter(Boolean);
+    input.avoid = { raw: text, items };
+  }
   else if (shown.includes("avoid") && !slots.avoid && !AVOID_ITEM.test(text) && !/\bstop\b|don'?t want/i.test(text) && (AVOID_NONE.test(text) || /^\s*no(pe| thanks)?[.!]?\s*$/i.test(text))) {
     input.avoid = { raw: text, none_confirmed: true };
   }

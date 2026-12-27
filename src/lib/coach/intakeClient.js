@@ -48,6 +48,16 @@ export async function runIntakeTurn({ messages, state, ctx }) {
   // Layers ② and ③ run on the server.
   const out = await serverTurn({ messages, state, ctx });
 
+  // The user only said "back": the AI may not pick upper or lower for them. Undo the guess and ask with buttons.
+  if (!last?.tapped && /\bback\b/i.test(last?.text || "") && !/upper|lower|mid/i.test(last?.text || "") && !state.slots?.focus) {
+    const f = out.state.slots?.focus?.labels || [];
+    if (f.length === 1 && ["upper_back", "lower_back"].includes(f[0])) {
+      const { focus, ...rest } = out.state.slots;
+      const ui = { question: "Got it. Upper back, lower back, or somewhere else?", groups: [buttonGroup("focus", ["upper_back", "lower_back"])] };
+      return { ...out, state: { ...out.state, slots: rest, ui }, reply: ui.question };
+    }
+  }
+
   // Code decides the ending and owns the fixed texts.
   if (out.state.status === "safety") return { ...out, state: { ...out.state, ui: null }, reply: SAFETY_MESSAGE };
   if (!missingSlots(out.state.slots).length) return { ...out, state: { ...out.state, status: "done", ui: null }, reply: CLOSING_DONE };
