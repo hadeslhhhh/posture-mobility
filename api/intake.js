@@ -119,6 +119,9 @@ export default async function handler(req, res) {
       const msg = await chat(key, {
         messages: [{ role: "system", content: SYSTEM_PROMPT + stateNote(s, ctx) }, ...convo],
         tools,
+        // First step of every turn: the model must call update_tags, so answers are always saved before it replies.
+        // (DeepSeek supports a named tool_choice outside thinking mode.) After that it chooses freely.
+        tool_choice: i === 0 ? { type: "function", function: { name: "update_tags" } } : "auto",
         temperature: 0.4,
         max_tokens: 400,
       });

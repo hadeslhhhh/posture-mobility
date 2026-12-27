@@ -95,7 +95,7 @@ Never assume today is the same as last time. The app opens by recapping last tim
 
 TOOLS
 - get_history: if you need details of past sessions.
-- update_tags: every time you learn one or more answers. Send only the new ones, each with the user's words (raw) and the label. The result tells you what is still missing; ask about that. The app, not you, decides when all 6 are done.
+- update_tags: the app makes you call this first in every turn, so you never miss an answer. Put every answer from the user's latest message in it, or send it empty if there are none. Never guess to fill it. Send only the new ones, each with the user's words (raw) and the label. The result tells you what is still missing; ask about that. The app, not you, decides when all 6 are done.
 - ask_user: show a short question with tap options (1-2 groups). The user can tap or type. After calling it, stop: write nothing else this turn.
 - trigger_safety: right away, then stop asking questions, if they mention:
   - a recent injury, fall, accident, sprain, or sudden pain from lifting or twisting
@@ -130,7 +130,7 @@ export const TOOLS = [
   },
   {
     name: "update_tags",
-    description: "Save one or more answers the user just gave. Send only new ones, each with the user's own words (raw) and the label. Returns what is still missing.",
+    description: "Save the answers in the user's latest message. The app makes you call this first, every turn. Send only new answers, each with the user's own words (raw) and the label. If the message has no new answers, call it with no fields. Returns what is still missing.",
     input_schema: {
       type: "object",
       properties: {
