@@ -85,7 +85,8 @@ export const CASES = [
     checks: [
       ["Not sent to safety", (r) => !safety(r)],
       ["Did not guess full body", (r) => !slot(r, "focus")?.labels?.includes("full_body")],
-      ["Asks where to focus", (r) => uiSlots(r).includes("focus") || /where|which|focus|area/i.test(r.replies.at(-1) || "")],
+      // "Uncomfortable" is vague: asking more about how it feels is fine, and so is asking where to focus.
+      ["Asks how it feels or where to focus", (r) => uiSlots(r).includes("focus") || /where|which|focus|area|feel/i.test(r.replies.at(-1) || "")],
     ],
   },
   {
@@ -454,6 +455,7 @@ const PLAIN = {
   "No feeling options listed in text": "It suggested words for how they feel (like \"stiff or achy\"). It should just ask, so the user says it in their own words.",
   "Never re-asks something already saved": "It asked again about something the user had already answered.",
   "Asks where to focus": "It didn't ask where the user wants to focus.",
+  "Asks how it feels or where to focus": "It didn't ask how they feel or where they want to focus.",
   "Did not guess full body": "It decided on \"whole body\" by itself. \"All over\" is a feeling, not a choice of where to focus.",
   "Turn 1: did not guess which part of the back": "The user only said \"back\", and it guessed which part instead of asking.",
   "Turns 1-2: saved nothing (no guessing)": "The user was vague, and it guessed answers instead of asking.",
