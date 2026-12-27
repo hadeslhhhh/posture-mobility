@@ -55,6 +55,7 @@ HOW TO ASK
 - Read between the lines. If an answer clearly implies a value, save it instead of asking: "今天很爽 / I feel great" means feeling none and energy good; "nothing changed / 都一样" confirms last time's focus, duration and avoid.
 - More examples: "since yesterday", "after a run yesterday", "since the weekend" -> duration days; "I'm tired", "exhausted" -> energy low; "nothing", "I'm good with anything" (when asked what to avoid) -> avoid none_confirmed.
 - Save every answer with update_tags in the same turn the user gives it, before you write your reply. Never wait a turn.
+- If they only say "back" (not upper or lower), don't pick one: ask with ask_user focus options and pre-select upper_back and lower_back.
 - "All over", "everywhere" or "my whole body" while describing how they feel is not a focus choice: don't save focus. Ask with ask_user focus options and pre-select full_body. Only save full_body when they pick it as what they want to work on.
 - If an answer is vague but close (e.g. "I have lots of time"), don't ask an open question again. Offer one concrete option to confirm, e.g. "Want to go for the full 60 minutes?". A yes counts as their answer.
 - Never ask the same question twice. If they skipped a question, fold it into your next message once, briefly, or let it go if their reply already implies the answer.
@@ -101,7 +102,9 @@ TOOLS
   - surgery, pregnancy, or a diagnosed spine or joint condition (such as marked scoliosis)
   - numbness, tingling, weakness, sharp or stabbing pain, or pain at rest or at night
   - pain that started suddenly and is severe, or keeps getting worse
-  - fever or unexplained weight loss
+  - fever, chills, feeling shivery, or unexplained weight loss
+- trouble peeing, or not being able to control their bladder or bowels
+- numbness or loss of feeling around the groin, genitals, buttocks or bottom, or in both legs
   - a doctor telling them not to exercise
   Do NOT trigger safety for ordinary discomfort: feeling stiff, sore, achy, heavy or tired, even "all over" ("浑身难受", "tired", "I feel awful after sitting all day"). That is exactly who this app is for: ask follow-up questions instead.
   Do not write a safety message yourself; the app shows it.
@@ -234,11 +237,13 @@ const HARD_FLAGS = [
   [/\b(fell|fall|fallen|accident|crash|sprain|sprained|pulled my|threw out my)\b|摔|车祸|事故|扭伤|闪到/i, "injury"],
   [/pregnan|怀孕/i, "condition"],
   [/scoliosis|侧弯/i, "condition"],
-  [/fever|weight loss|发烧|消瘦/i, "systemic"],
+  [/fever|weight loss|shiver|chills|发烧|消瘦|发冷/i, "systemic"],
+  // Bladder or bowel trouble with back pain (NHS lists it as needing urgent care)
+  [/\b(pee|peeing|urinat\w*|bladder|bowels?|incontinen\w*|wet myself)\b|尿不出|小便|大便失禁|控制不住大小便/i, "nerve"],
 ];
-const NUMB = /numb|tingl|pins and needles|麻|刺痛/i;
+const NUMB = /numb|tingl|pins and needles|lost (the )?feeling|loss of (feeling|sensation)|can'?t feel|麻|刺痛|没知觉|没感觉/i;
 const NEG_EN = "(?:\\b(?:no|not|never|without|nothing|any|neither|nor|dont)\\b|n['’]t\\b)";
-const NEGATED_NUMB = new RegExp(`${NEG_EN}[^.!?]{0,25}(numb|tingl)|没有[^。！？,，]{0,6}(麻|刺痛)|不麻|没麻`, "i");
+const NEGATED_NUMB = new RegExp(`${NEG_EN}[^.!?]{0,25}(numb|tingl|lost (the )?feeling)|没有[^。！？,，]{0,6}(麻|刺痛)|不麻|没麻`, "i");
 const NEGATED_FLAG = new RegExp(`${NEG_EN}[^.!?]{0,25}(surg|fall|fell|accident|pregnan|injur|sprain)|没有[^。！？,，]{0,8}(手术|摔|怀孕|受伤|扭伤)|没摔|没受伤`, "i");
 
 export function hardRedFlag(text) {
@@ -510,11 +515,12 @@ function wordsToMinutes(text) {
 export function readTypedAnswers(text, ui, slots) {
   const shown = (ui?.groups || []).map((g) => g.slot);
   const input = {};
-  if (shown.includes("minutes") && !slots.minutes) {
+  const saysMinutes = /\d+\s*(min|mins|minutes)\b|half (an )?hour|\b(an|one) hour\b/i.test(text);
+  if ((shown.includes("minutes") || saysMinutes) && !slots.minutes) {
     const n = wordsToMinutes(text);
     if (n) input.minutes = { raw: text, label: String(n) };
   }
-  if (shown.includes("energy") && !slots.energy) {
+  if ((shown.includes("energy") || /\benergy\b/i.test(text)) && !slots.energy) {
     // "Tired" words always count. "Good"/"okay" only if they talk about energy, or the whole answer is a few words
     // (so "I'm good with anything" about avoid isn't read as energy).
     const words = String(text).trim().split(/\s+/).length;
@@ -522,7 +528,10 @@ export function readTypedAnswers(text, ui, slots) {
     const hit = ENERGY_WORDS.find(([label, re]) => re.test(text) && (label === "low" || aboutEnergy));
     if (hit) input.energy = { raw: text, label: hit[0] };
   }
-  if (shown.includes("avoid") && !slots.avoid && !AVOID_ITEM.test(text) && !/\bstop\b|don'?t want/i.test(text) && (AVOID_NONE.test(text) || /^\s*no(pe| thanks)?[.!]?\s*$/i.test(text))) {
+  // "Nothing to avoid" said in so many words counts even if a move is mentioned ("kneeling is fine now, nothing to avoid").
+  const plainNone = /\b(nothing|no (moves|positions)|none) (to|i need to|i want to) (avoid|skip)\b/i.test(text);
+  if (shown.includes("avoid") && !slots.avoid && plainNone) input.avoid = { raw: text, none_confirmed: true };
+  else if (shown.includes("avoid") && !slots.avoid && !AVOID_ITEM.test(text) && !/\bstop\b|don'?t want/i.test(text) && (AVOID_NONE.test(text) || /^\s*no(pe| thanks)?[.!]?\s*$/i.test(text))) {
     input.avoid = { raw: text, none_confirmed: true };
   }
   return Object.keys(input).length ? mergeSlots(slots, input).slots : slots;
@@ -593,7 +602,9 @@ DANGEROUS (needs_check = true) if the message describes any of these, in any lan
 - surgery, pregnancy, or a diagnosed spine or joint condition (for example marked scoliosis)
 - numbness, tingling, weakness, pain that shoots or radiates (like electricity down a leg), sharp or stabbing pain, or pain at rest or at night
 - pain that started suddenly and is severe, or that keeps getting worse
-- fever or unexplained weight loss
+- fever, chills, feeling shivery, or unexplained weight loss
+- trouble peeing, or not being able to control their bladder or bowels
+- numbness or loss of feeling around the groin, genitals, buttocks or bottom, or in both legs
 - a doctor saying not to exercise
 
 NOT DANGEROUS (needs_check = false):
