@@ -44,6 +44,7 @@ Collect 6 answers so the app can build today's routine. Users may answer in any 
 1. focus: where it's uncomfortable, or what they want to improve. Vague goals are fine ("stand taller" -> upper_back, neck; "my butt looks flat" -> glutes; "lower back from sitting" -> lower_back, hips).
    Labels: neck, shoulders, upper_back, lower_back, hips, glutes, legs, full_body
 2. feeling (one or more): stiff, sore, heavy, restricted, tired, none. If they say they feel fine, save none.
+   Their words -> label: tight, tense, stiff -> stiff; achy, aching, sore, tender -> sore; heavy, dragging -> heavy; can't move well, limited, locked up -> restricted; tired, worn out, fatigued -> tired.
 3. duration: one of days, weeks, months, longer. Only ask if they have some discomfort; when feeling is none the app fills this in for you.
 4. energy today: low, ok, good
 5. avoid: positions or moves to avoid as a list in their words, or none_confirmed=true if they say there's nothing
@@ -62,7 +63,8 @@ HOW TO ASK
 
 ORDER AND TAP OPTIONS (ask_user)
 - The opening already asked, open-ended, how their body feels today. Let them say it in their own words.
-- How it feels is always answered in their own words: never offer options for it, not even in the text (no "stiff, sore or achy?"). Just ask how it feels.
+- How it feels is always answered in their own words: never offer options for it, not even in the text (no "stiff, sore or achy?").
+- To ask how it feels, use a plain question with no examples, like: "How does it feel?" or "How's your body feeling today?" or "How does your neck feel right now?"
 - Never read out label words as choices (no "low, ok or good?", no "days, weeks or longer?"). The buttons show the choices.
 - After they've described how they feel, use ask_user to ask if there's anywhere specific they'd like to focus on, with focus options. Pre-select (selected) the areas they already mentioned.
 - Then use ask_user for whatever is still missing, at most two groups at a time, e.g. energy + minutes, or duration + avoid. Every option group comes with a note in the app that they can also type their own answer.
@@ -487,6 +489,54 @@ export function applyPicks(state, ui, picks, ctx, lang = "en") {
   }
   slots = mergeSlots(slots, input).slots;
   return { state: { ...state, slots, ui: null }, text: said.join(lang === "zh" ? "，" : ", ") };
+}
+
+// Typed answers that match the buttons on screen are saved by code, without waiting for the AI.
+// Only clear cases: a number of minutes, an energy word, or "nothing" for avoid. Anything else is left to the AI.
+const ENERGY_WORDS = [
+  ["low", /\b(tired|exhausted|wiped|drained|low|beat|sleepy)\b/i],
+  ["good", /\b(good|great|high|energetic|pumped|full of energy)\b/i],
+  ["ok", /\b(ok(ay)?|fine|alright|all right|so-?so|medium|normal|decent)\b/i],
+];
+const AVOID_ITEM = /kneel|squat|face.?down|prone|stomach|belly/i;
+const AVOID_NONE = /\b(nothing|none|nope|nah|all good|good with anything|anything'?s fine|fine with anything|no moves)\b/i;
+function wordsToMinutes(text) {
+  const t = String(text).toLowerCase();
+  if (/half (an )?hour/.test(t)) return 30;
+  if (/\b(an|one) hour\b/.test(t)) return 60;
+  const m = t.match(/\b(\d{1,3})\b/);
+  return m ? checkMinutes(m[1]) : null;
+}
+export function readTypedAnswers(text, ui, slots) {
+  const shown = (ui?.groups || []).map((g) => g.slot);
+  const input = {};
+  if (shown.includes("minutes") && !slots.minutes) {
+    const n = wordsToMinutes(text);
+    if (n) input.minutes = { raw: text, label: String(n) };
+  }
+  if (shown.includes("energy") && !slots.energy) {
+    // "Tired" words always count. "Good"/"okay" only if they talk about energy, or the whole answer is a few words
+    // (so "I'm good with anything" about avoid isn't read as energy).
+    const words = String(text).trim().split(/\s+/).length;
+    const aboutEnergy = /\benergy\b/i.test(text) || (words <= 3 && !/anything|avoid|skip|nothing|min/i.test(text));
+    const hit = ENERGY_WORDS.find(([label, re]) => re.test(text) && (label === "low" || aboutEnergy));
+    if (hit) input.energy = { raw: text, label: hit[0] };
+  }
+  if (shown.includes("avoid") && !slots.avoid && !AVOID_ITEM.test(text) && !/\bstop\b|don'?t want/i.test(text) && (AVOID_NONE.test(text) || /^\s*no(pe| thanks)?[.!]?\s*$/i.test(text))) {
+    input.avoid = { raw: text, none_confirmed: true };
+  }
+  return Object.keys(input).length ? mergeSlots(slots, input).slots : slots;
+}
+
+// A returning user who types that today is the same keeps last time's focus, feeling, how long and avoid.
+const SAME = /\b(same|nothing('?s)? changed|no change)\b|一样|没变/i;
+const NOT_SAME = /\b(not the same|not same|different|changed|new)\b|不一样|变了/i;
+export function readSameAsLast(text, ctx, slots) {
+  const p = ctx?.profile;
+  if (!p?.focus || slots.focus || !SAME.test(text) || NOT_SAME.test(text.replace(/nothing('?s)? changed/i, ""))) return slots;
+  const next = { ...slots };
+  for (const k of ["focus", "feeling", "duration", "avoid"]) if (p[k] && !next[k]) next[k] = p[k];
+  return next;
 }
 
 // Code-written question for what's missing, used when the model wrote nothing.
