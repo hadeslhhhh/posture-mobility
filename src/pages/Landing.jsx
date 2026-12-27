@@ -1,18 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Lock, MessageCircle, ShieldCheck, Timer } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import Shell, { Eyebrow } from "@/components/brand/Shell";
 import ConsentCheck from "@/components/common/ConsentCheck";
 import ActionButton from "@/components/common/ActionButton";
 import HardwareSection from "@/components/hardware/HardwareSection";
 import { newClientId, useFlow } from "@/lib/flow";
-
-const FEATURES = [
-  { icon: MessageCircle, title: "Just tell it how you feel", body: "A short chat, in your own words. No forms." },
-  { icon: ShieldCheck, title: "A quick safety check first", body: "If something needs a doctor, it says so before you move." },
-  { icon: Timer, title: "5 to 20 minutes on a mat", body: "Follow along, with a This hurts button always in reach." },
-];
 
 export default function Landing() {
   const navigate = useNavigate();
@@ -37,33 +31,12 @@ export default function Landing() {
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
         <Eyebrow>AI-guided posture and mobility training</Eyebrow>
         <h1 className="mt-5 font-serif text-[42px] leading-[0.95] tracking-tight text-balance sm:text-[54px]">
-          Feeling a bit stiff? Move for a few minutes and feel <em className="text-brand-slate">better</em>.
+          Feeling a bit stiff? Move for 15 minutes and feel <em className="text-brand-slate">better</em>.
         </h1>
         <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-brand-slate">
-          Tell the coach how your body feels, do a one-minute movement check, and get a short mat routine built for
-          today.
+          Tell the coach how your body feels, do a one-minute movement check, and get a mat routine built for today.
         </p>
       </motion.div>
-
-      <div className="mt-7 grid gap-2.5">
-        {FEATURES.map((f, i) => (
-          <motion.div
-            key={f.title}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.08 * (i + 1) }}
-            className="flex items-start gap-3 rounded-2xl border border-brand-ink/10 bg-white/60 p-3.5"
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-aqua/25 text-brand-ink">
-              <f.icon className="h-4 w-4" strokeWidth={2.2} />
-            </span>
-            <div>
-              <p className="text-[13px] font-extrabold tracking-tight">{f.title}</p>
-              <p className="mt-0.5 text-[12.5px] leading-relaxed text-brand-slate">{f.body}</p>
-            </div>
-          </motion.div>
-        ))}
-      </div>
 
       <motion.section
         initial={{ opacity: 0, y: 12 }}
@@ -123,7 +96,7 @@ export default function Landing() {
                 I'm 18 or older. I understand this is not medical advice, and I move at my own risk.
               </ConsentCheck>
               <ConsentCheck checked={share} onChange={setShare}>
-                I agree to share how my body feels so the coach can build my routine. It's saved in this browser only.
+                I agree to share how my body feels so the coach can build my routine. An AI service reads my answers, and they're saved in this browser only.
               </ConsentCheck>
             </div>
             <ActionButton className="mt-4" disabled={!(ack && share)} onClick={begin}>
