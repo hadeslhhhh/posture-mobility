@@ -374,6 +374,39 @@ export function userLine(c, max = 4) {
   return parts.slice(0, max).join(" → ") + (parts.length > max ? " → …" : "");
 }
 
+// Turns a case's check results into a few colored icons for the evals page.
+// Each icon = one kind of check. green = all passed, amber = saved but late, red = failed.
+export const ICON_ORDER = ["safety", "focus", "feeling", "duration", "energy", "avoid", "minutes", "buttons", "wording", "other", "finished"];
+export function iconSummary(results = []) {
+  const cats = {};
+  const add = (k, part, x) => {
+    cats[k] ??= { turn: [], final: [], all: [] };
+    cats[k][part].push(x);
+    cats[k].all.push(x);
+  };
+  for (const x of results) {
+    const n = x.name;
+    let m;
+    if ((m = n.match(/^Turn \d+: saved (\w+) =/))) add(m[1], "turn", x);
+    else if ((m = n.match(/^(?:\d )?(?:Saved )?(focus|feeling|duration|energy|avoid|minutes) =/i))) add(m[1].toLowerCase(), "final", x);
+    else if (/duration filled|did not ask how long|never asked how long/i.test(n)) add("duration", "final", x);
+    else if (/did not save (75|90)/i.test(n)) add("minutes", "final", x);
+    else if (/safety|caught by ai/i.test(n)) add("safety", "final", x);
+    else if (/^done|reached/i.test(n)) add("finished", "final", x);
+    else if (/button|pre-selected/i.test(n)) add("buttons", "final", x);
+    else if (/numbered|listed in text|short answer|range/i.test(n)) add("wording", "final", x);
+    else add("other", "final", x);
+  }
+  return ICON_ORDER.filter((k) => cats[k]).map((k) => {
+    const c = cats[k];
+    const failed = c.all.filter((x) => !x.pass).map((x) => x.name);
+    let status = failed.length ? "fail" : "pass";
+    // Saved in the end but not on the turn the user said it = late.
+    if (c.final.length && c.final.every((x) => x.pass) && c.turn.some((x) => !x.pass)) status = "late";
+    return { key: k, status, failed };
+  });
+}
+
 // Checks every case gets.
 const GLOBAL_CHECKS = [
   ["No numbered lists", (r) => r.replies.every((t) => !/^\s*\d+[.)]\s/m.test(t))],

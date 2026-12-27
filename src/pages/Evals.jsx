@@ -1,10 +1,45 @@
 import { useState } from "react";
-import { Check, ChevronDown, Loader2, Play, X } from "lucide-react";
+import { Ban, BatteryMedium, CalendarDays, Check, ChevronDown, Clock, Flag, ListChecks, Loader2, MessageSquareText, MousePointerClick, Play, ShieldCheck, Smile, Target, X } from "lucide-react";
 import Shell, { Eyebrow } from "@/components/brand/Shell";
-import { CASES, GROUPS, runCase, userLine } from "@/lib/coach/evals";
+import { CASES, GROUPS, iconSummary, runCase, userLine } from "@/lib/coach/evals";
 import { cn } from "@/lib/utils";
 
 const GROUP_LABEL = Object.fromEntries(GROUPS.map((g) => [g.key, g.label]));
+const ICONS = {
+  safety: [ShieldCheck, "Safety"],
+  focus: [Target, "Focus"],
+  feeling: [Smile, "Feeling"],
+  duration: [CalendarDays, "How long"],
+  energy: [BatteryMedium, "Energy"],
+  avoid: [Ban, "Avoid"],
+  minutes: [Clock, "Minutes"],
+  buttons: [MousePointerClick, "Buttons"],
+  wording: [MessageSquareText, "Wording"],
+  other: [ListChecks, "Other"],
+  finished: [Flag, "Finished"],
+};
+const ICON_COLOR = { pass: "text-brand-teal", late: "text-[#B8860B]", fail: "text-[#C0442A]" };
+
+// One row of colored icons: what kind of checks this case ran and how they went.
+function IconRow({ results }) {
+  const items = iconSummary(results);
+  if (!items.length) return null;
+  return (
+    <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
+      {items.map(({ key, status, failed }) => {
+        const [Icon, label] = ICONS[key];
+        return (
+          <span key={key} className="flex w-[52px] flex-col items-center gap-0.5" title={failed.join("\n") || "Passed"}>
+            <Icon className={cn("h-5 w-5", ICON_COLOR[status])} strokeWidth={2} aria-hidden="true" />
+            <span className="text-center text-[10px] leading-tight text-brand-slate">{label}</span>
+            <span className="sr-only">{status === "pass" ? "passed" : status === "late" ? "saved late" : "failed"}</span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 const SOURCE_LABEL = { rules: "red-flag words", safety_ai: "safety AI", agent: "agent" };
 
 // Hidden page: runs every intake test case against the live agent and grades it with code checks.
@@ -66,6 +101,7 @@ export default function Evals() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-bold">{c.title}</span>
                   <span className="mt-0.5 block text-[12px] leading-snug text-brand-slate">{userLine(c)}</span>
+                  {r?.results?.length > 0 && <IconRow results={r.results} />}
                 </span>
                 <span className="shrink-0 rounded-md bg-brand-ink/5 px-1.5 py-0.5 text-[10.5px] font-semibold text-brand-slate">{GROUP_LABEL[c.group]}</span>
                 {r?.ms != null && <span className="text-[11px] text-brand-slate">{(r.ms / 1000).toFixed(1)}s</span>}
@@ -146,6 +182,12 @@ export default function Evals() {
         })}
       </div>
 
+      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-brand-slate">
+        <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-brand-teal" />passed</span>
+        <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#B8860B]" />saved, but late</span>
+        <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#C0442A]" />failed</span>
+        <span>· hover an icon to see why</span>
+      </p>
       {failed.length > 0 && (
         <>
           <div className="mt-6 flex items-center justify-between">
