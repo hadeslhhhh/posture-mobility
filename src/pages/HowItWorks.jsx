@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowLeft, Bot, Code2, MousePointerClick, ShieldAlert, Type } from "lucide-react";
+import { ArrowDown, Bot, Code2, MousePointerClick, ShieldAlert, Type } from "lucide-react";
 import Shell, { Eyebrow } from "@/components/brand/Shell";
 import { cn } from "@/lib/utils";
 
@@ -44,12 +44,7 @@ const TOOLS = [
 export default function HowItWorks() {
   return (
     <Shell hideProgress>
-      <Link to="/" className="inline-flex items-center gap-1 text-[12px] font-semibold text-brand-slate">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back
-      </Link>
-      <div className="mt-4">
-        <Eyebrow>Behind the scenes</Eyebrow>
-      </div>
+      <Eyebrow>Behind the scenes</Eyebrow>
       <h1 className="mt-4 font-serif text-[34px] leading-[1.02] tracking-tight">How the intake agent works</h1>
       <p className="mt-2 text-[13px] leading-relaxed text-brand-slate">
         Before each workout, the coach asks you 6 quick questions, including where you feel it, how it feels, how long it's been like that, your energy, anything to avoid and how much time you have.
