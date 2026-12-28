@@ -78,7 +78,26 @@ function toolSummary(name, args, out) {
   return "done";
 }
 
+// The developer site (posture-training-intake-agent) calls this API from its own domain.
+// Only these origins may call it from a browser. Add more in Vercel with DEV_SITE_ORIGINS (comma-separated).
+const ALLOWED_ORIGINS = [
+  "https://posture-training-intake-agent.vercel.app",
+  "http://localhost:5173",
+  ...(process.env.DEV_SITE_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean),
+];
+function cors(req, res) {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  }
+}
+
 export default async function handler(req, res) {
+  cors(req, res);
+  if (req.method === "OPTIONS") return res.status(204).end();
   // GET = health check: says whether the key is visible to this deployment. Never shows the key itself.
   if (req.method === "GET") {
     const k = process.env.DEEPSEEK_API_KEY;
