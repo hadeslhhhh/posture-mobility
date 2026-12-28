@@ -7,7 +7,7 @@ import { applyPicks, chatLanguage, OPTION_TEXT, runIntakeTurn, runOpening } from
 
 const MOVE_NAMES = LIBRARY.map((m) => m.name.toLowerCase());
 
-const RETURNING = {
+export const RETURNING = {
   profile: {
     focus: { raw: "lower back", labels: ["lower_back"] },
     feeling: { raw: "stiff", labels: ["stiff"] },

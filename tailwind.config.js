@@ -18,6 +18,8 @@ export default {
       fontFamily: {
         body: ['"Manrope"', "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ['"Instrument Serif"', "Georgia", "serif"],
+        dev: ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"],
+        devmono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
       },
     },
   },

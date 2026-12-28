@@ -8,8 +8,10 @@ import Plan from "./pages/Plan";
 import Session from "./pages/Session";
 import Checkin from "./pages/Checkin";
 import Progress from "./pages/Progress";
-import HowItWorks from "./pages/HowItWorks";
-import Evals from "./pages/Evals";
+import DevOverview from "./dev/Overview";
+import DevPlayground from "./dev/Playground";
+import DevEvals from "./dev/Evals";
+import DevArchitecture from "./dev/Architecture";
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -32,8 +34,12 @@ export default function App() {
         <Route path="/session" element={<Session />} />
         <Route path="/checkin" element={<Checkin />} />
         <Route path="/progress" element={<Progress />} />
-        <Route path="/evals" element={<Evals />} />
-        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/dev" element={<DevOverview />} />
+        <Route path="/dev/playground" element={<DevPlayground />} />
+        <Route path="/dev/evals" element={<DevEvals />} />
+        <Route path="/dev/architecture" element={<DevArchitecture />} />
+        <Route path="/evals" element={<Navigate to="/dev/evals" replace />} />
+        <Route path="/how-it-works" element={<Navigate to="/dev/architecture" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
