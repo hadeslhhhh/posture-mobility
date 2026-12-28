@@ -27,8 +27,8 @@ export default function HurtSheet({ open, onClose, onMild, onSevere }) {
             <h2 className="mt-2 font-kserif text-[32px] leading-tight">How does it feel?</h2>
             <p className="mt-1.5 text-[14.5px] leading-relaxed text-k-soft">Be honest rather than brave. An easier move beats a strained one.</p>
 
-            <button type="button" onClick={onMild} className="mt-5 flex w-full items-start gap-3 rounded-[14px] border border-k-line bg-white p-4 text-left hover:border-[#B9C6C2]">
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-k-sageSoft text-[#17625A]">
+            <button type="button" onClick={onMild} className="mt-5 flex w-full items-start gap-3 rounded-[14px] border border-k-line bg-white p-4 text-left hover:border-[#C9CFC9]">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-k-sageSoft text-[#1F7D76]">
                 <ArrowDown className="h-4 w-4" strokeWidth={1.8} />
               </span>
               <span>

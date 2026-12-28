@@ -15,7 +15,7 @@ export default function Workouts() {
   return (
     <AppLayout title="Workouts">
       <div className="mx-auto max-w-[1040px] px-5 py-10 sm:px-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-k-line bg-[#F2F7F5] px-6 py-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-k-line bg-[#F4F8F6] px-6 py-5">
           <p className="text-[15px] text-k-soft">Not sure what to pick? Start a check-in and we’ll build one for you.</p>
           <Button onClick={() => start()}>Start check-in</Button>
         </div>

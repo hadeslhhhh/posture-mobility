@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export function CoachAvatar({ className }) {
-  return <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#DFE6E3] font-kmono text-[10px] text-k-mute", className)}>K</span>;
+  return <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#E6E8E3] font-kmono text-[10px] text-k-mute", className)}>K</span>;
 }
 
 export default function ChatBubble({ role, children }) {
@@ -18,7 +18,7 @@ export default function ChatBubble({ role, children }) {
       <div
         className={cn(
           "max-w-[82%] rounded-[16px] px-4 py-3 text-[15px] leading-relaxed",
-          isUser ? "bg-k-sage text-white" : "bg-[#EDF3F1] text-k-ink"
+          isUser ? "bg-k-sage text-white" : "bg-[#F1F6F4] text-k-ink"
         )}
       >
         {children}

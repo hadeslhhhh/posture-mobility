@@ -49,7 +49,7 @@ export default function Landing() {
 
       <main>
         {/* hero */}
-        <section className="mx-auto grid max-w-[1120px] items-center gap-14 px-5 py-16 sm:px-8 md:grid-cols-[1.05fr_1fr] md:py-24">
+        <div className="k-flow"><section className="mx-auto grid max-w-[1120px] items-center gap-14 px-5 py-16 sm:px-8 md:grid-cols-[1.05fr_1fr] md:py-24">
           <div>
             <Eyebrow>AI-guided posture &amp; mobility</Eyebrow>
             <h1 className="mt-7 font-kserif text-[46px] leading-[1.06] tracking-[-0.01em] sm:text-[58px]">
@@ -57,7 +57,7 @@ export default function Landing() {
               <br />
               Move for 15 minutes
               <br />
-              <em className="text-k-sage">and feel better.</em>
+              <em className="text-k-coral">and feel better.</em>
             </h1>
             <p className="mt-6 max-w-[440px] text-[17px] leading-relaxed text-k-soft">
               Tell the coach how your body feels. Get a mat workout built for today, and watch it get easier week by week.
@@ -74,7 +74,7 @@ export default function Landing() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[440px]">
-            <span className="absolute -left-3 -top-4 z-10 -rotate-3 border border-[#e7c9a6] bg-[#FBEEDC] px-3.5 py-1.5 font-kmono text-[11px] uppercase tracking-[0.24em] text-k-clay">
+            <span className="absolute -left-3 -top-4 z-10 -rotate-3 bg-k-coral px-3.5 py-1.5 font-kmono text-[11px] uppercase tracking-[0.24em] text-white">
               Mat · 15 min
             </span>
             <div className="rotate-[1.2deg] rounded-[16px] border border-k-line bg-white p-3 shadow-[0_24px_50px_-28px_rgba(43,39,35,0.45)]">
@@ -83,8 +83,10 @@ export default function Landing() {
           </div>
         </section>
 
+        </div>
+
         {/* how it works */}
-        <section id="how-it-works" className="scroll-mt-20 border-y border-k-line bg-[#EDF3F1]">
+        <section id="how-it-works" className="scroll-mt-20 border-y border-k-line bg-[#F1F6F4]">
           <div className="mx-auto max-w-[1120px] px-5 py-20 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
@@ -133,7 +135,7 @@ export default function Landing() {
         </section>
 
         {/* hardware */}
-        <section id="hardware" className="scroll-mt-20 border-y border-k-line bg-[#EDF3F1]">
+        <section id="hardware" className="scroll-mt-20 border-y border-k-line bg-[#F1F6F4]">
           <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 py-20 sm:px-8 md:grid-cols-2">
             <div>
               <Eyebrow>Hardware · Prototype</Eyebrow>

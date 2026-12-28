@@ -105,7 +105,7 @@ export default function Session() {
 
   return (
     <AppLayout collapseNav title="Workout player">
-      <div className="h-[3px] w-full bg-[#DFE6E3]">
+      <div className="h-[3px] w-full bg-[#E6E8E3]">
         <div className="h-full bg-k-sage transition-all duration-500" style={{ width: `${pct}%` }} />
       </div>
       <div className="grid min-h-[calc(100vh-3px)] text-k-ink lg:grid-cols-[1fr_320px]">
@@ -177,7 +177,7 @@ export default function Session() {
             <button
               type="button"
               onClick={() => setRunning((v) => !v)}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-k-act py-3.5 text-[15px] text-[#F5F8F7]"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-k-act py-3.5 text-[15px] text-[#FBFAF7]"
             >
               {running ? <Pause className="h-4 w-4" strokeWidth={1.8} /> : <Play className="h-4 w-4" strokeWidth={1.8} />}
               {running ? "Pause" : "Resume"}

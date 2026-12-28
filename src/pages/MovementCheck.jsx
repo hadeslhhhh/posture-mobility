@@ -61,7 +61,7 @@ export default function MovementCheck() {
               </Eyebrow>
               <div className="flex gap-1.5" aria-hidden="true">
                 {MOVEMENT_TESTS.map((_, k) => (
-                  <span key={k} className={cn("h-1 w-8 rounded-full", k <= i ? "bg-k-sage" : "bg-[#DFE6E3]")} />
+                  <span key={k} className={cn("h-1 w-8 rounded-full", k <= i ? "bg-k-sage" : "bg-[#E6E8E3]")} />
                 ))}
               </div>
             </div>
@@ -75,7 +75,7 @@ export default function MovementCheck() {
                   onClick={() => answer(a.id)}
                   className={cn(
                     "rounded-full border px-5 py-2.5 text-[15px] transition",
-                    tests[t.id] === a.id ? "border-k-act bg-k-sageSoft text-k-ink" : "border-k-line bg-k-paper text-k-soft hover:border-[#B9C6C2] hover:text-k-ink"
+                    tests[t.id] === a.id ? "border-k-act bg-k-sageSoft text-k-ink" : "border-k-line bg-k-paper text-k-soft hover:border-[#C9CFC9] hover:text-k-ink"
                   )}
                 >
                   {a.label}

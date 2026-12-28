@@ -60,7 +60,7 @@ export default function OptionPicker({ ui, lang, disabled, onSubmit }) {
   const chip = (on) =>
     cn(
       "inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-[13.5px] transition",
-      on ? "border-k-act bg-k-act text-white" : "border-k-line bg-k-paper text-k-soft hover:border-[#B9C6C2] hover:text-k-ink"
+      on ? "border-k-act bg-k-act text-white" : "border-k-line bg-k-paper text-k-soft hover:border-[#C9CFC9] hover:text-k-ink"
     );
 
   return (
@@ -131,7 +131,7 @@ export default function OptionPicker({ ui, lang, disabled, onSubmit }) {
             className="w-20 rounded-xl border border-k-line bg-white px-2.5 py-1.5 text-[16px] outline-none focus:border-k-ink"
           />
           <span className="text-[12.5px] text-k-mute">min ({MIN_MINUTES}–{MAX_MINUTES})</span>
-          <button type="submit" className="rounded-full bg-k-act px-3.5 py-1.5 text-[13px] text-[#F5F8F7]">
+          <button type="submit" className="rounded-full bg-k-act px-3.5 py-1.5 text-[13px] text-[#FBFAF7]">
             OK
           </button>
         </form>

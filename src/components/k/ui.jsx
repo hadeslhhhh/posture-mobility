@@ -20,9 +20,9 @@ export function Card({ children, className, as: Tag = "div", ...rest }) {
 }
 
 const BTN = {
-  primary: "bg-k-act text-white hover:bg-k-actDark disabled:bg-[#A9B8B4] disabled:text-white",
-  ghost: "border border-k-line bg-k-paper text-k-ink hover:border-[#B9C6C2]",
-  light: "bg-[#F5F8F7] text-k-ink hover:bg-white",
+  primary: "bg-k-act text-white hover:bg-k-actDark disabled:bg-[#AEB7B3] disabled:text-white",
+  ghost: "border border-k-line bg-k-paper text-k-ink hover:border-[#C9CFC9]",
+  light: "bg-[#FBFAF7] text-k-ink hover:bg-white",
   clay: "border border-[#e3b99a] bg-k-paper text-[#a8643a] hover:bg-k-claySoft",
   sage: "bg-k-sage text-white hover:bg-k-actDark",
 };
@@ -51,7 +51,7 @@ export function Chip({ on, children, className, ...rest }) {
       aria-pressed={on}
       className={cn(
         "inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-[13px] transition",
-        on ? "border-k-act bg-k-act text-white" : "border-k-line bg-k-paper text-k-soft hover:border-[#B9C6C2] hover:text-k-ink",
+        on ? "border-k-act bg-k-act text-white" : "border-k-line bg-k-paper text-k-soft hover:border-[#C9CFC9] hover:text-k-ink",
         className
       )}
       {...rest}
@@ -74,7 +74,7 @@ export function Photo({ label, className, dark = false, src, alt = "", fit = "co
     <div
       className={cn(
         "grid place-items-center overflow-hidden rounded-[14px] border border-dashed",
-        dark ? "border-white/15 bg-[#172628]" : "k-photo border-[#C9D3CF]",
+        dark ? "border-white/15 bg-[#1A2422]" : "k-photo border-[#D3D8D3]",
         className
       )}
     >
@@ -87,12 +87,12 @@ export function Photo({ label, className, dark = false, src, alt = "", fit = "co
 }
 
 const LEVEL = {
-  Gentle: "bg-[#EAF0EE] text-[#4F5E62]",
+  Gentle: "bg-[#EEF1EE] text-[#53605D]",
   Moderate: "bg-k-claySoft text-[#b06a3c]",
   Release: "bg-k-lilac text-k-lilacInk",
   Stretch: "bg-[#EFE3D3] text-[#8a6a45]",
-  Activate: "bg-[#EAF0EE] text-[#4F5E62]",
-  Integrate: "bg-k-ink text-[#F5F8F7]",
+  Activate: "bg-[#EEF1EE] text-[#53605D]",
+  Integrate: "bg-k-ink text-[#FBFAF7]",
 };
 export function Tag({ children, className }) {
   return (
@@ -112,10 +112,10 @@ export function CheckRow({ checked, onChange, children }) {
       onClick={() => onChange(!checked)}
       className={cn(
         "flex w-full items-start gap-3.5 rounded-[14px] border px-4 py-3.5 text-left text-[14.5px] leading-snug transition",
-        checked ? "border-k-act bg-k-sageSoft text-k-ink" : "border-k-line bg-k-paper text-k-soft hover:border-[#B9C6C2]"
+        checked ? "border-k-act bg-k-sageSoft text-k-ink" : "border-k-line bg-k-paper text-k-soft hover:border-[#C9CFC9]"
       )}
     >
-      <span className={cn("mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[4px] border", checked ? "border-k-act bg-k-act text-white" : "border-[#A9B8B4]")}>
+      <span className={cn("mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[4px] border", checked ? "border-k-act bg-k-act text-white" : "border-[#AEB7B3]")}>
         {checked && (
           <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden="true">
             <path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -130,7 +130,7 @@ export function CheckRow({ checked, onChange, children }) {
 // Sticky note with a typewriter quote.
 export function Note({ children, className }) {
   return (
-    <div className={cn("relative mx-auto w-fit bg-[#F2F7F5] px-7 py-5 shadow-[0_12px_26px_-20px_rgba(43,39,35,0.45)]", className)}>
+    <div className={cn("relative mx-auto w-fit bg-[#F4F8F6] px-7 py-5 shadow-[0_12px_26px_-20px_rgba(43,39,35,0.45)]", className)}>
       <span aria-hidden="true" className="absolute -top-2 left-6 h-4 w-16 bg-[#E9D3BC]/80" />
       <p className="font-kmono text-[14px] text-k-soft">
         <span className="text-k-clay">“</span>

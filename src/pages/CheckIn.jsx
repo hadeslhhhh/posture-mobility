@@ -180,7 +180,7 @@ export default function CheckIn() {
               agent.status === "active" && (
                 <div className="border-t border-k-line px-5 pb-5 pt-3">
                   {showExample && (
-                    <button type="button" onClick={() => setDraft(EXAMPLE)} className="mb-3 rounded-full bg-[#EAF0EE] px-3 py-1 text-[12.5px] text-k-soft hover:text-k-ink">
+                    <button type="button" onClick={() => setDraft(EXAMPLE)} className="mb-3 rounded-full bg-[#EEF1EE] px-3 py-1 text-[12.5px] text-k-soft hover:text-k-ink">
                       Try: “{EXAMPLE}”
                     </button>
                   )}
@@ -206,7 +206,7 @@ export default function CheckIn() {
                       type="submit"
                       disabled={!draft.trim() || typing}
                       aria-label="Send"
-                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-k-act text-white transition disabled:bg-[#A9B8B4]"
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-k-act text-white transition disabled:bg-[#AEB7B3]"
                     >
                       <ArrowUp className="h-4 w-4" strokeWidth={2} />
                     </button>

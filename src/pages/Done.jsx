@@ -59,7 +59,7 @@ export default function Done() {
     <AppLayout step={6} title="Workout complete">
       <div className="mx-auto max-w-[620px] px-5 py-10">
         <div className="text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#EAF0EE] text-k-soft">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#EEF1EE] text-k-soft">
             <Check className="h-5 w-5" strokeWidth={1.8} />
           </span>
           <Eyebrow className="mt-5">{stopped ? "Workout ended" : "Workout complete"}</Eyebrow>
@@ -101,7 +101,7 @@ export default function Done() {
                 className={
                   feel === o.id
                     ? "rounded-full border border-k-act bg-k-act px-5 py-2.5 text-[15px] text-white"
-                    : "rounded-full border border-k-line bg-k-paper px-5 py-2.5 text-[15px] text-k-soft hover:border-[#B9C6C2] hover:text-k-ink"
+                    : "rounded-full border border-k-line bg-k-paper px-5 py-2.5 text-[15px] text-k-soft hover:border-[#C9CFC9] hover:text-k-ink"
                 }
               >
                 {o.label}

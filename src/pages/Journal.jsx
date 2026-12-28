@@ -69,7 +69,7 @@ export default function Journal() {
         <H1 className="mt-3">How it’s going</H1>
 
         {flagged.length > 0 && (
-          <div className="mt-6 flex items-start gap-3 rounded-[14px] border border-k-line bg-[#F2F7F5] p-4">
+          <div className="mt-6 flex items-start gap-3 rounded-[14px] border border-k-line bg-[#F4F8F6] p-4">
             <Stethoscope className="mt-0.5 h-4 w-4 shrink-0 text-k-clay" strokeWidth={1.6} />
             <p className="text-[14.5px] leading-relaxed text-k-soft">
               Your {flagged.map((a) => AREA_LABELS[a].toLowerCase()).join(" and ")} hasn’t eased up in a couple of weeks. A physical therapist could help figure out why.
@@ -131,7 +131,7 @@ export default function Journal() {
                       aria-label={`${month.toLocaleDateString("en-US", { month: "long" })} ${d}${has ? ", trained" : ""}`}
                       className={cn(
                         "relative grid aspect-square place-items-center rounded-[10px] text-[14px] transition",
-                        on ? "bg-k-act text-white" : has ? "bg-[#EAF0EE] text-k-ink hover:bg-[#DFE6E3]" : "text-k-mute",
+                        on ? "bg-k-act text-white" : has ? "bg-[#EEF1EE] text-k-ink hover:bg-[#E6E8E3]" : "text-k-mute",
                         key === todayKey && !on && "ring-1 ring-k-ink/40"
                       )}
                     >
@@ -156,7 +156,7 @@ export default function Journal() {
                           {h.outcome === "stopped" ? " · stopped early" : ""}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          {h.feelAfter && FEEL[h.feelAfter] && <span className="rounded-full bg-k-sageSoft px-3 py-1 text-[12.5px] text-[#17625A]">After: {FEEL[h.feelAfter]}</span>}
+                          {h.feelAfter && FEEL[h.feelAfter] && <span className="rounded-full bg-k-sageSoft px-3 py-1 text-[12.5px] text-[#1F7D76]">After: {FEEL[h.feelAfter]}</span>}
                           {h.energy && <span className="rounded-full bg-k-lilac px-3 py-1 text-[12.5px] text-k-lilacInk">Energy: {h.energy}</span>}
                         </div>
                         {h.note && <p className="mt-3 border-l border-k-line pl-3 text-[14px] text-k-soft">{h.note}</p>}

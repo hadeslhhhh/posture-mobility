@@ -9,7 +9,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  ::selection { background: #e1f1ed; color: #172628; }
+  ::selection { background: #e9f4f2; color: #1a2422; }
   input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none; height: 28px; width: 28px; border-radius: 999px;
@@ -29,9 +29,18 @@
 }
 
 @layer components {
-  .k-paper { background-color: #f5f8f7; }
-  .k-eyebrow { @apply font-kmono text-[11px] uppercase tracking-[0.28em] text-k-mute; }
-  .k-card { @apply rounded-[18px] border border-k-line bg-k-paper shadow-[0_12px_28px_-22px_rgba(23,38,40,0.30)]; }
+  .k-paper {
+    background-color: #fbfaf7;
+    background-image: url("/flow-soft.svg");
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 100% 46vh;
+    background-attachment: fixed;
+  }
+  .k-flow-over::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("/flow.svg") no-repeat; background-size: 100% 100%; }
+  .k-flow { background-image: url("/flow.svg"); background-repeat: no-repeat; background-size: 100% 100%; }
+  .k-eyebrow { @apply font-kmono text-[11px] uppercase tracking-[0.28em] text-k-aquaInk; }
+  .k-card { @apply rounded-[18px] border border-k-line bg-k-paper shadow-[0_12px_28px_-22px_rgba(26,36,34,0.28)]; }
   .k-photo {
     background-color: #eef3f1;
     background-image: repeating-linear-gradient(135deg, rgba(23,38,40,0.04) 0 1px, transparent 1px 12px);
