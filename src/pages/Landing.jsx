@@ -3,11 +3,12 @@ import { Button, Eyebrow, Note, Photo, Tag } from "@/components/k/ui";
 import useStart from "@/components/k/useStart";
 import { PRESETS, groupLabel } from "@/lib/presets";
 import { useFlow } from "@/lib/flow";
+import { ART, presetArt } from "@/lib/art";
 
 const STEPS = [
   { n: "01", title: "Tell the coach", text: "A one-minute chat about how your body feels today.", photo: "coach chat on a phone" },
-  { n: "02", title: "Safety first", text: "If something needs a doctor, we say so before you move.", photo: "hands resting on knees" },
-  { n: "03", title: "Your workout", text: "15 to 60 minutes on a mat, built around today.", photo: "mat workout in a living room" },
+  { n: "02", title: "Safety first", text: "If something needs a doctor, we say so before you move.", photo: "seated on a mat", art: ART.safety },
+  { n: "03", title: "Your workout", text: "15 to 60 minutes on a mat, built around today.", photo: "mat workout", art: ART.workout },
   { n: "04", title: "See it get easier", text: "Your journal tracks how you feel after every session.", photo: "handwritten journal page" },
 ];
 
@@ -77,7 +78,7 @@ export default function Landing() {
               Mat · 15 min
             </span>
             <div className="rotate-[1.2deg] rounded-[16px] border border-k-line bg-white p-3 shadow-[0_24px_50px_-28px_rgba(43,39,35,0.45)]">
-              <Photo label="Illustration: person stretching on a mat at home" className="aspect-[4/5] w-full" />
+              <Photo src={ART.hero} alt="Person doing cat-cow on a mat" className="aspect-[4/3] w-full" />
             </div>
           </div>
         </section>
@@ -99,7 +100,7 @@ export default function Landing() {
                     <span className="font-kmono text-[12px] text-k-clay">{s.n}</span>
                     <span className="h-px flex-1 bg-k-line" />
                   </div>
-                  <Photo label={`Illustration: ${s.photo}`} className="mt-4 aspect-[4/3] w-full" />
+                  <Photo src={s.art} alt={s.photo} label={`Illustration: ${s.photo}`} className="mt-4 aspect-[4/3] w-full" />
                   <h3 className="mt-5 font-kserif text-[24px] leading-tight">{s.title}</h3>
                   <p className="mt-2 text-[14.5px] leading-relaxed text-k-soft">{s.text}</p>
                 </article>
@@ -118,7 +119,7 @@ export default function Landing() {
           <div className="mt-10 grid grid-cols-2 gap-5 lg:grid-cols-4">
             {LOOK.map((p) => (
               <button key={p.id} type="button" onClick={() => start({ preset: p })} className="k-card overflow-hidden text-left transition hover:-translate-y-0.5">
-                <Photo label={`Illustration: ${p.photo}`} className="m-2.5 aspect-[4/3] rounded-[12px]" />
+                <Photo src={presetArt(p.id)} alt={p.photo} label={`Illustration: ${p.photo}`} className="m-2.5 aspect-[4/3] rounded-[12px]" />
                 <div className="px-4 pb-4 pt-1">
                   <p className="font-kserif text-[21px] leading-tight">{p.title}</p>
                   <p className="mt-1 text-[13.5px] text-k-soft">
@@ -155,7 +156,7 @@ export default function Landing() {
               </Button>
             </div>
             <div>
-              <Photo label="Illustration: prototype sensor mat and motion camera" className="aspect-[4/3] w-full" />
+              <Photo src={ART.hardware} alt="Sensor mat and motion camera on a tripod" fit="contain" className="aspect-[4/3] w-full bg-[#F2EBDF]" />
               <p className="mt-3 text-center font-kmono text-[12px] tracking-[0.1em] text-k-mute">Prototype. Not for sale yet.</p>
             </div>
           </div>

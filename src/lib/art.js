@@ -1,0 +1,50 @@
+// Illustrations in public/art. Moves without a drawing yet fall back to the placeholder.
+const base = import.meta.env.BASE_URL;
+const src = (name) => `${base}art/${name}.webp`;
+
+export const MOVE_ART = {
+  "upper-back-roll": "upper-back-roll",
+  "hip-flexor-stretch": "half-kneeling",
+  "knee-to-chest": "knee-hug",
+  "cat-cow": "cat-cow",
+  "glute-bridge": "glute-bridge",
+  "dead-bug": "dead-bug",
+  "wall-posture-reset": "wall-posture",
+};
+
+// Drawings for the easier versions, by easier-move name
+const EASIER_ART = {
+  "Shoulder rolls": "shoulder-shrug",
+  "Seated twist": "seated-twist",
+  "One knee at a time": "knee-hug",
+};
+
+export function moveArt(item) {
+  if (!item) return null;
+  if (item.swapped) return EASIER_ART[item.name] ? src(EASIER_ART[item.name]) : null;
+  const name = MOVE_ART[item.moveId];
+  return name ? src(name) : null;
+}
+
+export const PRESET_ART = {
+  "desk-neck": "shoulder-shrug",
+  "shoulder-opener": "wall-slide",
+  "upper-back-unwind": "upper-back-roll",
+  "thoracic-twist": "seated-twist",
+  "low-back-unlock": "knee-hug",
+  "loosen-lower-back": "cat-cow",
+  "open-hips": "glute-bridge",
+  "hip-flexor-reset": "half-kneeling",
+  "morning-full-body": "arms-overhead-wall",
+  "full-body-flow": "dead-bug",
+};
+export const presetArt = (id) => (PRESET_ART[id] ? src(PRESET_ART[id]) : null);
+
+export const TEST_ART = { head: src("wall-posture"), arms: src("arms-overhead-wall"), hips: src("knee-hug") };
+
+export const ART = {
+  hero: src("cat-cow"),
+  hardware: src("camera-mat"),
+  safety: src("seated-twist"),
+  workout: src("dead-bug"),
+};

@@ -6,6 +6,7 @@ import { Photo } from "@/components/k/ui";
 import HurtSheet from "@/components/session/HurtSheet";
 import { useFlow } from "@/lib/flow";
 import { PHASE_LABELS, formatClock } from "@/lib/labels";
+import { moveArt } from "@/lib/art";
 
 export default function Session() {
   const navigate = useNavigate();
@@ -69,8 +70,8 @@ export default function Session() {
   const current = items[index];
   if (!current) {
     return (
-      <AppLayout collapseNav dark title="Workout player">
-        <p className="p-10 font-kmono text-[13px] text-white/60">Getting your mat ready…</p>
+      <AppLayout collapseNav title="Workout player">
+        <p className="p-10 font-kmono text-[13px] text-k-mute">Getting your mat ready…</p>
       </AppLayout>
     );
   }
@@ -100,19 +101,20 @@ export default function Session() {
   const left = Math.max(0, total - done);
   const isLast = index === items.length - 1;
   const upNext = items.slice(index + 1);
+  const art = moveArt(current);
 
   return (
-    <AppLayout collapseNav dark title="Workout player">
-      <div className="h-[3px] w-full bg-white/10">
+    <AppLayout collapseNav title="Workout player">
+      <div className="h-[3px] w-full bg-[#e6dfd3]">
         <div className="h-full bg-k-sage transition-all duration-500" style={{ width: `${pct}%` }} />
       </div>
-      <div className="grid min-h-[calc(100vh-3px)] text-[#F3EFE8] lg:grid-cols-[1fr_320px]">
+      <div className="grid min-h-[calc(100vh-3px)] text-k-ink lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col px-5 py-6 sm:px-8">
           <div className="flex items-center justify-between">
-            <button type="button" onClick={() => finish("stopped")} className="font-kmono text-[11px] uppercase tracking-[0.24em] text-white/60 hover:text-white">
+            <button type="button" onClick={() => finish("stopped")} className="font-kmono text-[11px] uppercase tracking-[0.24em] text-k-mute hover:text-k-ink">
               End
             </button>
-            <p className="font-kmono text-[11px] uppercase tracking-[0.24em] text-white/60">
+            <p className="font-kmono text-[11px] uppercase tracking-[0.24em] text-k-mute">
               Move {index + 1} of {items.length} · {formatClock(left)} left
             </p>
             <button
@@ -120,45 +122,54 @@ export default function Session() {
               onClick={() => setVoice((v) => !v)}
               aria-pressed={voice}
               aria-label={voice ? "Mute voice guidance" : "Turn on voice guidance"}
-              className="grid h-9 w-9 place-items-center rounded-full border border-white/20 text-white/70 hover:text-white"
+              className="grid h-9 w-9 place-items-center rounded-full border border-k-line bg-white text-k-soft hover:text-k-ink"
             >
               {voice ? <Volume2 className="h-4 w-4" strokeWidth={1.6} /> : <VolumeX className="h-4 w-4" strokeWidth={1.6} />}
             </button>
           </div>
 
-          <div className="relative mt-5 flex-1">
-            <Photo dark className="absolute inset-0" />
-            <div className="relative flex min-h-[280px] flex-col sm:h-full items-center justify-center px-6 text-center">
-              <p className="font-kmono text-[10.5px] uppercase tracking-[0.26em] text-white/40">Move animation</p>
-              <h1 className="mt-4 font-kserif text-[40px] leading-[1.05] text-white sm:text-[54px]">{current.name}</h1>
-              <p className="mt-3 max-w-[460px] text-[15px] text-white/65">{current.cue}</p>
+          <div className="mt-5 flex flex-1 flex-col overflow-hidden rounded-[18px] border border-k-line bg-white">
+            <div className="relative flex-1 bg-[#F3EFE6]">
+              {art ? (
+                <img src={art} alt={current.name} className="absolute inset-0 h-full w-full object-contain" />
+              ) : (
+                <Photo label="Illustration coming soon" className="absolute inset-0 rounded-none border-0" />
+              )}
+              <div className="relative aspect-[16/9] lg:aspect-auto" />
             </div>
-            <p className="relative px-6 pb-2 font-kmono sm:absolute sm:bottom-6 sm:left-7 sm:px-0 sm:pb-0 text-[11px] uppercase tracking-[0.24em] text-white/45">
-              {PHASE_LABELS[current.phase]} · {current.position}
-              {current.swapped && " · easier version"}
-            </p>
-            <p className="relative px-6 pb-5 font-kserif text-[56px] sm:absolute sm:bottom-4 sm:right-7 sm:px-0 sm:pb-0 sm:text-[64px] leading-none tabular-nums text-white" aria-label={`${remaining} seconds left`}>
-              {formatClock(remaining)}
-            </p>
+            <div className="flex flex-wrap items-end justify-between gap-4 border-t border-k-line px-6 py-5 sm:px-7">
+              <div className="min-w-0 max-w-[560px]">
+                <p className="font-kmono text-[11px] uppercase tracking-[0.24em] text-k-mute">
+                  {PHASE_LABELS[current.phase]} · {current.position}
+                  {current.swapped && " · easier version"}
+                </p>
+                <h1 className="mt-2 font-kserif text-[34px] leading-[1.05] sm:text-[42px]">{current.name}</h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-k-soft">{current.cue}</p>
+              </div>
+              <p className="font-kserif text-[56px] leading-none tabular-nums sm:text-[64px]" aria-label={`${remaining} seconds left`}>
+                {formatClock(remaining)}
+              </p>
+            </div>
           </div>
-          <p className="mt-4 text-[14px] text-white/55">For: {current.why}</p>
+          <p className="mt-4 text-[14px] text-k-mute">For: {current.why}</p>
         </div>
 
-        <aside className="flex flex-col border-t border-white/10 px-5 py-6 lg:border-l lg:border-t-0">
-          <p className="order-2 mt-8 font-kmono text-[11px] uppercase tracking-[0.24em] text-white/45 lg:order-none lg:mt-0">Up next</p>
+        <aside className="flex flex-col border-t border-k-line bg-[#FBFAF6] px-5 py-6 lg:border-l lg:border-t-0">
+          <p className="order-2 mt-8 font-kmono text-[11px] uppercase tracking-[0.24em] text-k-mute lg:order-none lg:mt-0">Up next</p>
           <ul className="order-3 mt-4 space-y-2.5 lg:order-none">
             {upNext.length ? (
               upNext.slice(0, 5).map((it) => (
-                <li key={it.key} className="flex items-center justify-between rounded-[12px] border border-white/10 px-4 py-3">
-                  <span>
-                    <span className="block text-[15px] text-white">{it.name}</span>
-                    <span className="font-kmono text-[10px] uppercase tracking-[0.2em] text-white/40">{PHASE_LABELS[it.phase]}</span>
+                <li key={it.key} className="flex items-center gap-3 rounded-[12px] border border-k-line bg-white p-2 pr-4">
+                  <Photo src={moveArt(it)} alt="" className="h-12 w-16 shrink-0 rounded-[8px]" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] text-k-ink">{it.name}</span>
+                    <span className="font-kmono text-[10px] uppercase tracking-[0.2em] text-k-mute">{PHASE_LABELS[it.phase]}</span>
                   </span>
-                  <span className="font-kmono text-[12px] text-white/55">{formatClock(it.seconds)}</span>
+                  <span className="font-kmono text-[12px] text-k-soft">{formatClock(it.seconds)}</span>
                 </li>
               ))
             ) : (
-              <li className="text-[14px] text-white/55">Last move. Finish strong.</li>
+              <li className="text-[14px] text-k-soft">Last move. Finish strong.</li>
             )}
           </ul>
 
@@ -166,23 +177,23 @@ export default function Session() {
             <button
               type="button"
               onClick={() => setRunning((v) => !v)}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FAF8F3] py-3.5 text-[15px] text-k-ink"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-k-ink py-3.5 text-[15px] text-[#FAF8F3]"
             >
               {running ? <Pause className="h-4 w-4" strokeWidth={1.8} /> : <Play className="h-4 w-4" strokeWidth={1.8} />}
               {running ? "Pause" : "Resume"}
             </button>
-            <button type="button" onClick={next} className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 py-3 text-[14.5px] text-white hover:border-white/40">
+            <button type="button" onClick={next} className="flex w-full items-center justify-center gap-2 rounded-full border border-k-line bg-white py-3 text-[14.5px] hover:border-k-mute">
               <SkipForward className="h-4 w-4" strokeWidth={1.6} /> {isLast ? "Finish" : "Next"}
             </button>
             <button
               type="button"
               onClick={swapEasier}
               disabled={current.swapped}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 py-3 text-[14.5px] text-white hover:border-white/40 disabled:opacity-40"
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-k-line bg-white py-3 text-[14.5px] hover:border-k-mute disabled:opacity-40"
             >
               <Sparkles className="h-4 w-4" strokeWidth={1.6} /> Easier version
             </button>
-            <button type="button" onClick={() => setHurtOpen(true)} className="w-full rounded-full border border-[#c98458]/60 py-3 text-[14.5px] text-[#e6a77d] hover:border-[#c98458]">
+            <button type="button" onClick={() => setHurtOpen(true)} className="w-full rounded-full border border-k-clay/60 bg-white py-3 text-[14.5px] text-[#b06a3c] hover:border-k-clay">
               Something hurts
             </button>
           </div>

@@ -8,6 +8,7 @@ import { AREA_LABELS } from "@/lib/labels";
 import { PRESETS, groupLabel } from "@/lib/presets";
 import { fmtDay, greeting, thisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
+import { presetArt } from "@/lib/art";
 
 const QUICK = ["desk-neck", "low-back-unlock", "open-hips", "hamstring-ease"].map((id) => PRESETS.find((p) => p.id === id));
 const FEEL = { better: "felt better after", same: "about the same", worse: "logged" };
@@ -75,7 +76,7 @@ export default function Today() {
             <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
               {QUICK.map((p) => (
                 <button key={p.id} type="button" onClick={() => start({ preset: p })} className="k-card overflow-hidden text-left transition hover:-translate-y-0.5">
-                  <Photo label={p.photo} className="m-2 aspect-[4/3] rounded-[10px]" />
+                  <Photo src={presetArt(p.id)} alt={p.photo} label={p.photo} className="m-2 aspect-[4/3] rounded-[10px]" />
                   <div className="px-3.5 pb-4 pt-1">
                     <p className="font-kserif text-[19px] leading-tight">{p.title}</p>
                     <p className="mt-1 text-[13px] text-k-soft">

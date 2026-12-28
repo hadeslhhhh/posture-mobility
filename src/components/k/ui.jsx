@@ -62,7 +62,14 @@ export function Chip({ on, children, className, ...rest }) {
 }
 
 // Striped placeholder where a hand-drawn illustration will go.
-export function Photo({ label, className, dark = false }) {
+export function Photo({ label, className, dark = false, src, alt = "", fit = "cover" }) {
+  if (src) {
+    return (
+      <div className={cn("overflow-hidden rounded-[14px] bg-[#F3EFE6]", className)}>
+        <img src={src} alt={alt} loading="lazy" className={cn("h-full w-full", fit === "contain" ? "object-contain" : "object-cover")} />
+      </div>
+    );
+  }
   return (
     <div
       className={cn(

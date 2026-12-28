@@ -7,6 +7,7 @@ import { useFlow } from "@/lib/flow";
 import { makePlan } from "@/lib/coach";
 import { PHASE_LABELS, formatClock } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { moveArt } from "@/lib/art";
 
 export default function Plan() {
   const navigate = useNavigate();
@@ -74,7 +75,7 @@ export default function Plan() {
                     return (
                       <li key={item.key}>
                         <button type="button" onClick={() => setOpen(on ? null : item.key)} aria-expanded={on} className="flex w-full items-center gap-4 px-4 py-3.5 text-left hover:bg-[#FBF7F0]">
-                          <Photo className="h-14 w-14 shrink-0 rounded-[10px]" />
+                          <Photo src={moveArt(item)} alt={item.name} className="h-14 w-14 shrink-0 rounded-[10px]" />
                           <div className="min-w-0 flex-1">
                             <p className="text-[16px] text-k-ink">{item.name}</p>
                             <p className="mt-1.5 flex flex-wrap items-center gap-2.5">

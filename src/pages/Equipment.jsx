@@ -2,6 +2,7 @@ import { useState } from "react";
 import AppLayout from "@/components/k/AppLayout";
 import { Button, Eyebrow, H1, Photo } from "@/components/k/ui";
 import { sendAccessRequest } from "@/lib/access";
+import { ART } from "@/lib/art";
 
 const field = "mt-1.5 w-full rounded-[12px] border border-k-line bg-white px-4 py-3 text-[16px] text-k-ink outline-none placeholder:text-k-mute focus:border-k-ink";
 
@@ -30,7 +31,7 @@ export default function Equipment() {
         <H1 className="mt-3">Hardware prototype</H1>
         <p className="mt-3 text-[16px] text-k-soft">A sensor yoga mat and a motion-capture camera that work with your coach.</p>
 
-        <Photo label="Illustration: prototype sensor mat and motion camera" className="mt-8 aspect-[2.3/1] w-full bg-[#E8E8E2]" />
+        <Photo src={ART.hardware} alt="Sensor mat and motion camera on a tripod" fit="contain" className="mt-8 aspect-[2.3/1] w-full bg-[#F2EBDF]" />
 
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           {[

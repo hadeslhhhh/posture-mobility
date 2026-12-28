@@ -3,6 +3,7 @@ import AppLayout from "@/components/k/AppLayout";
 import useStart from "@/components/k/useStart";
 import { Button, Chip, Eyebrow, H1, Photo, Tag } from "@/components/k/ui";
 import { GROUPS, LENGTHS, PRESETS, groupLabel } from "@/lib/presets";
+import { presetArt } from "@/lib/art";
 
 export default function Workouts() {
   const { start, modal } = useStart();
@@ -40,7 +41,7 @@ export default function Workouts() {
         <div className="mt-8 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
           {list.map((p) => (
             <button key={p.id} type="button" onClick={() => start({ preset: p })} className="k-card overflow-hidden text-left transition hover:-translate-y-0.5">
-              <Photo label={p.photo} className="m-2 aspect-[4/3] rounded-[10px]" />
+              <Photo src={presetArt(p.id)} alt={p.photo} label={p.photo} className="m-2 aspect-[4/3] rounded-[10px]" />
               <div className="px-4 pb-4 pt-1">
                 <p className="font-kserif text-[21px] leading-tight">{p.title}</p>
                 <p className="mt-1 text-[13.5px] text-k-soft">

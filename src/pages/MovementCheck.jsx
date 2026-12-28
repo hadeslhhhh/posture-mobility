@@ -6,6 +6,7 @@ import { Button, Eyebrow, Photo } from "@/components/k/ui";
 import { useFlow } from "@/lib/flow";
 import { MOVEMENT_TESTS, TEST_ANSWERS, patternsFromTests } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { TEST_ART } from "@/lib/art";
 
 const PHOTOS = { head: "standing against a wall", arms: "arms overhead against a wall", hips: "lying down hugging one knee" };
 
@@ -39,7 +40,7 @@ export default function MovementCheck() {
     <AppLayout step={3} title="Movement check">
       <div className="mx-auto grid min-h-[calc(100vh-140px)] max-w-[960px] items-center gap-10 px-5 py-10 sm:px-10 md:grid-cols-2">
         <div className="order-2 md:order-none">
-          <Photo label={`Illustration: ${PHOTOS[t.id]}`} className="aspect-[4/3] w-full md:aspect-[4/5]" />
+          <Photo src={TEST_ART[t.id]} alt={PHOTOS[t.id]} fit="contain" label={`Illustration: ${PHOTOS[t.id]}`} className="aspect-[4/3] w-full" />
           <p className="mt-3 text-center font-kmono text-[11px] uppercase tracking-[0.24em] text-k-mute">Demo · {t.title}</p>
         </div>
 
