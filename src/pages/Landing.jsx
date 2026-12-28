@@ -17,6 +17,7 @@ export default function Landing() {
   const navigate = useNavigate();
   const { history } = useFlow();
   const { start, modal } = useStart();
+  const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <div className="k-paper min-h-screen text-k-ink">
@@ -26,15 +27,15 @@ export default function Landing() {
             Kinetiq AI
           </Link>
           <nav className="flex items-center gap-5 text-[14.5px] text-k-soft sm:gap-7" aria-label="Site">
-            <a href="#how-it-works" className="hidden hover:text-k-ink md:inline">
+            <button type="button" onClick={() => jump("how-it-works")} className="hidden hover:text-k-ink md:inline">
               How it works
-            </a>
-            <a href="#hardware" className="hidden hover:text-k-ink md:inline">
+            </button>
+            <button type="button" onClick={() => jump("hardware")} className="hidden hover:text-k-ink md:inline">
               Hardware
-            </a>
-            <a href="#about" className="hidden hover:text-k-ink md:inline">
+            </button>
+            <button type="button" onClick={() => jump("about")} className="hidden hover:text-k-ink md:inline">
               About
-            </a>
+            </button>
             <Link to="/today" className="text-k-ink hover:underline">
               {history.length ? "Open app" : "Log in"}
             </Link>
@@ -64,7 +65,7 @@ export default function Landing() {
               <Button size="lg" onClick={() => start()}>
                 Start your first session
               </Button>
-              <Button size="lg" variant="ghost" onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })}>
+              <Button size="lg" variant="ghost" onClick={() => jump("how-it-works")}>
                 See how it works
               </Button>
             </div>
