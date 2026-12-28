@@ -31,16 +31,16 @@ export default function DevLayout({ title, crumbs = [], children, fullHeight = f
   const { pathname } = useLocation();
   const online = useAgentOnline();
   useEffect(() => {
-    document.title = title ? `${title} — Posture Training AI Agent` : "Posture Training AI Agent";
+    document.title = title ? `${title} — Posture Training Intake Agent` : "Posture Training Intake Agent";
   }, [title]);
   const current = NAV.find((n) => (n.end ? pathname === n.to : pathname.startsWith(n.to)));
 
   return (
     <div className="flex min-h-screen bg-[#0a0a0b] font-dev text-[#e6e6e8] antialiased">
-      <aside className="sticky top-0 hidden h-screen w-[236px] shrink-0 flex-col lg:flex border-r border-[#1f1f22] bg-[#0c0c0d]">
+      <aside className="sticky top-0 hidden h-screen w-[252px] shrink-0 flex-col lg:flex border-r border-[#1f1f22] bg-[#0c0c0d]">
         <div className="flex h-14 items-center gap-2.5 whitespace-nowrap border-b border-[#1f1f22] px-4 font-devmono text-[12px] text-white">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#19e3ec]" />
-          posture-training-ai-agent
+          posture-training-intake-agent
         </div>
         <p className="px-4 pb-2 pt-6 font-devmono text-[11.5px] uppercase tracking-[0.18em] text-[#8a8a92]">Project</p>
         <nav className="flex flex-col">
@@ -74,7 +74,7 @@ export default function DevLayout({ title, crumbs = [], children, fullHeight = f
         <header className="sticky top-0 z-20 shrink-0 border-b border-[#1f1f22] bg-[#0a0a0b]/95 backdrop-blur">
           <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
           <p className="truncate font-devmono text-[12.5px] text-[#a1a1a8]">
-            <span className="hidden sm:inline">posture-training-ai-agent</span>
+            <span className="hidden sm:inline">posture-training-intake-agent</span>
             <span className="text-[#7a7a82]"><span className="hidden sm:inline"> / </span>{current?.crumb}</span>
             {crumbs.map((c) => (
               <span key={c} className="text-[#7a7a82]"> / {c}</span>
