@@ -39,7 +39,7 @@ export default function Plan() {
       <div className="mx-auto max-w-[1040px] px-5 py-8 sm:px-10">
         {!plan ? (
           <div>
-            <div className="h-[260px] animate-pulse rounded-[20px] bg-[#e9e3d8]" />
+            <div className="h-[260px] animate-pulse rounded-[20px] bg-[#DFE6E3]" />
             {error ? (
               <Button className="mt-6" variant="ghost" onClick={() => window.location.reload()}>
                 Something went wrong. Try again
@@ -50,7 +50,7 @@ export default function Plan() {
           </div>
         ) : (
           <>
-            <div className="relative overflow-hidden rounded-[20px] bg-gradient-to-br from-[#4a433c] via-[#6c645b] to-[#d9d2c6] p-8 text-[#FAF8F3] sm:p-11">
+            <div className="relative overflow-hidden rounded-[20px] bg-gradient-to-br from-[#0F4A45] via-[#1F7A6C] to-[#7DBDB0] p-8 text-[#F5F8F7] sm:p-11">
               <p className="font-kmono text-[11px] uppercase tracking-[0.28em] text-white/70">Built for today</p>
               <h1 className="mt-3 max-w-[560px] font-kserif text-[40px] leading-[1.06] sm:text-[48px]">{plan.title}</h1>
               <p className="mt-3 text-[15px] text-white/85">
@@ -74,7 +74,7 @@ export default function Plan() {
                     const on = open === item.key;
                     return (
                       <li key={item.key}>
-                        <button type="button" onClick={() => setOpen(on ? null : item.key)} aria-expanded={on} className="flex w-full items-center gap-4 px-4 py-3.5 text-left hover:bg-[#FBF7F0]">
+                        <button type="button" onClick={() => setOpen(on ? null : item.key)} aria-expanded={on} className="flex w-full items-center gap-4 px-4 py-3.5 text-left hover:bg-[#F2F7F5]">
                           <Photo src={moveArt(item)} alt={item.name} className="h-14 w-14 shrink-0 rounded-[10px]" />
                           <div className="min-w-0 flex-1">
                             <p className="text-[16px] text-k-ink">{item.name}</p>
@@ -103,7 +103,7 @@ export default function Plan() {
               </div>
 
               <div>
-                <div className="rounded-[18px] border border-[#ecd9c9] bg-[#FBF4EC] p-6">
+                <div className="rounded-[18px] border border-[#ecd9c9] bg-[#F2F7F5] p-6">
                   <p className="k-eyebrow text-[10px]">Why this workout</p>
                   <p className="mt-3 text-[15px] leading-relaxed text-k-soft">{plan.note}</p>
                 </div>

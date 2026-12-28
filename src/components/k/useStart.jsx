@@ -37,7 +37,7 @@ export default function useStart() {
 
   const modal = pending ? (
     <div className="fixed inset-0 z-50 grid place-items-center bg-k-ink/35 p-4" role="dialog" aria-modal="true" aria-labelledby="consent-title" onClick={() => setPending(null)}>
-      <div className="relative w-full max-w-[480px] rounded-[18px] bg-[#FBFAF6] p-8 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="relative w-full max-w-[480px] rounded-[18px] bg-[#FFFFFF] p-8 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <button type="button" onClick={() => setPending(null)} aria-label="Close" className="absolute right-5 top-5 text-k-soft hover:text-k-ink">
           <X className="h-4 w-4" strokeWidth={1.8} />
         </button>

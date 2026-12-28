@@ -9,7 +9,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  ::selection { background: #e3e8de; color: #2b2723; }
+  ::selection { background: #e1f1ed; color: #172628; }
   input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none; height: 28px; width: 28px; border-radius: 999px;
@@ -29,16 +29,11 @@
 }
 
 @layer components {
-  /* faint graph-paper texture, as in the reference */
-  .k-paper {
-    background-color: #faf8f3;
-    background-image: linear-gradient(rgba(43,39,35,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(43,39,35,0.035) 1px, transparent 1px);
-    background-size: 6px 6px;
-  }
+  .k-paper { background-color: #f5f8f7; }
   .k-eyebrow { @apply font-kmono text-[11px] uppercase tracking-[0.28em] text-k-mute; }
-  .k-card { @apply rounded-[18px] border border-k-line bg-k-paper shadow-[0_14px_30px_-22px_rgba(43,39,35,0.35)]; }
+  .k-card { @apply rounded-[18px] border border-k-line bg-k-paper shadow-[0_12px_28px_-22px_rgba(23,38,40,0.30)]; }
   .k-photo {
-    background-color: #ede4d6;
-    background-image: repeating-linear-gradient(135deg, rgba(43,39,35,0.045) 0 1px, transparent 1px 12px);
+    background-color: #eef3f1;
+    background-image: repeating-linear-gradient(135deg, rgba(23,38,40,0.04) 0 1px, transparent 1px 12px);
   }
 }

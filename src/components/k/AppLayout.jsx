@@ -64,7 +64,7 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
             className={cn(
               "flex items-center gap-3 rounded-[10px] text-[14.5px] transition",
               compact ? "h-11 justify-center" : "px-3.5 py-2.5",
-              on ? "bg-k-ink text-[#FAF8F3]" : "text-k-soft hover:bg-[#f1ece3] hover:text-k-ink"
+              on ? "bg-k-sageSoft text-k-actDark font-medium" : "text-k-soft hover:bg-[#EDF3F1] hover:text-k-ink"
             )}
           >
             <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} />
@@ -77,11 +77,11 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
 
   const streakBox = (compact) =>
     compact ? (
-      <div className="mx-2 mb-4 grid h-11 place-items-center rounded-[10px] border border-k-line bg-[#FBF6EE] text-k-clay" title={`${days} day streak`}>
+      <div className="mx-2 mb-4 grid h-11 place-items-center rounded-[10px] border border-k-line bg-[#F2F7F5] text-k-clay" title={`${days} day streak`}>
         <Flame className="h-4 w-4" strokeWidth={1.6} />
       </div>
     ) : (
-      <div className="mx-3 mb-4 rounded-[12px] border border-k-line bg-[#FBF6EE] px-4 py-3">
+      <div className="mx-3 mb-4 rounded-[12px] border border-k-line bg-[#F2F7F5] px-4 py-3">
         <p className="k-eyebrow text-[9.5px]">Streak</p>
         <p className="mt-1 font-kserif text-[22px] leading-none text-k-ink">
           {days ? `${days} day${days === 1 ? "" : "s"}` : "Start today"}
@@ -92,7 +92,7 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
   return (
     <div className="k-paper flex min-h-screen text-k-ink">
       {/* desktop sidebar */}
-      <div className={cn("hidden shrink-0 border-r border-k-line bg-[#FBFAF6] transition-[width] duration-200 lg:block", collapsed ? "w-[76px]" : "w-[248px]")}>
+      <div className={cn("hidden shrink-0 border-r border-k-line bg-[#FFFFFF] transition-[width] duration-200 lg:block", collapsed ? "w-[76px]" : "w-[248px]")}>
       <aside className="sticky top-0 flex h-screen flex-col">
         <div className={cn("flex h-[68px] items-center gap-3", collapsed ? "justify-center" : "px-6")}>
           <button type="button" onClick={toggle} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} className="text-k-soft hover:text-k-ink">
@@ -112,7 +112,7 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
       {/* phone drawer */}
       {drawer && (
         <div className="fixed inset-0 z-40 bg-k-ink/30 lg:hidden" onClick={() => setDrawer(false)}>
-          <aside className="flex h-full w-[260px] flex-col bg-[#FBFAF6] shadow-xl" onClick={(e) => e.stopPropagation()} aria-label="Navigation">
+          <aside className="flex h-full w-[260px] flex-col bg-[#FFFFFF] shadow-xl" onClick={(e) => e.stopPropagation()} aria-label="Navigation">
             <div className="flex h-[60px] items-center justify-between px-5">
               <Link to="/" className="font-kserif text-[22px]">
                 Kinetiq AI
@@ -127,8 +127,8 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
         </div>
       )}
 
-      <div className={cn("flex min-w-0 flex-1 flex-col", dark && "bg-[#24201d]")}>
-        <header className="sticky top-0 z-30 flex h-[56px] items-center justify-between border-b border-k-line bg-[#FBFAF6]/95 px-4 backdrop-blur lg:hidden">
+      <div className={cn("flex min-w-0 flex-1 flex-col", dark && "bg-[#172628]")}>
+        <header className="sticky top-0 z-30 flex h-[56px] items-center justify-between border-b border-k-line bg-[#FFFFFF]/95 px-4 backdrop-blur lg:hidden">
           <button type="button" onClick={() => setDrawer(true)} aria-label="Open menu" className="text-k-soft">
             <Menu className="h-5 w-5" strokeWidth={1.6} />
           </button>
@@ -139,11 +139,11 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
         </header>
 
         {step && (
-          <div className={cn("sticky top-[56px] z-20 border-b px-5 py-4 backdrop-blur lg:top-0 sm:px-10", dark ? "border-white/10 bg-[#24201d]/95" : "border-k-line bg-[#FBFAF6]/90")}>
+          <div className={cn("sticky top-[56px] z-20 border-b px-5 py-4 backdrop-blur lg:top-0 sm:px-10", dark ? "border-white/10 bg-[#172628]/95" : "border-k-line bg-[#FFFFFF]/90")}>
             <div className="flex items-center gap-6">
               <div className="flex flex-1 gap-1.5" aria-hidden="true">
                 {FLOW_STEPS.map((s, i) => (
-                  <span key={s} className={cn("h-[3px] flex-1 rounded-full", i < step ? "bg-k-sage" : dark ? "bg-white/15" : "bg-[#e2ddd3]")} />
+                  <span key={s} className={cn("h-[3px] flex-1 rounded-full", i < step ? "bg-k-sage" : dark ? "bg-white/15" : "bg-[#DFE6E3]")} />
                 ))}
               </div>
               <p className={cn("k-eyebrow hidden shrink-0 text-[10.5px] sm:block", dark && "text-white/50")} aria-label={`Step ${step} of 6, ${FLOW_STEPS[step - 1]}`}>

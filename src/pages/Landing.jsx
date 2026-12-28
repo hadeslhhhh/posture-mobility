@@ -22,7 +22,7 @@ export default function Landing() {
 
   return (
     <div className="k-paper min-h-screen text-k-ink">
-      <header className="sticky top-0 z-30 border-b border-k-line bg-[#FBFAF6]/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-k-line bg-[#FFFFFF]/95 backdrop-blur">
         <div className="mx-auto flex h-[68px] max-w-[1120px] items-center justify-between px-5 sm:px-8">
           <Link to="/" className="font-kserif text-[26px] leading-none">
             Kinetiq AI
@@ -84,7 +84,7 @@ export default function Landing() {
         </section>
 
         {/* how it works */}
-        <section id="how-it-works" className="scroll-mt-20 border-y border-k-line bg-[#F4EEE4]">
+        <section id="how-it-works" className="scroll-mt-20 border-y border-k-line bg-[#EDF3F1]">
           <div className="mx-auto max-w-[1120px] px-5 py-20 sm:px-8">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
@@ -133,7 +133,7 @@ export default function Landing() {
         </section>
 
         {/* hardware */}
-        <section id="hardware" className="scroll-mt-20 border-y border-k-line bg-[#F4EEE4]">
+        <section id="hardware" className="scroll-mt-20 border-y border-k-line bg-[#EDF3F1]">
           <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 py-20 sm:px-8 md:grid-cols-2">
             <div>
               <Eyebrow>Hardware · Prototype</Eyebrow>

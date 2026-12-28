@@ -63,7 +63,7 @@ export default function Profile() {
               aria-checked={voice}
               aria-label="Voice guidance"
               onClick={() => update({ prefs: { ...prefs, voice: !voice } })}
-              className={cn("relative h-7 w-12 shrink-0 rounded-full transition", voice ? "bg-k-sage" : "bg-[#d7d1c6]")}
+              className={cn("relative h-7 w-12 shrink-0 rounded-full transition", voice ? "bg-k-sage" : "bg-[#C9D3CF]")}
             >
               <span className={cn("absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all", voice ? "left-6" : "left-1")} />
             </button>

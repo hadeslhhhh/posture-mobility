@@ -21,14 +21,14 @@ export default function HurtSheet({ open, onClose, onMild, onSevere }) {
             exit={{ y: 48, opacity: 0 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-md rounded-[18px] bg-[#FBFAF6] p-7 text-k-ink"
+            className="w-full max-w-md rounded-[18px] bg-[#FFFFFF] p-7 text-k-ink"
           >
             <p className="font-kmono text-[11px] uppercase tracking-[0.24em] text-k-clay">Something hurts</p>
             <h2 className="mt-2 font-kserif text-[32px] leading-tight">How does it feel?</h2>
             <p className="mt-1.5 text-[14.5px] leading-relaxed text-k-soft">Be honest rather than brave. An easier move beats a strained one.</p>
 
-            <button type="button" onClick={onMild} className="mt-5 flex w-full items-start gap-3 rounded-[14px] border border-k-line bg-white p-4 text-left hover:border-[#cfc6b8]">
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-k-sageSoft text-[#5d6b56]">
+            <button type="button" onClick={onMild} className="mt-5 flex w-full items-start gap-3 rounded-[14px] border border-k-line bg-white p-4 text-left hover:border-[#B9C6C2]">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-k-sageSoft text-[#17625A]">
                 <ArrowDown className="h-4 w-4" strokeWidth={1.8} />
               </span>
               <span>

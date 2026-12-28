@@ -180,7 +180,7 @@ export default function CheckIn() {
               agent.status === "active" && (
                 <div className="border-t border-k-line px-5 pb-5 pt-3">
                   {showExample && (
-                    <button type="button" onClick={() => setDraft(EXAMPLE)} className="mb-3 rounded-full bg-[#ECE8E0] px-3 py-1 text-[12.5px] text-k-soft hover:text-k-ink">
+                    <button type="button" onClick={() => setDraft(EXAMPLE)} className="mb-3 rounded-full bg-[#EAF0EE] px-3 py-1 text-[12.5px] text-k-soft hover:text-k-ink">
                       Try: “{EXAMPLE}”
                     </button>
                   )}
@@ -206,7 +206,7 @@ export default function CheckIn() {
                       type="submit"
                       disabled={!draft.trim() || typing}
                       aria-label="Send"
-                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-k-ink text-white transition disabled:bg-[#b7b0a6]"
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-k-act text-white transition disabled:bg-[#A9B8B4]"
                     >
                       <ArrowUp className="h-4 w-4" strokeWidth={2} />
                     </button>
@@ -215,7 +215,7 @@ export default function CheckIn() {
                     <div className="mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-k-redSoft px-4 py-2.5">
                       <p className="text-[13.5px] text-k-red">Sorry, the coach isn’t available right now. Please try again in a few minutes.</p>
                       {retry.current && (
-                        <button type="button" onClick={() => retry.current?.()} className="shrink-0 rounded-full bg-k-ink px-3.5 py-1.5 text-[13px] text-white">
+                        <button type="button" onClick={() => retry.current?.()} className="shrink-0 rounded-full bg-k-act px-3.5 py-1.5 text-[13px] text-white">
                           Try again
                         </button>
                       )}
