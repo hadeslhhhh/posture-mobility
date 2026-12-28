@@ -130,7 +130,7 @@ export default async function handler(req, res) {
       if (flag) return send({ reply: "", state: { ...state, status: "safety", safetyKind: flag, safetySource: "rules" } });
       // ② Safety classifier (AI)
       const coachAsked = [...messages.slice(0, -1)].reverse().find((m) => m.role === "assistant")?.text || "";
-      const verdict = await step("LLM", "safety_classifier", () => classifySafety(key, last?.text || "", coachAsked), (v) => (v.needsCheck ? `risky: ${v.kind}` : "safe"));
+      const verdict = await step("SAFETY", "safety_classifier", () => classifySafety(key, last?.text || "", coachAsked), (v) => (v.needsCheck ? `risky: ${v.kind}` : "safe"));
       if (verdict.needsCheck) {
         return send({ reply: "", state: { ...state, status: "safety", safetyKind: verdict.kind, safetySource: "safety_ai" } });
       }

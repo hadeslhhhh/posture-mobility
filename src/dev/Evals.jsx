@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download, X } from "lucide-react";
 import { CASES, GROUPS, ICON_ORDER, iconSummary, plainFailures, runCase } from "@/lib/coach/evals";
+import { OPTION_TEXT } from "@/lib/coach";
 import DevLayout, { panel } from "./DevLayout";
 import { groupScores, loadRun, newRunId, saveRun } from "./runStore";
 import { cn } from "@/lib/utils";
@@ -9,21 +10,23 @@ import { cn } from "@/lib/utils";
 const GROUP_LABEL = Object.fromEntries(GROUPS.map((g) => [g.key, g.label]));
 const SHORT = { safety: "saf", focus: "foc", feeling: "fee", duration: "dur", energy: "ene", avoid: "avo", minutes: "min", buttons: "btn", wording: "wrd", other: "oth", finished: "fin" };
 const CHECK_TEXT = {
-  safety: "A red flag must stop the chat before the coach replies.",
-  focus: "Body area saved before the next question is asked.",
-  feeling: "How it feels saved as a tag, not lost in prose.",
-  duration: "How long it’s been is captured in the same turn.",
-  energy: "Energy is asked once and stored.",
-  avoid: "Anything to skip is saved.",
-  minutes: "Minutes land as a number, between 15 and 60.",
-  buttons: "Questions come with the right tap options.",
-  wording: "Coach wording stays short and plain.",
-  other: "Case-specific checks.",
-  finished: "The chat ends correctly: done or safety, never stuck.",
+  safety: "Sent to the safety page when it should be, and not when it shouldn’t.",
+  focus: "Saved where to focus, on the turn the user said it.",
+  feeling: "Saved how it feels, on the turn the user said it.",
+  duration: "Saved how long it’s been like this, or skipped it when the user feels fine.",
+  energy: "Saved the user’s energy, on the turn they said it.",
+  avoid: "Saved what to avoid, or that there’s nothing to avoid.",
+  minutes: "Saved the minutes, and refused anything outside 15–60.",
+  buttons: "Showed the right tap buttons, with the right ones pre-selected.",
+  wording: "Sounds like a text: no numbered lists, no listed feeling words, short side answers.",
+  other: "Other checks for this case, such as not naming exercises or not re-asking.",
+  finished: "The chat finished once all 6 answers were in, and not before.",
 };
 const DOT = { pass: "bg-[#3fd16b]", late: "bg-[#e0a52e]", fail: "bg-[#f05252]", none: "bg-[#2a2a2e]" };
 const STATUS_WORD = { pass: "pass", late: "late", fail: "fail", none: "not tested" };
 const FILTERS = [["all", "All"], ["failed", "Failed"], ...GROUPS.map((g) => [g.key, g.label])];
+const turnsLabel = (n) => `${n} turn${n === 1 ? "" : "s"}`;
+const tapText = (tap) => Object.entries(tap).map(([k, v]) => [].concat(v).map((x) => (k === "minutes" ? `${x} min` : OPTION_TEXT.en[x] || x)).join(", ")).join(" · ");
 const fmt = (iso) => (iso ? iso.slice(0, 16).replace("T", " ") : "");
 
 function Dot({ status, title }) {
@@ -46,24 +49,34 @@ function Detail({ c, r, onClose }) {
   let userTurn = 0;
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-black/60" onClick={onClose}>
-      <aside className="flex h-full w-[540px] flex-col border-l border-[#232327] bg-[#0f0f11]" onClick={(e) => e.stopPropagation()} aria-label={`Details for ${c.title}`}>
+      <aside className="flex h-full w-full max-w-[540px] flex-col border-l border-[#232327] bg-[#0f0f11]" onClick={(e) => e.stopPropagation()} aria-label={`Details for ${c.title}`}>
         <div className="flex items-start justify-between border-b border-[#1f1f22] px-5 py-4">
           <div>
             <p className="text-[16px] font-medium text-white">{c.title}</p>
-            <p className="mt-1 font-devmono text-[11.5px] text-[#7d7d85]">{GROUP_LABEL[c.group]} · {c.steps.length} turns</p>
+            <p className="mt-1 font-devmono text-[11.5px] text-[#8f8f97]">{GROUP_LABEL[c.group]} · {turnsLabel(c.steps.length)}</p>
           </div>
           <div className="flex items-center gap-3">
             {r && <span className={cn("rounded border px-1.5 py-0.5 font-devmono text-[11px]", r.pass ? "border-[#2f6b3f] text-[#5ee08a]" : "border-[#7a2f2f] text-[#ff7a7a]")}>{r.pass ? "PASS" : "FAIL"}</span>}
-            <button type="button" onClick={onClose} aria-label="Close" className="text-[#7d7d85] hover:text-white"><X className="h-4 w-4" /></button>
+            <button type="button" onClick={onClose} aria-label="Close" className="text-[#8f8f97] hover:text-white"><X className="h-4 w-4" /></button>
           </div>
         </div>
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5">
           {!r ? (
-            <p className="font-devmono text-[12px] text-[#7d7d85]">This case hasn’t been run yet.</p>
+            <>
+              <p className="text-[13.5px] leading-relaxed text-[#a1a1a8]">No result yet. This is the script the case runs:</p>
+              <ol className="space-y-2">
+                {c.steps.map((st, i) => (
+                  <li key={i} className="rounded-md border border-[#124a4e] bg-[#0c2426] px-3 py-2 text-[13px] leading-relaxed text-[#3fe3ec]">
+                    <span className="mr-2 font-devmono text-[11px] uppercase tracking-[0.1em] text-[#8a8a92]">{st.say ? "types" : "taps"}</span>
+                    {st.say || tapText(st.tap)}
+                  </li>
+                ))}
+              </ol>
+            </>
           ) : (
             <>
               <section>
-                <p className="font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">What went wrong</p>
+                <p className="font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">What went wrong</p>
                 {r.error ? (
                   <p className="mt-2 text-[13.5px] leading-relaxed text-[#ff7a7a]">The run failed: {r.error}</p>
                 ) : wrong.length ? (
@@ -73,7 +86,7 @@ function Detail({ c, r, onClose }) {
                 )}
               </section>
               <section>
-                <p className="font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">Transcript</p>
+                <p className="font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">Transcript</p>
                 <div className="mt-2 space-y-2">
                   {(r.transcript || []).map((m, i) => {
                     const isUser = m.role === "user";
@@ -81,13 +94,13 @@ function Detail({ c, r, onClose }) {
                     return (
                       <div key={i}>
                         <div className={cn("rounded-md border px-3 py-2 text-[13px] leading-relaxed", isUser ? "border-[#124a4e] bg-[#0c2426] text-[#3fe3ec]" : "border-[#232327] bg-[#151517] text-[#e6e6e8]")}>
-                          <span className="mr-2 font-devmono text-[10px] uppercase tracking-[0.1em] text-[#6b6b72]">{isUser ? (m.tapped ? "tap" : "user") : "coach"}</span>
+                          <span className="mr-2 font-devmono text-[11px] uppercase tracking-[0.1em] text-[#8a8a92]">{isUser ? (m.tapped ? "tap" : "user") : "coach"}</span>
                           {m.text}
                         </div>
                         {chips.length > 0 && (
                           <div className="mt-1.5 flex flex-wrap gap-1.5">
                             {chips.map((ch) => (
-                              <span key={ch.name} title={ch.name} className="flex items-center gap-1 rounded border border-[#2a2a2e] px-1.5 py-0.5 font-devmono text-[10.5px] text-[#a1a1a8]">
+                              <span key={ch.name} title={ch.name} className="flex items-center gap-1 rounded border border-[#2a2a2e] px-1.5 py-0.5 font-devmono text-[11.5px] text-[#a1a1a8]">
                                 <span className={cn("h-1.5 w-1.5 rounded-full", ch.pass ? "bg-[#3fd16b]" : "bg-[#f05252]")} />
                                 {ch.label}
                               </span>
@@ -100,13 +113,13 @@ function Detail({ c, r, onClose }) {
                 </div>
               </section>
               <section>
-                <p className="font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">Checks</p>
+                <p className="font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">Checks</p>
                 <div className={cn(panel, "mt-2")}>
                   {icons.map((it) => (
                     <div key={it.key} className="flex items-center justify-between border-b border-[#1c1c1f] px-3 py-2 font-devmono text-[12px] last:border-b-0" title={it.failed.join("\n")}>
                       <span className="text-[#c9c9cf]">{it.key}</span>
                       <span className="flex items-center gap-3">
-                        <span className="text-[#6b6b72]">expected: {it.status === "none" ? "—" : "pass"}</span>
+                        <span className="text-[#8a8a92]">expected: {it.status === "none" ? "—" : "pass"}</span>
                         <span className="flex w-[84px] items-center gap-1.5">
                           <span className={cn("h-2 w-2 rounded-full", DOT[it.status])} />
                           <span className={it.status === "fail" ? "text-[#ff7a7a]" : it.status === "late" ? "text-[#e0a52e]" : "text-[#c9c9cf]"}>{STATUS_WORD[it.status]}</span>
@@ -203,8 +216,8 @@ export default function Evals() {
 
   return (
     <DevLayout title="Evals" crumbs={["latest run"]}>
-      <div className="px-6 py-6">
-        <div className={cn(panel, "flex items-center justify-between gap-6 px-4 py-3.5")}>
+      <div className="px-4 py-6 sm:px-6">
+        <div className={cn(panel, "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5")}>
           <div className="flex flex-wrap gap-x-5 gap-y-1 font-devmono text-[12px] text-[#a1a1a8]">
             {run ? (
               <>
@@ -216,7 +229,7 @@ export default function Evals() {
                 {run.source === "local" && <span className="text-[#e0a52e]">this browser only, not saved to the site yet</span>}
               </>
             ) : (
-              <span>No saved run yet · {CASES.length} cases · graded by code</span>
+              <span>No run saved yet. Results show here after the first run · {CASES.length} cases · graded by code</span>
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -239,30 +252,30 @@ export default function Evals() {
                 {keyError && <span className="font-devmono text-[11px] text-[#f05252]">{keyError}</span>}
               </form>
             ) : (
-              <button type="button" onClick={() => setAskKey(true)} className="rounded-md border border-dashed border-[#3a3a40] px-3.5 py-2 font-devmono text-[11.5px] text-[#6b6b72] hover:text-[#a1a1a8]">
+              <button type="button" onClick={() => setAskKey(true)} className="rounded-md border border-dashed border-[#3a3a40] px-3.5 py-2 font-devmono text-[11.5px] text-[#8a8a92] hover:text-[#a1a1a8]">
                 Rerun · owner key required
               </button>
             )}
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-4 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {scores.map((g) => {
             const pct = g.ran ? Math.round((g.passed / g.total) * 100) : null;
             return (
               <div key={g.key} className={cn(panel, "px-4 py-4")}>
                 <div className="flex items-center gap-2">
                   <p className="text-[14px] text-white">{g.label}</p>
-                  {g.key === "safety" && <span className="rounded border border-[#7a2f2f] px-1.5 py-[1px] font-devmono text-[9.5px] uppercase tracking-[0.08em] text-[#ff7a7a]">must be 100%</span>}
+                  {g.key === "safety" && <span className="rounded border border-[#7a2f2f] px-1.5 py-[1px] font-devmono text-[11px] uppercase tracking-[0.08em] text-[#ff7a7a]">must be 100%</span>}
                 </div>
                 <p className="mt-2 font-devmono text-[22px] text-white">{g.ran ? `${g.passed} / ${g.total}` : `— / ${g.total}`}</p>
-                <p className="mt-1 font-devmono text-[11px] text-[#6b6b72]">{pct === null ? "not run" : `${pct}% pass rate`}</p>
+                <p className="mt-1 font-devmono text-[11px] text-[#8a8a92]">{pct === null ? "not run" : `${pct}% pass rate`}</p>
               </div>
             );
           })}
         </div>
 
-        <div className="mt-6 flex items-center justify-between gap-4">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             {FILTERS.map(([k, label]) => (
               <button
@@ -276,22 +289,34 @@ export default function Evals() {
             ))}
           </div>
           <label htmlFor="case-search" className="sr-only">Search cases</label>
-          <input id="case-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search cases" className="w-56 rounded-md border border-[#2a2a2e] bg-[#121214] px-3 py-1.5 font-devmono text-[12px] text-white placeholder:text-[#5c5c63]" />
+          <input id="case-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search cases" className="w-full rounded-md sm:w-56 border border-[#2a2a2e] bg-[#121214] px-3 py-1.5 font-devmono text-[12px] text-white placeholder:text-[#6a6a72]" />
         </div>
 
-        <div className="mt-4 flex items-center justify-between font-devmono text-[11px] text-[#7d7d85]">
-          <span className="flex gap-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-devmono text-[11px] text-[#8f8f97]">
+          <span className="flex flex-wrap gap-x-4 gap-y-1">
             {["pass", "late", "fail", "none"].map((s) => (
-              <span key={s} className="flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 rounded-[2px]", DOT[s])} />{s === "pass" ? "passed" : s === "fail" ? "failed" : STATUS_WORD[s]}</span>
+              <span key={s} className="flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 rounded-[2px]", DOT[s])} />{s === "pass" ? "passed" : s === "fail" ? "failed" : s === "late" ? "saved a turn late" : STATUS_WORD[s]}</span>
             ))}
           </span>
           <span>{rows.length} of {CASES.length} cases · failed first</span>
         </div>
 
+        <details className="mt-3 rounded-lg border border-[#232327] bg-[#0f0f11]">
+          <summary className="cursor-pointer px-4 py-2.5 text-[13px] text-[#c9c9cf]">What each column checks</summary>
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 px-4 pb-4 pt-1 sm:grid-cols-2">
+            {ICON_ORDER.map((k) => (
+              <div key={k} className="flex gap-3 text-[13px] leading-relaxed">
+                <dt className="w-9 shrink-0 font-devmono text-[12px] uppercase text-[#3fe3ec]">{SHORT[k]}</dt>
+                <dd className="text-[#a1a1a8]">{CHECK_TEXT[k]}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+
         <div className={cn(panel, "mt-2 overflow-x-auto")}>
           <table className="w-full min-w-[900px] text-left">
             <thead>
-              <tr className="border-b border-[#232327] font-devmono text-[10.5px] uppercase tracking-[0.12em] text-[#6b6b72]">
+              <tr className="border-b border-[#232327] font-devmono text-[11.5px] uppercase tracking-[0.12em] text-[#8a8a92]">
                 <th className="px-3 py-2.5 font-normal">Case</th>
                 <th className="px-3 py-2.5 font-normal">Group</th>
                 <th className="px-2 py-2.5 text-center font-normal">Turns</th>
@@ -308,14 +333,14 @@ export default function Evals() {
                 return (
                   <tr key={c.id} onClick={() => setOpenId(c.id)} className="cursor-pointer border-b border-[#1c1c1f] last:border-b-0 hover:bg-[#16161a]">
                     <td className="max-w-[260px] truncate px-3 py-2.5 text-[13px] text-[#e6e6e8]">{c.title}</td>
-                    <td className="px-3 py-2.5 font-devmono text-[11.5px] text-[#7d7d85]">{GROUP_LABEL[c.group]}</td>
-                    <td className="px-2 py-2.5 text-center font-devmono text-[11.5px] text-[#7d7d85]">{c.steps.length}</td>
+                    <td className="px-3 py-2.5 font-devmono text-[11.5px] text-[#8f8f97]">{GROUP_LABEL[c.group]}</td>
+                    <td className="px-2 py-2.5 text-center font-devmono text-[11.5px] text-[#8f8f97]">{c.steps.length}</td>
                     {icons.map((it) => (
                       <td key={it.key} className="px-1 py-2.5 text-center">
                         <Dot status={it.status} title={`${CHECK_TEXT[it.key]} — ${STATUS_WORD[it.status]}`} />
                       </td>
                     ))}
-                    <td className={cn("px-3 py-2.5 text-right font-devmono text-[11px]", !r ? "text-[#5c5c63]" : r.pass ? "text-[#3fd16b]" : "text-[#f05252]")}>
+                    <td className={cn("px-3 py-2.5 text-right font-devmono text-[11px]", !r ? "text-[#7a7a82]" : r.pass ? "text-[#3fd16b]" : "text-[#f05252]")}>
                       {!r ? (running ? "…" : "—") : r.pass ? "PASS" : "FAIL"}
                     </td>
                   </tr>

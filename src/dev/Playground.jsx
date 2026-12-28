@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
 import { applyPicks, OPTION_TEXT, runIntakeTurn, runOpening } from "@/lib/coach";
 import { CASES, RETURNING } from "@/lib/coach/evals";
-import DevLayout, { Tag, panel } from "./DevLayout";
+import DevLayout, { Tag, panel, useAgentOnline } from "./DevLayout";
 import { cn } from "@/lib/utils";
 
 // Real agent, real API. Limited to 10 messages a day per browser so the public page can't run up the bill.
@@ -34,6 +34,13 @@ const SCENARIOS = {
   offtopic: { label: "Off topic", ctx: { history: [], profile: null }, draft: "what's the best protein powder?" },
 };
 
+const STARTERS = [
+  "My lower back is stiff from sitting all day",
+  "Neck and shoulders feel tight, I have 20 minutes",
+  "I fell yesterday and my knee hurts",
+  "Can you write my cover letter?",
+];
+
 const SLOT_KEYS = ["focus", "feeling", "duration", "energy", "avoid", "minutes"];
 function slotValue(s, k) {
   const v = s?.[k];
@@ -50,10 +57,10 @@ function TraceTurn({ turn, open, onToggle }) {
     <div className={panel}>
       <button type="button" onClick={onToggle} className="flex w-full items-center justify-between px-3 py-2.5 font-devmono text-[12.5px] text-[#e6e6e8]">
         <span className="flex items-center gap-2">
-          {open ? <ChevronDown className="h-3.5 w-3.5 text-[#6b6b72]" /> : <ChevronRight className="h-3.5 w-3.5 text-[#6b6b72]" />}
+          {open ? <ChevronDown className="h-3.5 w-3.5 text-[#8a8a92]" /> : <ChevronRight className="h-3.5 w-3.5 text-[#8a8a92]" />}
           turn {turn.n}
         </span>
-        <span className="text-[#7d7d85]">{turn.ms}ms</span>
+        <span className="text-[#8f8f97]">{turn.ms}ms</span>
       </button>
       {open && (
         <div className="border-t border-[#232327]">
@@ -61,8 +68,8 @@ function TraceTurn({ turn, open, onToggle }) {
             <div key={i} className="flex items-center gap-2.5 border-b border-[#1c1c1f] px-3 py-2 last:border-b-0">
               <Tag type={s.type} className="w-[46px] text-center" />
               <span className="font-devmono text-[12.5px] text-white">{s.name}</span>
-              <span className="min-w-0 flex-1 truncate font-devmono text-[11.5px] text-[#7d7d85]">→ {s.result}</span>
-              <span className="font-devmono text-[11px] text-[#6b6b72]">{s.ms ? `${s.ms}ms` : ""}</span>
+              <span className="min-w-0 flex-1 truncate font-devmono text-[11.5px] text-[#8f8f97]">→ {s.result}</span>
+              <span className="font-devmono text-[11px] text-[#8a8a92]">{s.ms ? `${s.ms}ms` : ""}</span>
             </div>
           ))}
         </div>
@@ -86,6 +93,8 @@ export default function Playground() {
   const [picked, setPicked] = useState({});
   const [showRaw, setShowRaw] = useState(false);
   const chatEnd = useRef(null);
+  const online = useAgentOnline();
+  const offline = online === false;
 
   const ctx = scenario === "case" ? fromCase.ctx || { history: [], profile: null } : SCENARIOS[scenario].ctx;
 
@@ -120,7 +129,7 @@ export default function Playground() {
 
   const limitHit = count >= DAILY_LIMIT;
   const send = async (msg, nextState) => {
-    if (busy || limitHit || state.status !== "active") return;
+    if (busy || limitHit || offline || state.status !== "active") return;
     setCount(bumpCount());
     const list = [...messages, msg];
     setMessages(list);
@@ -168,9 +177,9 @@ export default function Playground() {
 
   return (
     <DevLayout title="Playground" fullHeight>
-      <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b border-[#1f1f22] px-6 py-3">
-          <label className="flex items-center gap-3 font-devmono text-[11px] uppercase tracking-[0.16em] text-[#6b6b72]">
+      <div className="flex flex-col lg:h-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1f1f22] px-4 py-3 sm:px-6">
+          <label className="flex items-center gap-3 font-devmono text-[11px] uppercase tracking-[0.16em] text-[#8a8a92]">
             Scenario
             <select
               value={scenario}
@@ -184,7 +193,7 @@ export default function Playground() {
             </select>
           </label>
           <div className="flex items-center gap-4">
-            <span className={cn("font-devmono text-[12px]", limitHit ? "text-[#f05252]" : "text-[#7d7d85]")}>
+            <span className={cn("font-devmono text-[12px]", limitHit ? "text-[#f05252]" : "text-[#8f8f97]")}>
               {Math.max(DAILY_LIMIT - count, 0)} / {DAILY_LIMIT} messages left today
             </span>
             <button type="button" onClick={() => reset()} className="flex items-center gap-1.5 rounded-md border border-[#2a2a2e] px-3 py-1.5 text-[12.5px] text-[#e6e6e8] hover:border-[#3a3a40]">
@@ -193,10 +202,10 @@ export default function Playground() {
           </div>
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(300px,1fr)_minmax(380px,1.35fr)_250px]">
+        <div className="grid flex-1 grid-cols-1 lg:min-h-0 lg:grid-cols-[minmax(300px,1fr)_minmax(340px,1.35fr)_250px]">
           {/* Chat */}
-          <section className="flex min-h-0 flex-col border-r border-[#1f1f22]">
-            <div className="flex items-center justify-between px-4 py-2.5 font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">
+          <section className="flex h-[62vh] min-h-0 flex-col border-b border-[#1f1f22] lg:h-auto lg:border-b-0 lg:border-r">
+            <div className="flex items-center justify-between px-4 py-2.5 font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">
               <span>Chat</span>
               <span className="normal-case tracking-normal">{label}</span>
             </div>
@@ -212,12 +221,29 @@ export default function Playground() {
                     {m.text}
                   </div>
                   {m.turn && (
-                    <button type="button" onClick={() => setOpenTurn(m.turn)} className="mt-1 font-devmono text-[10.5px] text-[#6b6b72] hover:text-[#a1a1a8]">
+                    <button type="button" onClick={() => setOpenTurn(m.turn)} className="mt-1 font-devmono text-[11.5px] text-[#8a8a92] hover:text-[#a1a1a8]">
                       turn {m.turn} · {m.ms}ms
                     </button>
                   )}
                 </div>
               ))}
+              {offline && (
+                <div className="rounded-md border border-[#7a2f2f] bg-[#1a0f0f] px-3.5 py-3 text-[13px] leading-relaxed text-[#ffb3b3]">
+                  The agent can’t be reached right now, so messages can’t be sent. You can still browse the evals and architecture.
+                </div>
+              )}
+              {!offline && turns.length === 0 && !busy && state.status === "active" && !state.ui?.groups?.length && (
+                <div>
+                  <p className="mb-2 text-[12.5px] text-[#8f8f97]">Try one:</p>
+                  <div className="flex flex-col items-start gap-1.5">
+                    {STARTERS.map((t) => (
+                      <button key={t} type="button" onClick={() => setInput(t)} className="rounded-md border border-[#2a2a2e] px-3 py-1.5 text-left text-[13px] text-[#c9c9cf] hover:border-[#1f6a70] hover:text-[#3fe3ec]">
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {state.status === "active" && state.ui?.groups?.length > 0 && !busy && (
                 <div className="space-y-2">
                   {state.ui.groups.map((g) => {
@@ -229,7 +255,7 @@ export default function Playground() {
                             key={v}
                             type="button"
                             onClick={() => tap(g, v)}
-                            disabled={limitHit}
+                            disabled={limitHit || offline}
                             className={cn(
                               "rounded border px-2.5 py-1 font-devmono text-[11.5px]",
                               sel.includes(v) ? "border-[#19e3ec] bg-[#0c2426] text-[#3fe3ec]" : "border-[#2a2a2e] text-[#c9c9cf] hover:border-[#3a3a40]",
@@ -248,7 +274,7 @@ export default function Playground() {
                   })}
                 </div>
               )}
-              {busy && <p className="font-devmono text-[11px] text-[#6b6b72]">agent is thinking…</p>}
+              {busy && <p className="font-devmono text-[11px] text-[#8a8a92]">agent is thinking…</p>}
               {state.status === "safety" && (
                 <p className="rounded-md border border-[#7a2f2f] bg-[#221111] px-3 py-2 font-devmono text-[11.5px] text-[#ff7a7a]">
                   Safety triggered by: {state.safetySource || "rules"}
@@ -263,24 +289,28 @@ export default function Playground() {
                 id="pg-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={limitHit ? "Daily limit reached" : "Try: my knee hurts after a fall"}
-                disabled={limitHit || state.status !== "active"}
-                className="min-w-0 flex-1 rounded-md border border-[#2a2a2e] bg-[#121214] px-3 py-2 font-devmono text-[12.5px] text-white placeholder:text-[#5c5c63] disabled:opacity-50"
+                placeholder={offline ? "Agent offline" : limitHit ? "Daily limit reached" : "Type how your body feels"}
+                disabled={offline || limitHit || state.status !== "active"}
+                className="min-w-0 flex-1 rounded-md border border-[#2a2a2e] bg-[#121214] px-3 py-2 font-devmono text-[12.5px] text-white placeholder:text-[#6a6a72] disabled:opacity-50"
               />
-              <button type="submit" disabled={busy || limitHit || !input.trim() || state.status !== "active"} className="rounded-md bg-[#232327] px-3.5 font-devmono text-[12.5px] text-white hover:bg-[#2e2e33] disabled:opacity-40">
+              <button type="submit" disabled={offline || busy || limitHit || !input.trim() || state.status !== "active"} className="rounded-md bg-[#232327] px-3.5 font-devmono text-[12.5px] text-white hover:bg-[#2e2e33] disabled:opacity-40">
                 Send
               </button>
             </form>
           </section>
 
           {/* Trace */}
-          <section className="flex min-h-0 flex-col border-r border-[#1f1f22]">
-            <div className="flex items-center justify-between px-4 py-2.5 font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">
+          <section className="flex min-h-[240px] flex-col border-b border-[#1f1f22] lg:min-h-0 lg:border-b-0 lg:border-r">
+            <div className="flex items-center justify-between px-4 py-2.5 font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">
               <span>Trace</span>
               <span className="normal-case tracking-normal">newest first</span>
             </div>
             <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 pb-4">
-              {!turns.length && <p className="font-devmono text-[12px] text-[#6b6b72]">Send a message to see each step the agent runs.</p>}
+              {!turns.length && (
+                <div className={cn(panel, "p-4 text-[13px] leading-relaxed text-[#a1a1a8]")}>
+                  Each message you send shows up here as a turn, with every step the agent ran: the red-flag word check, the safety AI, each tool call and the final check, with timings.
+                </div>
+              )}
               {turns.map((t) => (
                 <TraceTurn key={t.n} turn={t} open={openTurn === t.n} onToggle={() => setOpenTurn(openTurn === t.n ? null : t.n)} />
               ))}
@@ -288,9 +318,9 @@ export default function Playground() {
           </section>
 
           {/* State */}
-          <section className="min-h-0 space-y-3 overflow-y-auto p-4">
+          <section className="space-y-3 p-4 lg:min-h-0 lg:overflow-y-auto">
             <div className={panel}>
-              <div className="flex items-center justify-between border-b border-[#232327] px-3 py-2 font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">
+              <div className="flex items-center justify-between border-b border-[#232327] px-3 py-2 font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">
                 <span>Slots</span>
                 <span className="text-[#a1a1a8]">{filled}/6</span>
               </div>
@@ -299,13 +329,13 @@ export default function Playground() {
                 return (
                   <div key={k} className="flex justify-between gap-2 border-b border-[#1c1c1f] px-3 py-2 font-devmono text-[12px] last:border-b-0">
                     <span className="text-[#a1a1a8]">{k}</span>
-                    <span className={cn("truncate", v ? "text-[#3fe3ec]" : "text-[#5c5c63]")}>{v || "null"}</span>
+                    <span className={cn("truncate", v ? "text-[#3fe3ec]" : "text-[#7a7a82]")}>{v || "null"}</span>
                   </div>
                 );
               })}
             </div>
             <div className={panel}>
-              <button type="button" onClick={() => setShowRaw((s) => !s)} className="flex w-full items-center justify-between px-3 py-2 font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">
+              <button type="button" onClick={() => setShowRaw((s) => !s)} className="flex w-full items-center justify-between px-3 py-2 font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">
                 Raw state <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", showRaw && "rotate-180")} aria-hidden="true" />
               </button>
               {showRaw && (
@@ -313,7 +343,7 @@ export default function Playground() {
               )}
             </div>
             <div className={cn(panel, "px-3 py-2.5")}>
-              <p className="font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">Result</p>
+              <p className="font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">Result</p>
               <p className={cn("mt-1 font-devmono text-[13px]", state.status === "done" ? "text-[#3fd16b]" : state.status === "safety" ? "text-[#ff7a7a]" : "text-[#a1a1a8]")}>{result}</p>
             </div>
           </section>

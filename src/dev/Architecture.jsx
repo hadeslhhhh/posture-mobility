@@ -46,14 +46,14 @@ const TOC = [
 export default function Architecture() {
   return (
     <DevLayout title="Architecture">
-      <div className="mx-auto flex max-w-[1000px] gap-12 px-8 py-12">
+      <div className="mx-auto flex max-w-[1000px] gap-12 px-5 py-10 sm:px-8 sm:py-12">
         <article className="min-w-0 max-w-[600px] flex-1">
-          <h1 className="text-[30px] font-semibold tracking-tight text-white">How the intake agent works</h1>
+          <h1 className="text-[28px] sm:text-[30px] font-semibold tracking-tight text-white">How the intake agent works</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-[#a1a1a8]">
             Before each workout, the coach asks 6 quick questions: where you feel it, how it feels, how long it’s been like that, your energy, anything to avoid and how much time you have.
           </p>
-          <div className="mt-8 flex items-center gap-3 border-y border-[#1f1f22] py-4">
-            <span className="font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">Legend</span>
+          <div className="mt-8 flex flex-wrap items-center gap-3 border-y border-[#1f1f22] py-4">
+            <span className="font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">Legend</span>
             <Tag type="CODE">Code</Tag>
             <Tag type="AGENT">AI agent</Tag>
             <Tag type="SAFETY">Safety check</Tag>
@@ -61,13 +61,13 @@ export default function Architecture() {
 
           <section id="tap-vs-type" className="mt-10 scroll-mt-20">
             <h2 className="text-[18px] font-medium text-white">Tap vs type</h2>
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className={cn(panel, "border-[#2f6b3f] p-4")}>
-                <p className="font-devmono text-[10.5px] uppercase tracking-[0.14em] text-[#5ee08a]">Tapping a button</p>
+                <p className="font-devmono text-[11.5px] uppercase tracking-[0.14em] text-[#5ee08a]">Tapping a button</p>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-[#c9c9cf]">Saved directly by code, no AI. If all six answers are in, the chat ends right there; otherwise the agent only writes the next question.</p>
               </div>
               <div className={cn(panel, "p-4")}>
-                <p className="font-devmono text-[10.5px] uppercase tracking-[0.14em] text-[#a1a1a8]">Typing</p>
+                <p className="font-devmono text-[11.5px] uppercase tracking-[0.14em] text-[#a1a1a8]">Typing</p>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-[#c9c9cf]">Goes through the 5 steps below. Anything the model returns is re-checked by code before it can change the state.</p>
               </div>
             </div>
@@ -78,7 +78,7 @@ export default function Architecture() {
             <div className="mt-4 space-y-3">
               {STEPS.map((s, i) => (
                 <div key={s.name} className={cn(panel, "flex gap-4 p-4")}>
-                  <span className="font-devmono text-[13px] text-[#6b6b72]">{i + 1}</span>
+                  <span className="font-devmono text-[13px] text-[#8a8a92]">{i + 1}</span>
                   <div>
                     <p className="flex items-center gap-2 text-[14.5px] text-white">
                       {s.name} <Tag type={s.type}>{s.label}</Tag>
@@ -108,10 +108,10 @@ export default function Architecture() {
         </article>
 
         <aside className="sticky top-20 hidden h-fit w-[200px] shrink-0 lg:block">
-          <p className="font-devmono text-[10.5px] uppercase tracking-[0.16em] text-[#6b6b72]">On this page</p>
+          <p className="font-devmono text-[11.5px] uppercase tracking-[0.16em] text-[#8a8a92]">On this page</p>
           <nav className="mt-3 flex flex-col border-l border-[#232327]">
             {TOC.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="py-1 pl-3 text-[12.5px] text-[#7d7d85] hover:text-white">{label}</a>
+              <a key={id} href={`#${id}`} className="py-1 pl-3 text-[12.5px] text-[#8f8f97] hover:text-white">{label}</a>
             ))}
           </nav>
         </aside>
