@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ShieldCheck } from "lucide-react";
-import Shell, { Eyebrow, StopCard } from "@/components/brand/Shell";
-import ConsentCheck from "@/components/common/ConsentCheck";
-import ActionButton from "@/components/common/ActionButton";
+import AppLayout from "@/components/k/AppLayout";
+import StopCard from "@/components/k/StopCard";
+import { Button, CheckRow, Eyebrow } from "@/components/k/ui";
 import { movementCheckDue, useFlow } from "@/lib/flow";
 
 // Fixed rules, no AI. Draft list: to be signed off by a licensed physical therapist.
@@ -22,7 +21,7 @@ export default function Safety() {
   const [flags, setFlags] = useState([]);
 
   useEffect(() => {
-    if (ready && !chat?.done) navigate("/chat", { replace: true });
+    if (ready && !chat?.done) navigate("/checkin", { replace: true });
   }, [ready, chat, navigate]);
 
   // A red flag from the chat pre-ticks the matching box so the user sees why.
@@ -35,56 +34,50 @@ export default function Safety() {
 
   const proceed = () => {
     update({ safety: { flags: [], at: new Date().toISOString() }, plan: null });
-    navigate(movementCheckDue(lastCheck) ? "/check" : "/plan");
+    navigate(movementCheckDue(lastCheck) ? "/checkin/movement" : "/workout");
   };
 
   return (
-    <Shell step={2}>
-      <Eyebrow icon={ShieldCheck}>Quick safety check</Eyebrow>
-      <h1 className="mt-4 font-serif text-[34px] leading-[1.02] tracking-tight">Does any of this apply to you today?</h1>
-      <p className="mt-2 text-[13px] leading-relaxed text-brand-slate">
-        Most people tick nothing here. It's just to make sure this is the right thing for you right now.
-      </p>
+    <AppLayout step={2} title="Safety check">
+      <div className="mx-auto flex min-h-[calc(100vh-140px)] max-w-[620px] items-center px-5 py-10">
+        <div className="k-card w-full p-7 sm:p-9">
+          <Eyebrow>Safety</Eyebrow>
+          <h1 className="mt-4 font-kserif text-[36px] leading-tight">Quick safety check</h1>
+          <p className="mt-2 text-[15px] text-k-mute">Does any of this apply to you today? Most people tick nothing.</p>
 
-      <div className="mt-5 space-y-2">
-        {FLAGS.map((f) => (
-          <ConsentCheck key={f.id} checked={flags.includes(f.id)} onChange={() => toggle(f.id)}>
-            {f.label}
-          </ConsentCheck>
-        ))}
-      </div>
+          <div className="mt-7 space-y-3">
+            {FLAGS.map((f) => (
+              <CheckRow key={f.id} checked={flags.includes(f.id)} onChange={() => toggle(f.id)}>
+                {f.label}
+              </CheckRow>
+            ))}
+          </div>
 
-      {blocked ? (
-        <StopCard
-          title="Let's pause here."
-          actions={[
-            <ActionButton key="clear" variant="ghost" onClick={() => setFlags([])}>
-              I ticked one by mistake
-            </ActionButton>,
-            <ActionButton key="home" onClick={() => navigate("/")}>
-              Back to home
-            </ActionButton>,
-          ]}
-        >
-          A home routine isn't the right fit for this. Please check with a doctor or physical therapist before
-          starting. If you have new numbness around the groin, new bladder or bowel changes, or sudden leg weakness,
-          get urgent care now.
-        </StopCard>
-      ) : (
-        <div className="mt-5 rounded-3xl border border-brand-ink/12 bg-brand-paper p-5">
-          <p className="flex items-center gap-2 text-[12.5px] font-extrabold">
-            <ShieldCheck className="h-4 w-4" strokeWidth={2.4} />
-            Nothing ticked. You're good to go.
-          </p>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-brand-slate">
-            This isn't a medical clearance. Stop any time something feels sharp, numb or wrong.
-          </p>
-          <ActionButton className="mt-4" onClick={proceed}>
-            Continue
-            <ArrowRight className="h-4 w-4" strokeWidth={2.6} />
-          </ActionButton>
+          {blocked ? (
+            <div className="mt-7">
+              <StopCard
+                actions={[
+                  <Button key="clear" variant="ghost" size="sm" onClick={() => setFlags([])}>
+                    I ticked one by mistake
+                  </Button>,
+                  <Button key="home" size="sm" onClick={() => navigate("/today")}>
+                    Back to today
+                  </Button>,
+                ]}
+              >
+                A home workout isn’t the right fit for this. Please check with a doctor or physical therapist before starting. If you have new numbness around the groin, new bladder or bowel changes, or sudden leg weakness, get urgent care now.
+              </StopCard>
+            </div>
+          ) : (
+            <>
+              <Button size="lg" className="mt-8 w-full" onClick={proceed}>
+                None of these — continue
+              </Button>
+              <p className="mt-4 text-center font-kmono text-[12px] text-k-mute">If any apply, we’ll pause here and suggest seeing a doctor. This isn’t a medical clearance.</p>
+            </>
+          )}
         </div>
-      )}
-    </Shell>
+      </div>
+    </AppLayout>
   );
 }

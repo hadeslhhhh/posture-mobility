@@ -59,8 +59,8 @@ export default function OptionPicker({ ui, lang, disabled, onSubmit }) {
 
   const chip = (on) =>
     cn(
-      "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[12.5px] font-semibold transition",
-      on ? "border-brand-ink bg-brand-ink text-brand-cream" : "border-brand-ink/20 bg-white/80 text-brand-ink hover:border-brand-aqua"
+      "inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-[13.5px] transition",
+      on ? "border-k-ink bg-k-ink text-[#FAF8F3]" : "border-k-line bg-k-paper text-k-soft hover:border-[#cfc6b8] hover:text-k-ink"
     );
 
   return (
@@ -69,10 +69,10 @@ export default function OptionPicker({ ui, lang, disabled, onSubmit }) {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="max-w-[92%] pl-1"
+      className="max-w-[92%] pl-10"
     >
       {step > 0 && (
-        <p className="mb-1 text-[11.5px] text-brand-slate">
+        <p className="mb-1.5 text-[12px] text-k-mute">
           {ui.groups.slice(0, step).map((pg) => (picks[pg.slot] || []).map((v) => T[v] || v).join(", ")).join(" · ")} ✓
         </p>
       )}
@@ -96,7 +96,7 @@ export default function OptionPicker({ ui, lang, disabled, onSubmit }) {
             type="button"
             disabled={disabled || !cur.length}
             onClick={() => advance(picks)}
-            className="rounded-full bg-brand-aqua px-3 py-1 text-[12.5px] font-bold text-brand-ink transition disabled:opacity-40"
+            className="rounded-full bg-k-sage px-3.5 py-1.5 text-[13.5px] text-white transition disabled:opacity-40"
           >
             Done
           </button>
@@ -128,15 +128,15 @@ export default function OptionPicker({ ui, lang, disabled, onSubmit }) {
               setOtherVal(e.target.value.slice(0, 3));
               setOtherErr("");
             }}
-            className="w-20 rounded-xl border border-brand-ink/20 bg-white px-2.5 py-1.5 text-[16px] outline-none focus:border-brand-aqua"
+            className="w-20 rounded-xl border border-k-line bg-white px-2.5 py-1.5 text-[16px] outline-none focus:border-k-ink"
           />
-          <span className="text-[12px] text-brand-slate">min ({MIN_MINUTES}–{MAX_MINUTES})</span>
-          <button type="submit" className="rounded-full bg-brand-ink px-3 py-1 text-[12.5px] font-bold text-brand-cream">
+          <span className="text-[12.5px] text-k-mute">min ({MIN_MINUTES}–{MAX_MINUTES})</span>
+          <button type="submit" className="rounded-full bg-k-ink px-3.5 py-1.5 text-[13px] text-[#FAF8F3]">
             OK
           </button>
         </form>
       )}
-      <p id="other-min-err" aria-live="polite" className="mt-1 text-[12px] font-semibold text-[#A3471F]">
+      <p id="other-min-err" aria-live="polite" className="mt-1 text-[12px] font-semibold text-k-red">
         {otherErr}
       </p>
     </motion.div>

@@ -5,11 +5,11 @@
 @layer base {
   html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
   body {
-    @apply bg-brand-cream font-body text-brand-ink;
+    @apply bg-k-bg font-ksans text-k-ink;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  ::selection { background: #62d0c4; color: #0b2a2e; }
+  ::selection { background: #e3e8de; color: #2b2723; }
   input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none; height: 28px; width: 28px; border-radius: 999px;
@@ -26,4 +26,19 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   .text-balance { text-wrap: balance; }
+}
+
+@layer components {
+  /* faint graph-paper texture, as in the reference */
+  .k-paper {
+    background-color: #faf8f3;
+    background-image: linear-gradient(rgba(43,39,35,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(43,39,35,0.035) 1px, transparent 1px);
+    background-size: 6px 6px;
+  }
+  .k-eyebrow { @apply font-kmono text-[11px] uppercase tracking-[0.28em] text-k-mute; }
+  .k-card { @apply rounded-[18px] border border-k-line bg-k-paper shadow-[0_14px_30px_-22px_rgba(43,39,35,0.35)]; }
+  .k-photo {
+    background-color: #ede4d6;
+    background-image: repeating-linear-gradient(135deg, rgba(43,39,35,0.045) 0 1px, transparent 1px 12px);
+  }
 }
