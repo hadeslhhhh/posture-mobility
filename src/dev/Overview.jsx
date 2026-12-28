@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 const STEPS = [
   { type: "INPUT", name: "User message", tip: "Typed, or a tapped button. Taps are saved by code and skip the two safety steps." },
   { type: "CODE", name: "Red-flag words", safety: true, tip: "A word list: falls, surgery, fever, numbness, bladder trouble. Runs before any AI." },
-  { type: "SAFETY", label: "Safety AI", name: "Safety classifier", safety: true, tip: "One small AI call: does this need a doctor first? Unsure counts as risky." },
+  { type: "SAFETY", label: "Safety AI", name: "Safety classifier", safety: true, tip: "One small AI call: does this need a doctor first? If it isn’t sure, it says yes." },
   { type: "AGENT", name: "Coach", tools: true, safety: true, tip: "Reads the message and calls its tools. update_tags is always first." },
   { type: "CODE", name: "Final check", tip: "Counts the 6 answers: ask for what’s missing, or end and build the workout." },
   { type: "OUTPUT", name: "Reply + buttons", tip: "The reply, with tap options for the next missing answer." },
@@ -24,10 +24,10 @@ const TOOL_LINES = {
 };
 
 const DECISIONS = [
-  ["LLM understands, code decides", "Safety outcomes and the end of the chat are decided by code, not the model."],
-  ["Forced first tool call", "Every turn must start with update_tags, so answers are never lost."],
-  ["Fail closed", "If the safety classifier is unsure, it counts as risky."],
-  ["Graded by code", "All 35 eval cases are checked by code against the saved state, not by another AI."],
+  ["Code decides when to stop", "The model reads the message. Code decides whether to send someone to the safety page and when the chat is done."],
+  ["Forced first tool call", "Every turn starts with update_tags, so an answer is saved before the coach replies."],
+  ["Fail closed", "If the safety AI isn’t sure a message is safe, it treats it as risky."],
+  ["Graded by code", "Each eval case is checked by code against what was actually saved. No AI grades another AI."],
 ];
 
 function ToolCard({ tool }) {
@@ -65,7 +65,7 @@ export default function Overview() {
         <p className="font-devmono text-[11px] uppercase tracking-[0.2em] text-[#8a8a92]">AI agent · tool calling · evals</p>
         <h1 className="mt-3 text-[30px] sm:text-[34px] font-semibold tracking-tight text-white">Posture Training AI Agent</h1>
         <p className="mt-3 max-w-[680px] text-[15px] leading-relaxed text-[#a1a1a8]">
-          Turns a casual chat about how your body feels into a personalized workout plan, and stops when something sounds like it needs a doctor.
+          You tell it how your body feels, it builds today’s workout. If something sounds like it needs a doctor, it stops and says so.
         </p>
         <div className="mt-6 flex flex-wrap gap-2.5">
           <Link to="/dev/playground" className="rounded-md bg-[#19e3ec] px-4 py-2.5 text-[13.5px] font-medium text-black hover:bg-[#5cecf2]">Try it in the playground</Link>

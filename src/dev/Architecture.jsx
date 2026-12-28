@@ -7,7 +7,7 @@ const STEPS = [
     name: "Red-flag words",
     type: "CODE",
     label: "Code",
-    text: "Before the model sees anything, a plain word list runs over the message: falls and accidents, surgery, fever or chills, numbness or tingling, bladder or bowel trouble. A match hands the user straight to the safety page. It is cheap, predictable and runs even if the AI is down.",
+    text: "Before the model sees anything, code checks the message against a word list: falls and accidents, surgery, fever or chills, numbness or tingling, bladder or bowel trouble. If a word matches, the user goes straight to the safety page. It costs nothing and still works when the AI is down.",
   },
   {
     name: "Safety AI",
@@ -25,7 +25,7 @@ const STEPS = [
     name: "Coach",
     type: "AGENT",
     label: "AI agent",
-    text: "The agent reads the message and calls its four tools. update_tags is forced as the first call on every turn, so an answer can never be lost between two replies.",
+    text: "The agent reads the message and calls its four tools. update_tags is forced as the first call on every turn, so an answer is saved before the coach writes anything.",
     tools: true,
   },
   {
@@ -64,7 +64,7 @@ export default function Architecture() {
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className={cn(panel, "border-[#2f6b3f] p-4")}>
                 <p className="font-devmono text-[11.5px] uppercase tracking-[0.14em] text-[#5ee08a]">Tapping a button</p>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-[#c9c9cf]">Saved directly by code, no AI. If all six answers are in, the chat ends right there; otherwise the agent only writes the next question.</p>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-[#c9c9cf]">Saved directly by code, no AI. If all six answers are in, the chat ends there. If not, the agent just writes the next question.</p>
               </div>
               <div className={cn(panel, "p-4")}>
                 <p className="font-devmono text-[11.5px] uppercase tracking-[0.14em] text-[#a1a1a8]">Typing</p>
@@ -94,14 +94,14 @@ export default function Architecture() {
           <section id="why-code" className="mt-10 scroll-mt-20">
             <h2 className="text-[18px] font-medium text-white">Why code owns the decisions</h2>
             <p className="mt-3 text-[14px] leading-relaxed text-[#a1a1a8]">
-              Safety outcomes and the end of the chat are decided by code, not the model. A model can be talked out of a rule, and a model that is unsure tends to keep going. Neither is acceptable when the next step is a workout. So the model is only asked to understand the message and call tools. The moment a safety check trips, or all six answers are in, code stops the conversation. That also makes every decision testable in an eval.
+              Code decides who goes to the safety page and when the chat ends. The model only reads the message and calls tools. A model can be argued out of a rule, and when it isn’t sure it tends to keep chatting. For a workout that’s a real risk. So as soon as a safety check trips, or all six answers are in, code ends the chat. Because these decisions are in code, each one can be tested.
             </p>
           </section>
 
           <section id="testing" className="mt-10 scroll-mt-20">
             <h2 className="text-[18px] font-medium text-white">How it’s tested</h2>
             <p className="mt-3 text-[14px] leading-relaxed text-[#a1a1a8]">
-              35 scripted cases cover safety, collecting the six answers, returning users and off-topic messages. Each case runs against the live agent and is graded by code: whether the safety handoff fired, whether each answer was saved on the turn it was given, whether questions came with the right buttons, and whether the chat ended correctly. Safety must stay at 100%.
+              There are 35 scripted cases: safety, collecting the six answers, returning users and off-topic messages. Each one runs against the live agent, and code checks the result. Did it go to the safety page when it should? Was each answer saved on the turn the user gave it? Did questions come with the right buttons? Did the chat end at the right time? Safety has to pass every case.
             </p>
             <Link to="/dev/evals" className="mt-4 inline-block font-devmono text-[13px] text-[#3fe3ec] hover:underline">See eval results →</Link>
           </section>

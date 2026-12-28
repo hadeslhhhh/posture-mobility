@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { Download, X } from "lucide-react";
 import { CASES, GROUPS, ICON_ORDER, iconSummary, plainFailures, runCase } from "@/lib/coach/evals";
 import { OPTION_TEXT } from "@/lib/coach";
-import DevLayout, { panel } from "./DevLayout";
-import { groupScores, loadRun, newRunId, saveRun } from "./runStore";
+import DevLayout, { panel, useAgentOnline } from "./DevLayout";
+import { groupScores, loadLocal, loadSaved, newRunId, rerunsLeft, saveRun, markRerun } from "./runStore";
 import { cn } from "@/lib/utils";
 
 const GROUP_LABEL = Object.fromEntries(GROUPS.map((g) => [g.key, g.label]));
@@ -143,37 +143,27 @@ function Detail({ c, r, onClose }) {
 }
 
 export default function Evals() {
-  const [run, setRun] = useState(loadRun);
-  const [owner, setOwner] = useState(() => sessionStorage.getItem("dev_owner") === "1");
-  const [askKey, setAskKey] = useState(false);
-  const [key, setKey] = useState("");
-  const [keyError, setKeyError] = useState("");
+  const [saved] = useState(loadSaved);
+  const [local, setLocal] = useState(loadLocal);
+  const [view, setView] = useState(() => (loadSaved() ? "saved" : "local"));
+  const [left, setLeft] = useState(rerunsLeft);
+  const offline = useAgentOnline() === false;
   const [running, setRunning] = useState(null);
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState(null);
 
+  const run = view === "local" ? local : saved;
   const results = run?.results || {};
   const scores = groupScores(results);
 
-  const checkKey = async (e) => {
-    e.preventDefault();
-    setKeyError("");
-    try {
-      const r = await fetch("/api/dev-owner", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "That key isn't valid.");
-      sessionStorage.setItem("dev_owner", "1");
-      setOwner(true);
-      setAskKey(false);
-      setKey("");
-    } catch (err) {
-      setKeyError(err.message);
-    }
-  };
-
   const runAll = async () => {
+    if (running || left < 1 || offline) return;
+    markRerun();
+    setLeft(rerunsLeft());
     const meta = { id: newRunId(), at: new Date().toISOString(), cases: CASES.length, results: {} };
-    setRun({ ...meta, source: "local" });
+    setLocal({ ...meta, source: "local" });
+    setView("local");
     for (const [i, c] of CASES.entries()) {
       setRunning(i + 1);
       let r;
@@ -183,14 +173,14 @@ export default function Evals() {
         r = { id: c.id, pass: false, error: String(e.message || e), results: [], transcript: [] };
       }
       meta.results[c.id] = r;
-      setRun({ ...meta, results: { ...meta.results }, source: "local" });
+      setLocal({ ...meta, results: { ...meta.results }, source: "local" });
     }
     saveRun(meta);
     setRunning(null);
   };
 
   const download = () => {
-    const { source, ...data } = run;
+    const { source, ...data } = local;
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -217,47 +207,48 @@ export default function Evals() {
   return (
     <DevLayout title="Evals" crumbs={["latest run"]}>
       <div className="px-4 py-6 sm:px-6">
+        {saved && local && (
+          <div className="mb-3 flex w-fit rounded-md border border-[#2a2a2e] p-0.5 font-devmono text-[12px]" role="tablist" aria-label="Which run to show">
+            {[["saved", "Saved run"], ["local", running ? `Your run (${running}/${CASES.length})` : "Your run"]].map(([k, label]) => (
+              <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} className={cn("rounded px-3 py-1.5", view === k ? "bg-[#1c1c20] text-white" : "text-[#8f8f97] hover:text-white")}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className={cn(panel, "flex flex-wrap items-center justify-between gap-3 px-4 py-3.5")}>
           <div className="flex flex-wrap gap-x-5 gap-y-1 font-devmono text-[12px] text-[#a1a1a8]">
             {run ? (
               <>
-                <span className="text-white">run {run.id}</span>
+                <span className="text-white">{run.source === "local" ? "your run" : "saved run"} {run.id}</span>
                 <span>{fmt(run.at)}</span>
                 <span>model: hosted LLM</span>
                 <span>{run.cases || CASES.length} cases</span>
                 <span>graded by code</span>
-                {run.source === "local" && <span className="text-[#e0a52e]">this browser only, not saved to the site yet</span>}
+                {run.source === "local" && <span className="text-[#8f8f97]">kept in this browser only</span>}
               </>
             ) : (
-              <span>No run saved yet. Results show here after the first run · {CASES.length} cases · graded by code</span>
+              <span>No results yet. Rerun to test all {CASES.length} cases against the live agent.</span>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {owner ? (
-              <>
-                {run?.source === "local" && !running && (
-                  <button type="button" onClick={download} className="flex items-center gap-1.5 rounded-md border border-[#2a2a2e] px-3 py-2 font-devmono text-[11.5px] text-[#e6e6e8] hover:border-[#3a3a40]">
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" /> latestRun.json
-                  </button>
-                )}
-                <button type="button" onClick={runAll} disabled={!!running} className="rounded-md bg-[#19e3ec] px-3.5 py-2 font-devmono text-[11.5px] text-black disabled:opacity-60">
-                  {running ? `Running ${running}/${CASES.length}…` : "Rerun all"}
-                </button>
-              </>
-            ) : askKey ? (
-              <form onSubmit={checkKey} className="flex items-center gap-2">
-                <label htmlFor="owner-key" className="sr-only">Owner key</label>
-                <input id="owner-key" type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="owner key" className="w-40 rounded-md border border-[#2a2a2e] bg-[#0a0a0b] px-2.5 py-1.5 font-devmono text-[12px] text-white" />
-                <button type="submit" className="rounded-md bg-[#232327] px-3 py-1.5 font-devmono text-[11.5px] text-white">Unlock</button>
-                {keyError && <span className="font-devmono text-[11px] text-[#f05252]">{keyError}</span>}
-              </form>
-            ) : (
-              <button type="button" onClick={() => setAskKey(true)} className="rounded-md border border-dashed border-[#3a3a40] px-3.5 py-2 font-devmono text-[11.5px] text-[#8a8a92] hover:text-[#a1a1a8]">
-                Rerun · owner key required
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {view === "local" && local && !running && (
+              <button type="button" onClick={download} className="flex items-center gap-1.5 rounded-md border border-[#2a2a2e] px-3 py-2 font-devmono text-[11.5px] text-[#e6e6e8] hover:border-[#3a3a40]">
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download JSON
               </button>
             )}
+            <button
+              type="button"
+              onClick={runAll}
+              disabled={!!running || left < 1 || offline}
+              title={left < 1 ? "One rerun per day per browser" : `Runs all ${CASES.length} cases live. Takes a few minutes.`}
+              className="rounded-md bg-[#19e3ec] px-3.5 py-2 font-devmono text-[11.5px] text-black disabled:bg-[#232327] disabled:text-[#8f8f97]"
+            >
+              {running ? `Running ${running}/${CASES.length}…` : offline ? "Agent offline" : left < 1 ? "Rerun used today" : `Rerun all ${CASES.length}`}
+            </button>
           </div>
         </div>
+        {!running && left > 0 && !offline && <p className="mt-2 font-devmono text-[11.5px] text-[#8f8f97]">Runs every case against the live agent, takes a few minutes. One rerun per day.</p>}
 
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {scores.map((g) => {
