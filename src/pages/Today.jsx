@@ -72,7 +72,7 @@ export default function Today() {
                 See all workouts
               </Link>
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
               {QUICK.map((p) => (
                 <button key={p.id} type="button" onClick={() => start({ preset: p })} className="k-card overflow-hidden text-left transition hover:-translate-y-0.5">
                   <Photo label={p.photo} className="m-2 aspect-[4/3] rounded-[10px]" />
