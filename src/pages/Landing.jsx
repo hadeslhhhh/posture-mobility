@@ -1,9 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Button, Eyebrow, Note, Photo, Tag } from "@/components/k/ui";
+import { Button, Eyebrow, Photo } from "@/components/k/ui";
 import useStart from "@/components/k/useStart";
-import { PRESETS, groupLabel } from "@/lib/presets";
 import { useFlow } from "@/lib/flow";
-import { ART, presetArt } from "@/lib/art";
+import { ART } from "@/lib/art";
 
 const STEPS = [
   { n: "01", title: "Tell the coach", text: "A one-minute chat about how your body feels today.", photo: "coach chat on a phone" },
@@ -12,7 +11,45 @@ const STEPS = [
   { n: "04", title: "See it get easier", text: "Your journal tracks how you feel after every session.", photo: "handwritten journal page" },
 ];
 
-const LOOK = ["desk-neck", "shoulder-opener", "upper-back-unwind", "thoracic-twist"].map((id) => PRESETS.find((p) => p.id === id));
+// Positions of the four steps along the arc (desktop only; phones get a simple grid).
+const ARC_POS = [
+  { left: "11%", top: 180 },
+  { left: "37%", top: 40 },
+  { left: "63%", top: 40 },
+  { left: "89%", top: 180 },
+];
+
+// Round picture for each step. Steps 1 and 4 have no drawing yet, so they get a small chat / chart icon.
+function StepArt({ step }) {
+  const ring = "mx-auto grid h-[150px] w-[150px] place-items-center overflow-hidden rounded-full border-[6px] border-k-bg shadow-[0_0_0_1px_#E6E8E3,0_20px_40px_-26px_rgba(26,36,34,0.5)]";
+  if (step.art) {
+    return (
+      <div className={`${ring} bg-k-photo`}>
+        <img src={step.art} alt={step.photo} className="h-full w-full object-cover" />
+      </div>
+    );
+  }
+  if (step.n === "01") {
+    return (
+      <div className={`${ring} bg-[#F4F8F6]`} aria-hidden="true">
+        <div className="flex w-[62%] flex-col gap-2">
+          <span className="h-3 w-[72%] rounded-full bg-[#BFE3DE]" />
+          <span className="h-3 w-[72%] self-end rounded-full bg-k-ink" />
+          <span className="h-3 w-[50%] rounded-full bg-[#BFE3DE]" />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={`${ring} bg-[#FDF6F1]`} aria-hidden="true">
+      <div className="flex h-[46%] w-[58%] items-end gap-1.5">
+        {[30, 45, 40, 60, 72, 92].map((h, i) => (
+          <span key={i} className={`flex-1 rounded-[3px] ${i > 3 ? "bg-k-coral" : "bg-k-aqua"}`} style={{ height: `${h}%` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Landing() {
   const navigate = useNavigate();
@@ -85,100 +122,83 @@ export default function Landing() {
 
         </div>
 
-        {/* how it works */}
-        <section id="how-it-works" className="scroll-mt-20 border-y border-k-line bg-[#F1F6F4]">
-          <div className="mx-auto max-w-[1120px] px-5 py-20 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div>
-                <Eyebrow>How it works</Eyebrow>
-                <h2 className="mt-5 font-kserif text-[38px] leading-tight sm:text-[42px]">Four small steps, once a day.</h2>
+        {/* how it works: four steps along one arc */}
+        <section id="how-it-works" className="scroll-mt-20 py-20 md:py-24">
+          <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+            <div className="text-center">
+              <Eyebrow>How it works</Eyebrow>
+              <h2 className="mt-5 font-kserif text-[38px] leading-tight sm:text-[44px]">Four small steps, once a day.</h2>
+              <p className="mx-auto mt-3 max-w-[420px] text-[15.5px] leading-relaxed text-k-soft">No lesson plans. No streaks to protect. Just what your body needs today.</p>
+            </div>
+            <div className="relative mt-12 md:h-[440px]">
+              <svg className="absolute inset-0 hidden h-full w-full md:block" viewBox="0 0 1000 440" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M110 255 C 260 68, 740 68, 890 255" fill="none" stroke="#2BA39A" strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              </svg>
+              <ol className="grid gap-10 sm:grid-cols-2 md:block">
+                {STEPS.map((s, i) => (
+                  <li
+                    key={s.n}
+                    className="text-center md:absolute md:w-[220px] md:-translate-x-1/2"
+                    style={ARC_POS[i]}
+                  >
+                    <StepArt step={s} />
+                    <p className="mt-3 font-kmono text-[12px] uppercase tracking-[0.2em] text-k-coral">Step {s.n}</p>
+                    <h3 className="mt-1 font-kserif text-[26px] leading-tight">{s.title}</h3>
+                    <p className="mx-auto mt-1 max-w-[230px] text-[14px] leading-relaxed text-k-soft">{s.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* hardware: dark band, round window */}
+        <section id="hardware" className="relative scroll-mt-20 overflow-hidden bg-k-ink text-white">
+          <div className="k-flow-over absolute inset-0 opacity-90" aria-hidden="true" />
+          <div className="relative mx-auto grid max-w-[1120px] items-center gap-14 px-5 py-20 sm:px-8 md:grid-cols-[1fr_1.1fr] md:py-24">
+            <div className="mx-auto w-full max-w-[420px]">
+              <div className="aspect-square overflow-hidden rounded-full bg-[#F2EBDF] shadow-[0_0_0_14px_rgba(255,255,255,0.06),0_0_0_15px_rgba(255,255,255,0.18)]">
+                <img src={ART.hardware} alt="Sensor mat and motion camera on a tripod" className="h-full w-full object-contain p-[10%]" />
               </div>
-              <p className="max-w-[330px] text-[15.5px] leading-relaxed text-k-soft">No lesson plans. No streaks to protect. Just what your body needs today.</p>
             </div>
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map((s) => (
-                <article key={s.n} className="k-card p-4">
-                  <div className="flex items-center gap-3">
-                    <span className="font-kmono text-[12px] text-k-clay">{s.n}</span>
-                    <span className="h-px flex-1 bg-k-line" />
-                  </div>
-                  <Photo src={s.art} alt={s.photo} label={`Illustration: ${s.photo}`} className="mt-4 aspect-[4/3] w-full" />
-                  <h3 className="mt-5 font-kserif text-[24px] leading-tight">{s.title}</h3>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-k-soft">{s.text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* a look inside */}
-        <section className="mx-auto max-w-[1120px] px-5 py-20 sm:px-8">
-          <Eyebrow>A look inside</Eyebrow>
-          <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-kserif text-[38px] leading-tight sm:text-[42px]">Workouts for everyday stiffness</h2>
-            <span className="font-kmono text-[12px] tracking-[0.1em] text-k-mute">Built around how you feel</span>
-          </div>
-          <div className="mt-10 grid grid-cols-2 gap-5 lg:grid-cols-4">
-            {LOOK.map((p) => (
-              <button key={p.id} type="button" onClick={() => start({ preset: p })} className="k-card overflow-hidden text-left transition hover:-translate-y-0.5">
-                <Photo src={presetArt(p.id)} alt={p.photo} label={`Illustration: ${p.photo}`} className="m-2.5 aspect-[4/3] rounded-[12px]" />
-                <div className="px-4 pb-4 pt-1">
-                  <p className="font-kserif text-[21px] leading-tight">{p.title}</p>
-                  <p className="mt-1 text-[13.5px] text-k-soft">
-                    {p.minutes} min · {groupLabel(p)}
-                  </p>
-                  <Tag className="mt-2.5">{p.level}</Tag>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* hardware */}
-        <section id="hardware" className="scroll-mt-20 border-y border-k-line bg-[#F1F6F4]">
-          <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 py-20 sm:px-8 md:grid-cols-2">
             <div>
-              <Eyebrow>Hardware · Prototype</Eyebrow>
-              <h2 className="mt-5 font-kserif text-[38px] leading-tight sm:text-[42px]">A smart mat and camera that check your form</h2>
-              <p className="mt-5 text-[16px] leading-relaxed text-k-soft">
+              <p className="k-eyebrow text-[#7FD6CE]">Hardware · Prototype</p>
+              <h2 className="mt-5 font-kserif text-[38px] leading-tight sm:text-[44px]">A smart mat and camera that check your form</h2>
+              <p className="mt-5 max-w-[460px] text-[16px] leading-relaxed text-white/70">
                 A yoga mat with built-in sensors, plus a motion-capture camera. Together they see how you move, so the coach can adjust your workout.
               </p>
-              <div className="mt-7 grid gap-4 sm:grid-cols-2">
-                <div className="k-card p-5">
-                  <p className="font-kserif text-[21px]">Sensor mat</p>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-k-soft">Shows where your weight is and whether both sides are working evenly.</p>
+              <div className="mt-7 grid gap-3.5 sm:grid-cols-2">
+                <div className="rounded-[16px] border border-white/15 bg-white/[0.04] p-4">
+                  <p className="font-kserif text-[22px]">Sensor mat</p>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/65">Shows where your weight is and whether both sides are working evenly.</p>
                 </div>
-                <div className="k-card p-5">
-                  <p className="font-kserif text-[21px]">Motion camera</p>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-k-soft">Tracks how your joints move to check form and range of motion.</p>
+                <div className="rounded-[16px] border border-white/15 bg-white/[0.04] p-4">
+                  <p className="font-kserif text-[22px]">Motion camera</p>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/65">Tracks how your joints move to check form and range of motion.</p>
                 </div>
               </div>
-              <Button className="mt-8" onClick={() => navigate("/equipment#waitlist")}>
+              <button type="button" onClick={() => navigate("/equipment#waitlist")} className="mt-8 rounded-full bg-k-coral px-6 py-3 text-[14.5px] font-medium text-white hover:brightness-95">
                 Join the waitlist
-              </Button>
-            </div>
-            <div>
-              <Photo src={ART.hardware} alt="Sensor mat and motion camera on a tripod" fit="contain" className="aspect-[4/3] w-full bg-[#F2EBDF]" />
-              <p className="mt-3 text-center font-kmono text-[12px] tracking-[0.1em] text-k-mute">Prototype. Not for sale yet.</p>
+              </button>
+              <p className="mt-3 font-kmono text-[12px] text-white/50">Prototype. Not for sale yet.</p>
             </div>
           </div>
         </section>
 
-        {/* about */}
-        <section id="about" className="mx-auto grid max-w-[1120px] scroll-mt-20 gap-12 px-5 py-20 sm:px-8 md:grid-cols-[1fr_1.2fr]">
-          <div>
-            <Eyebrow>About us</Eyebrow>
-            <h2 className="mt-5 font-kserif text-[38px] leading-tight sm:text-[42px]">We built this for anyone whose body feels stiff.</h2>
-            <Note className="mx-0 mt-8">Small, honest movement beats a perfect plan.</Note>
-          </div>
-          <div className="space-y-5 text-[16px] leading-relaxed text-k-soft">
-            <p>
+        {/* about: one big sentence, three columns */}
+        <section id="about" className="mx-auto max-w-[1120px] scroll-mt-20 px-5 py-20 sm:px-8 md:py-24">
+          <Eyebrow>About us</Eyebrow>
+          <p className="mt-5 max-w-[920px] font-kserif text-[40px] leading-[1.06] sm:text-[56px]">
+            We built this for anyone whose body feels stiff. <em className="text-k-coral">Small, honest movement beats a perfect plan.</em>
+          </p>
+          <div className="mt-10 grid gap-7 text-[15px] leading-relaxed text-k-soft md:grid-cols-3">
+            <p className="border-t-2 border-k-aqua pt-4">
               Kinetiq AI started as a notebook of stretches for people who were told to “just move more” and never told how: after long days at a desk, a long week on your feet, or a body that simply feels stiff.
             </p>
-            <p>
+            <p className="border-t-2 border-k-aqua pt-4">
               Every session starts with a short conversation, not a workout plan. If something sounds like it needs a doctor, we stop and say so. Everything else is gentle, adjustable, and yours to skip. The goal is that today feels a little better.
             </p>
-            <p>The mat and camera are still a prototype, and the app you’re using now is the first version of the idea.</p>
+            <p className="border-t-2 border-k-aqua pt-4">The mat and camera are still a prototype, and the app you’re using now is the first version of the idea.</p>
           </div>
         </section>
       </main>
