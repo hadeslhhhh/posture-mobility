@@ -22,7 +22,7 @@ export default function Plan() {
   useEffect(() => {
     if (!ready || plan || !safety || !lastCheck) return;
     let cancelled = false;
-    makePlan({ tags: chat.tags, patterns: lastCheck.patterns || [] })
+    makePlan({ tags: chat.tags, patterns: lastCheck.patterns || [], checked: !lastCheck.skipped, preset: !!chat.preset })
       .then((p) => !cancelled && update({ plan: p, session: null, checkin: null }))
       .catch(() => !cancelled && setError(true));
     return () => {

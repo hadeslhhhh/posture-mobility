@@ -33,6 +33,17 @@ export default function Safety() {
   const blocked = flags.length > 0;
 
   const proceed = () => {
+    // A ready-made workout skips the 3 movement tests: it keeps the last check if there is one,
+    // otherwise the plan treats every pattern as unknown (same as "Skip for today").
+    if (chat?.preset) {
+      update({
+        safety: { flags: [], at: new Date().toISOString() },
+        plan: null,
+        ...(lastCheck ? {} : { lastCheck: { tests: {}, patterns: [], at: null, skipped: true } }),
+      });
+      navigate("/workout");
+      return;
+    }
     update({ safety: { flags: [], at: new Date().toISOString() }, plan: null });
     navigate(movementCheckDue(lastCheck) ? "/checkin/movement" : "/workout");
   };

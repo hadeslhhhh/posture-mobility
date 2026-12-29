@@ -75,7 +75,7 @@ function toItem(move, tags, patterns, index) {
  * @param {{ tags: object, patterns: string[], attempt?: number }} input
  * @returns {Promise<{ title: string, note: string, items: object[], totalSeconds: number }>}
  */
-export async function buildPlan({ tags, patterns, attempt = 0 }) {
+export async function buildPlan({ tags, patterns, attempt = 0, checked = true, preset = false }) {
   await new Promise((r) => setTimeout(r, 700));
 
   const quota = quotaFor(tags.minutes);
@@ -109,10 +109,12 @@ export async function buildPlan({ tags, patterns, attempt = 0 }) {
 
   const focus = tags.areas.filter((a) => a !== "full_body").map((a) => AREA_LABELS[a].toLowerCase());
   const title = focus.length ? `A reset for your ${focus.join(" and ")}` : "A whole-body reset";
-  const energyNote = low ? " You're low on energy today, so we keep it gentle." : "";
+  const energyNote = !low ? "" : preset ? " It's a gentle workout, so the pace stays easy." : " You're low on energy today, so we keep it gentle.";
   const note = (patterns.length
     ? `Your check showed: ${patterns.map((p) => PATTERNS[p].toLowerCase()).join(", ")}. So we release and stretch what's tight first, then wake up what's gone quiet.`
-    : "Nothing stood out in your movement check, so this keeps things balanced: release, stretch, activate, then put it together.") + energyNote;
+    : checked
+      ? "Nothing stood out in your movement check, so this keeps things balanced: release, stretch, activate, then put it together."
+      : "A balanced routine: release, stretch, activate, then put it together.") + energyNote;
 
   return {
     title,
