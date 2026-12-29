@@ -1,16 +1,16 @@
-// Live form check: the phone or laptop camera, MediaPipe Pose Landmarker Lite running in the
+// Live form check: the phone or laptop camera, MediaPipe Pose Landmarker Full running in the
 // browser, compared with the move's reference pose a few times a second.
 //
 // Nothing leaves the device: the camera frames go to the model in the page, not to a server.
-// The model is fetched from Google's model storage the first time the check is opened; the
+// The model is fetched from Google the first time the check is opened; the
 // WebAssembly runtime is served by this site.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { comparePose } from "./compare";
+import { compareWorld } from "./compare";
 import { refFor } from "./refs";
 
 // The WebAssembly runtime is copied from the npm package into public/mediapipe at build time.
 const WASM_URL = `${import.meta.env.BASE_URL}mediapipe`;
-const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task";
+const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
 
 const COMPARE_EVERY_MS = 120; // ~8 checks a second is plenty for a held position
 const SMOOTH_FRAMES = 5; // average the last few skeletons so the verdict doesn't flicker
@@ -38,7 +38,7 @@ async function getLandmarker() {
 function average(frames) {
   return frames[0].map((_, i) => {
     const pts = frames.map((f) => f[i]);
-    return [0, 1, 2].map((k) => pts.reduce((s, p) => s + p[k], 0) / pts.length);
+    return frames[0][i].map((_, k) => pts.reduce((s, p) => s + p[k], 0) / pts.length);
   });
 }
 
@@ -46,13 +46,14 @@ function average(frames) {
  * useFormCheck(moveId)
  * start(): ask for the camera and begin checking. stop(): release the camera.
  * status: "idle" | "loading" | "running" | "denied" | "error" | "unsupported"
- * result: { score, match, hint } from comparePose, or null before the first check
+ * result: { score, match, hint } from compareWorld, or null before the first check
  * correct: true once the pose has matched for HOLD_MS in a row
  * userLm: the latest smoothed skeleton (33 × [x, y, visibility]) for drawing on the video
  * ref: the move's reference pose ({ frame, lm, aspect }) or null if this move has none
  */
 export default function useFormCheck(moveId) {
   const videoRef = useRef(null);
+  const generation = useRef(0);
   const streamRef = useRef(null);
   const rafRef = useRef(0);
   const history = useRef([]);
@@ -65,6 +66,7 @@ export default function useFormCheck(moveId) {
   const ref = refFor(moveId);
 
   const stop = useCallback(() => {
+    generation.current++;
     cancelAnimationFrame(rafRef.current);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
@@ -79,6 +81,7 @@ export default function useFormCheck(moveId) {
   const start = useCallback(async () => {
     if (!ref) return;
     if (!navigator.mediaDevices?.getUserMedia) return setStatus("unsupported");
+    const token = ++generation.current;
     setStatus("loading");
     let stream;
     try {
@@ -86,6 +89,7 @@ export default function useFormCheck(moveId) {
     } catch (e) {
       return setStatus(e?.name === "NotAllowedError" ? "denied" : "error");
     }
+    if (token !== generation.current) return stream.getTracks().forEach(t => t.stop());
     streamRef.current = stream;
     const video = videoRef.current;
     video.srcObject = stream;
@@ -94,9 +98,11 @@ export default function useFormCheck(moveId) {
     try {
       landmarker = await getLandmarker();
     } catch {
+      if (token !== generation.current) return;
       stop();
       return setStatus("error");
     }
+    if (token !== generation.current) return;
     setStatus("running");
 
     const loop = () => {
@@ -106,7 +112,8 @@ export default function useFormCheck(moveId) {
       lastCompare.current = now;
       const out = landmarker.detectForVideo(video, now);
       const pose = out.landmarks?.[0];
-      if (!pose) {
+      const world = out.worldLandmarks?.[0];
+      if (!pose || !world) {
         history.current = [];
         matchedSince.current = 0;
         setUserLm(null);
@@ -114,11 +121,11 @@ export default function useFormCheck(moveId) {
         setResult({ score: 0, match: false, hint: "Step into the frame so the camera can see your whole body." });
         return;
       }
-      history.current = [...history.current, pose.map((p) => [p.x, p.y, p.visibility ?? 1])].slice(-SMOOTH_FRAMES);
-      const lm = average(history.current);
-      const aspect = video.videoWidth / video.videoHeight || 4 / 3;
-      const r = comparePose(lm, ref.lm, { userAspect: aspect, refAspect: ref.aspect });
-      setUserLm(lm);
+      const points = world.map((p, i) => [p.x, p.y, p.z, p.visibility ?? pose[i].visibility ?? 0]);
+      history.current = [...history.current, points].slice(-SMOOTH_FRAMES);
+      const r = compareWorld(average(history.current), ref.world);
+      // The overlay still needs normalized screen coordinates.
+      setUserLm(pose.map(p => [p.x, p.y, p.visibility ?? 0]));
       setResult(r);
       if (r.match) {
         if (!matchedSince.current) matchedSince.current = now;

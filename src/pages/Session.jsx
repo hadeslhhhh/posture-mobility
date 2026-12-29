@@ -1,3 +1,4 @@
+import VoiceCoach from "../lib/VoiceCoach";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Check, Pause, Play, ShieldCheck, SkipForward, Volume2, VolumeX, X } from "lucide-react";
@@ -136,6 +137,9 @@ export default function Session() {
             </button>
           </div>
 
+          <VoiceCoach enabled={voice} active={running && !hurtOpen} cue={index}
+            move={resting ? "Take a rest." : current.name} remaining={remaining}
+            camera={formOn && fc.status === "running"} result={fc.result} correct={fc.correct} />
           {resting ? (
             <RestPanel remaining={remaining} total={current.seconds} next={shown} />
           ) : (
@@ -262,14 +266,14 @@ export default function Session() {
 }
 
 
-// Under the move: the "Check my form" button, or while the camera is on, the verdict and a way
+// Under the move: the "Check my form in 3D" button, or while the camera is on, the verdict and a way
 // to turn it off.
 function FormCheckBar({ on, fc, onStart, onStop }) {
   if (!on) {
     return (
       <div className="border-t border-k-line px-6 py-3.5 sm:px-7">
         <button type="button" onClick={onStart} className="inline-flex items-center gap-2 rounded-full border border-k-line bg-white px-4 py-2.5 text-[14px] text-k-ink hover:border-k-mute">
-          <Camera className="h-4 w-4" strokeWidth={1.7} /> Check my form
+          <Camera className="h-4 w-4" strokeWidth={1.7} /> Check my form in 3D
         </button>
         {fc.status === "denied" && <p className="mt-2 text-[13px] text-[#9A4A1F]">Camera access is blocked. Allow it in your browser settings to use the form check.</p>}
         {(fc.status === "error" || fc.status === "unsupported") && <p className="mt-2 text-[13px] text-[#9A4A1F]">The form check couldn’t start on this device.</p>}
@@ -287,7 +291,7 @@ function FormCheckBar({ on, fc, onStart, onStop }) {
         <p className="min-w-0 flex-1 text-[15px] font-medium">
           {ok ? "Looks right. Hold it there." : r?.match ? "Looks right. Hold it…" : r?.hint || "Get into the position in the picture, side-on to the camera."}
         </p>
-        {r && <span className="shrink-0 font-kmono text-[12px]">{Math.round(r.score * 100)}%</span>}
+        {r && <span className="shrink-0 font-kmono text-[12px]">3D · {Math.round(r.score * 100)}%</span>}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-1.5 text-[12.5px] text-k-mute">

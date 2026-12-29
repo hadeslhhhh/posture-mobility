@@ -33,23 +33,19 @@ export const MATCH_SCORE = 0.8; // overall similarity needed for "correct"
 const TRUNK_WEIGHT = 1.5;
 
 const deg = (r) => (r * 180) / Math.PI;
-const pt = (lm, i, aspect) => ({ x: lm[i][0] * aspect, y: lm[i][1], v: lm[i][2] ?? 1 });
-const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, v: Math.min(a.v, b.v) });
+const pt = (lm, i, aspect) => ({ x: lm[i][0] * aspect, y: lm[i][1], z: lm[i].length === 4 ? lm[i][2] : 0, v: lm[i].at(-1) });
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2, v: Math.min(a.v, b.v) });
 
 function inner(a, b, c) {
-  const v1 = { x: a.x - b.x, y: a.y - b.y };
-  const v2 = { x: c.x - b.x, y: c.y - b.y };
-  const n = Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y);
+  const u = [a.x-b.x, a.y-b.y, a.z-b.z];
+  const v = [c.x-b.x, c.y-b.y, c.z-b.z];
+  const n = Math.hypot(...u) * Math.hypot(...v);
   if (!n) return null;
-  return deg(Math.acos(Math.max(-1, Math.min(1, (v1.x * v2.x + v1.y * v2.y) / n))));
+  const dot = u.reduce((sum, x, i) => sum + x*v[i], 0);
+  return deg(Math.acos(Math.max(-1, Math.min(1, dot / n))));
 }
-const circDiff = (a, b) => {
-  const d = Math.abs(a - b) % 360;
-  return d > 180 ? 360 - d : d;
-};
-
 /**
- * Angles of one pose. lm: 33 × [x, y, visibility]; aspect: image width / height (so a wide
+ * World points use [x,y,z,visibility] with aspect 1. Legacy image points use lm: 33 × [x, y, visibility]; aspect: image width / height (so a wide
  * camera frame doesn't squash the angles).
  */
 export function features(lm, aspect = 1) {
@@ -62,7 +58,8 @@ export function features(lm, aspect = 1) {
   const hips = mid(p(L.lHip), p(L.rHip));
   const shoulders = mid(p(L.lShoulder), p(L.rShoulder));
   // Trunk direction: 0 = upright (shoulders straight above hips), 90 = lying with head to the right.
-  const trunk = { angle: deg(Math.atan2(shoulders.x - hips.x, hips.y - shoulders.y)), vis: Math.min(hips.v, shoulders.v) };
+  const direction = { x: shoulders.x-hips.x, y: shoulders.y-hips.y, z: shoulders.z-hips.z };
+  const trunk = { direction, angle: deg(Math.atan2(shoulders.x - hips.x, hips.y - shoulders.y)), vis: Math.min(hips.v, shoulders.v) };
   // How wide the shoulders look next to the trunk: small = side-on to the camera, large = facing it.
   const torso = Math.hypot(shoulders.x - hips.x, shoulders.y - hips.y);
   const span = torso ? Math.hypot(p(L.lShoulder).x - p(L.rShoulder).x, p(L.lShoulder).y - p(L.rShoulder).y) / torso : null;
@@ -73,7 +70,7 @@ export function features(lm, aspect = 1) {
 function mirrored(f) {
   const joints = {};
   for (const [k, v] of Object.entries(f.joints)) joints[SWAP[k]] = v;
-  return { ...f, joints, trunk: { ...f.trunk, angle: -f.trunk.angle } };
+  return { ...f, joints, trunk: { ...f.trunk, direction: { ...f.trunk.direction, x: -f.trunk.direction.x }, angle: -f.trunk.angle } };
 }
 
 function scoreAgainst(user, ref) {
@@ -91,7 +88,7 @@ function scoreAgainst(user, ref) {
   }
   let trunkDiff = null;
   if (user.trunk.vis >= MIN_VIS && ref.trunk.vis >= MIN_VIS) {
-    trunkDiff = circDiff(user.trunk.angle, ref.trunk.angle);
+    trunkDiff = inner(user.trunk.direction, {x:0,y:0,z:0}, ref.trunk.direction) ?? 180;
     sum += TRUNK_WEIGHT * Math.max(0, 1 - trunkDiff / 45);
     wsum += TRUNK_WEIGHT;
   }
@@ -145,4 +142,14 @@ function hintFor(worst, best, user, ref) {
     default:
       return "Match the picture a little more closely.";
   }
+}
+
+// Both inputs must use metric world coordinates. Never interpret visibility as depth.
+export function compareWorld(user, reference) {
+  const valid = points => points?.length === 33 &&
+    points.every(p => p?.length === 4 && p.every(Number.isFinite));
+  if (!valid(user) || !valid(reference)) {
+    return { score: 0, match: false, hint: "3D pose unavailable. Show your full body." };
+  }
+  return comparePose(user, reference);
 }

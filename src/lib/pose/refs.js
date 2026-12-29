@@ -8,7 +8,7 @@ export function refFor(moveId) {
   const frame = REFS[`${moveId}-b`] ? `${moveId}-b` : REFS[moveId] ? moveId : null;
   const r = frame && REFS[frame];
   if (!r) return null;
-  return { frame, lm: r.lm, aspect: r.a };
+  return { frame, world: r.world, lm: r.lm, aspect: r.a };
 }
 
 // How many of the 8 joints the drawing's skeleton shows clearly. Low = don't offer the check.
