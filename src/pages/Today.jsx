@@ -58,12 +58,13 @@ export default function Today() {
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_300px]">
           <div className="min-w-0">
             {/* today's session */}
-            <div className="relative overflow-hidden rounded-[20px] bg-gradient-to-br from-[#1F8F86] to-[#2BA39A] p-8 text-white sm:p-10">
-              <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-k-coral/90" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-[20px] bg-k-ink p-8 text-white sm:p-10">
+              <div className="k-flow pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+              <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-k-coral" aria-hidden="true" />
               <div className="pointer-events-none absolute right-10 top-24 hidden h-44 w-44 overflow-hidden rounded-full border-[6px] border-white/90 bg-[#FBFAF7] shadow-[0_20px_40px_-20px_rgba(0,0,0,0.5)] md:block" aria-hidden="true">
                 <img src={ART.todayCard} alt="" className="h-full w-full object-cover" />
               </div>
-              <p className="relative font-kmono text-[11px] uppercase tracking-[0.28em] text-white/80">Today’s session</p>
+              <p className="relative font-kmono text-[11px] uppercase tracking-[0.28em] text-[#7FD6CE]">Today’s session</p>
               <h2 className="relative mt-3 max-w-[420px] font-kserif text-[38px] leading-[1.08]">Built around how you feel today</h2>
               <p className="relative mt-3 max-w-[360px] text-[15px] leading-relaxed text-white/90">A 1-minute check-in with your coach, then a 15–60 min mat session.</p>
               <Button variant="light" className="relative mt-7" onClick={() => start()}>
@@ -95,8 +96,8 @@ export default function Today() {
 
           <div className="space-y-5">
             <div className="k-card overflow-hidden p-0">
-              <div className="flex items-center justify-between bg-[#FFE3D6] px-6 py-3.5">
-                <p className="font-kmono text-[10px] uppercase tracking-[0.28em] text-[#B84A22]">Recent</p>
+              <div className="flex items-center justify-between bg-k-sageSoft px-6 py-3.5">
+                <p className="font-kmono text-[10px] uppercase tracking-[0.28em] text-k-aquaInk">Recent</p>
                 <Flame className="h-4 w-4 text-k-coral" strokeWidth={1.8} />
               </div>
               <div className="px-6 pb-6">
@@ -121,13 +122,13 @@ export default function Today() {
               </Link>
               </div>
             </div>
-            <div className="overflow-hidden rounded-[18px] bg-[#DCE7FA] p-6">
-              <div className="flex items-center gap-2 text-[#355B9A]">
+            <div className="overflow-hidden rounded-[18px] bg-[#FDECE4] p-6">
+              <div className="flex items-center gap-2 text-[#B4532F]">
                 <Camera className="h-4 w-4" strokeWidth={1.8} />
                 <p className="font-kmono text-[10px] uppercase tracking-[0.28em]">Prototype</p>
               </div>
               <p className="mt-3 font-kserif text-[22px] leading-tight text-k-ink">Sensor mat + motion camera</p>
-              <Link to="/equipment" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#355B9A] px-4 py-2 text-[13.5px] text-white hover:brightness-110">
+              <Link to="/equipment" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-k-ink px-4 py-2 text-[13.5px] text-white hover:brightness-125">
                 See the prototype <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
               </Link>
             </div>

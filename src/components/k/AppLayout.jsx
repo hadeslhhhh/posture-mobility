@@ -4,7 +4,7 @@ import { BookOpen, Boxes, Dumbbell, Flame, Menu, Sun, User, X } from "lucide-rea
 import { useFlow } from "@/lib/flow";
 import { streak } from "@/lib/stats";
 import { cn } from "@/lib/utils";
-import { NAV_COLOR } from "@/lib/colors";
+import { NAV_COLOR, NAV_ICON } from "@/lib/colors";
 
 const NAV = [
   { to: "/today", label: "Today", icon: Sun },
@@ -69,7 +69,7 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
             )}
             style={on ? { background: NAV_COLOR[to] } : undefined}
           >
-            <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} style={on ? undefined : { color: NAV_COLOR[to] }} />
+            <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} style={on ? undefined : { color: NAV_ICON }} />
             {!compact && label}
           </NavLink>
         );

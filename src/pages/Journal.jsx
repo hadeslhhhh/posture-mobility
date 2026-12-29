@@ -79,9 +79,9 @@ export default function Journal() {
 
         <div className="mt-7 grid grid-cols-3 gap-3">
           {[
-            [inMonth.length, `session${inMonth.length === 1 ? "" : "s"} this month`, "#D3EFEA", "#17706A"],
-            [minutes, "minutes", "#FFEFC0", "#8A6200"],
-            [better, "felt better after", "#FFE3D6", "#B84A22"],
+            [inMonth.length, `session${inMonth.length === 1 ? "" : "s"} this month`, "#E9F4F2", "#1F7D76"],
+            [minutes, "minutes", "#FDECE4", "#B4532F"],
+            [better, "felt better after", "#1A2422", "#FBFAF7"],
           ].map(([n, label, bg, fg]) => (
             <div key={label} className="rounded-[18px] px-3 py-6 text-center" style={{ background: bg }}>
               <p className="font-kserif text-[44px] leading-none" style={{ color: fg }}>{n}</p>

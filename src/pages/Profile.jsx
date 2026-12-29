@@ -70,8 +70,8 @@ export default function Profile() {
           </div>
         </section>
 
-        <section className="k-card mt-5 border-t-4 border-t-[#4A78C2] p-7">
-          <h2 className="flex items-center gap-3 font-kserif text-[27px]"><span className="h-3 w-3 rounded-full" style={{ background: "#4A78C2" }} aria-hidden="true" />About</h2>
+        <section className="k-card mt-5 border-t-4 border-t-k-ink p-7">
+          <h2 className="flex items-center gap-3 font-kserif text-[27px]"><span className="h-3 w-3 rounded-full" style={{ background: "#1A2422" }} aria-hidden="true" />About</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-k-soft">
             Movement guidance, not medical care. It can’t diagnose anything. Check with a healthcare professional before starting any exercise program, and stop if you feel sharp pain, numbness or dizziness.
           </p>
