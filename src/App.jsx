@@ -10,6 +10,7 @@ import Plan from "./pages/Plan";
 import Session from "./pages/Session";
 import Done from "./pages/Done";
 import Admin from "./pages/Admin";
+import AskK from "./pages/AskK";
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/workout/play" element={<Session />} />
         <Route path="/workout/done" element={<Done />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/ask" element={<AskK />} />
         {/* old addresses */}
         <Route path="/chat" element={<Navigate to="/checkin" replace />} />
         <Route path="/safety" element={<Navigate to="/workout" replace />} />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { BookOpen, Boxes, Menu, Sun, User, X } from "lucide-react";
+import { BookOpen, Boxes, Menu, MessageCircle, Sun, User, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_COLOR, NAV_ICON } from "@/lib/colors";
 
@@ -8,6 +8,7 @@ const NAV = [
   { to: "/today", label: "Today", icon: Sun },
   { to: "/journal", label: "Journal", icon: BookOpen },
   { to: "/equipment", label: "Equipment", icon: Boxes },
+  { to: "/ask", label: "Ask K", icon: MessageCircle },
   { to: "/profile", label: "Profile", icon: User },
 ];
 

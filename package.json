@@ -6,9 +6,10 @@
   "scripts": {
     "predev": "node scripts/copy-mediapipe-wasm.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/copy-mediapipe-wasm.mjs",
+    "prebuild": "node scripts/copy-mediapipe-wasm.mjs && node scripts/build-knowledge.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "knowledge": "node scripts/build-knowledge.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^6.0.1",

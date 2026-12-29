@@ -21,6 +21,7 @@ const EMPTY = {
   profile: null, // latest focus / duration / avoid, carried over for returning users
   history: [], // [{ at, stiffness, testsPassed, areas, outcome, discomfortCount }]
   prefs: { voice: true },
+  askK: { messages: [] }, // Ask K chat
   ...EMPTY_RUN,
 };
 
