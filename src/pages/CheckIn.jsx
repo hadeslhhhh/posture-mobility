@@ -49,7 +49,7 @@ export default function CheckIn() {
   const returningProfile = history.length && profile?.focus ? profile : null;
 
   useEffect(() => {
-    if (ready && !consent) navigate("/today", { replace: true });
+    if (ready && !(consent?.v >= 2)) navigate("/today", { replace: true });
   }, [ready, consent, navigate]);
 
   const opened = useRef(false);
@@ -127,8 +127,9 @@ export default function CheckIn() {
   };
 
   const proceed = () => {
-    update({ safety: null, plan: null });
-    navigate("/checkin/safety");
+    // The safety list is agreed once at the start, so the check-in goes straight to the plan.
+    update({ safety: { flags: [], at: new Date().toISOString() }, lastCheck: { tests: {}, patterns: [], at: null, skipped: true }, plan: null });
+    navigate("/workout");
   };
 
   const showExample = !returningProfile && agent.status === "active" && !messages.some((m) => m.role === "user") && !typing;
@@ -244,7 +245,7 @@ export default function CheckIn() {
                 })}
               </dl>
             </div>
-            <p className="mt-3 font-kmono text-[12px] leading-relaxed text-k-mute">Next: quick safety check, then your workout.</p>
+            <p className="mt-3 font-kmono text-[12px] leading-relaxed text-k-mute">Next: your workout.</p>
             <p className="mt-2 font-kmono text-[11.5px] text-k-mute">Saved in this browser only.</p>
           </div>
         </div>

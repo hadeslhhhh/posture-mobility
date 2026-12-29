@@ -53,7 +53,7 @@ export default function Workouts() {
           ))}
         </div>
         {!list.length && <p className="mt-10 text-[15px] text-k-mute">Nothing matches those filters yet.</p>}
-        <p className="mt-10 text-[13px] leading-relaxed text-k-mute">Every workout starts with a quick safety check, then the moves are picked for you from the same rules as a check-in.</p>
+        <p className="mt-10 text-[13px] leading-relaxed text-k-mute">The moves are picked for you from the same rules as a check-in.</p>
       </div>
       {modal}
     </AppLayout>

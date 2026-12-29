@@ -64,7 +64,7 @@ export default function Done() {
   const upNames = levelUps.map((a) => (a === "full_body" ? "whole-body" : AREA_LABELS[a]?.toLowerCase())).filter(Boolean);
 
   return (
-    <AppLayout step={5} title="Workout complete">
+    <AppLayout step={4} title="Workout complete">
       <div className="mx-auto max-w-[620px] px-5 py-10">
         <div className="text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#EEF1EE] text-k-soft">

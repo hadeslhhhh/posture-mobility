@@ -12,7 +12,7 @@ const NAV = [
   { to: "/profile", label: "Profile", icon: User },
 ];
 
-const FLOW_STEPS = ["Check-in", "Safety", "Workout", "Player", "Done"];
+const FLOW_STEPS = ["Check-in", "Workout", "Player", "Done"];
 
 function useCollapsed(forced) {
   const [collapsed, setCollapsed] = useState(() => {

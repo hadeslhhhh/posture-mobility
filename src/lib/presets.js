@@ -1,5 +1,5 @@
 // Ready-made workouts for the Workouts page and the Today "Quick resets".
-// Each one is just a set of answers. Tapping it still goes through the safety check,
+// Each one is just a set of answers. Tapping it goes straight to the plan,
 // and the routine itself is built by the same rule-based plan builder as a check-in.
 
 export const PRESETS = [

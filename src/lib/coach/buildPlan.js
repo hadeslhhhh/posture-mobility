@@ -148,17 +148,23 @@ export async function buildPlan({ tags, patterns, history = [], attempt = 0, che
 
   const items = [];
   const shortfalls = [];
+  // Whole body: spread the picks across the body. Each body area already used in this plan makes
+  // the next move for that area score lower, so it doesn't fill up with neck and shoulder moves
+  // (the library lists those first, and every move scores the same for "full body").
+  const areaUse = {};
+  const spread = (m) => (wholeBody ? -1.5 * m.areas.filter((a) => a !== "full_body").reduce((n, a) => n + (areaUse[a] || 0), 0) : 0);
   for (const phase of PHASES) {
-    const ranked = usable.filter((m) => m.phase === phase.id).sort((a, b) => base(b) - base(a));
-    const top = ranked[0];
-    const rest = ranked.slice(1).sort((a, b) => base(b) - (lastMoves.has(b.id) ? 1.5 : 0) - (base(a) - (lastMoves.has(a.id) ? 1.5 : 0)));
+    const pool = usable.filter((m) => m.phase === phase.id);
+    const score = (m, first) => base(m) + spread(m) - (!first && lastMoves.has(m.id) ? 1.5 : 0);
     const picks = [];
     const muscles = new Set();
-    for (const m of top ? [top, ...rest] : []) {
-      if (picks.length >= quota[phase.id]) break;
-      if (muscles.has(m.muscle)) continue;
-      muscles.add(m.muscle);
-      picks.push(m);
+    while (picks.length < quota[phase.id]) {
+      const left = pool.filter((m) => !picks.includes(m) && !muscles.has(m.muscle));
+      if (!left.length) break;
+      const best = left.reduce((a, b) => (score(b, !picks.length) > score(a, !picks.length) ? b : a));
+      muscles.add(best.muscle);
+      picks.push(best);
+      for (const a of best.areas) areaUse[a] = (areaUse[a] || 0) + 1;
     }
     if (picks.length < quota[phase.id]) shortfalls.push({ phase: phase.id, wanted: quota[phase.id], got: picks.length });
     const ordered =

@@ -8,7 +8,7 @@
 //   code  -> safety pre-filter, executes tools, validates values, decides when done
 // ============================================================================
 
-// Numbness is not asked in chat (decided): the safety check page asks it every session.
+// Numbness is not asked in chat (decided): the first-time agreement lists it, and red-flag words still stop the chat.
 export const SLOTS = ["focus", "feeling", "duration", "energy", "avoid", "minutes"];
 
 export const FOCUS = ["neck", "shoulders", "upper_back", "lower_back", "hips", "glutes", "legs", "knees", "full_body"];
@@ -184,7 +184,7 @@ export const TOOLS = [
 
 // ---------- fixed texts (code owns these, not the model) ----------
 
-export const CLOSING_DONE = "Thanks, that's everything I need. Next, a quick safety check.";
+export const CLOSING_DONE = "Thanks, that's everything I need. Your workout is next.";
 export const SAFETY_MESSAGE =
   "Thanks for telling me. That's worth checking with a doctor or physical therapist before we start, so today isn't the day for a routine. You're welcome back once you've been checked.";
 
