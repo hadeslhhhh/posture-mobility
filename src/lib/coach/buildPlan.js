@@ -6,7 +6,7 @@
 import { LIBRARY, LIBRARY_BY_ID, SAFE_DEFAULTS, isBlocked } from "../library";
 import { AREA_LABELS, PATTERNS, PHASES } from "../labels";
 import { planLevel } from "./levels";
-import { doseText, unitRange, unitSeconds } from "../doses";
+import { REST_SECONDS, doseText, perRep, unitRange, unitSeconds } from "../doses";
 
 // Distinct moves per phase by session length. Longer sessions add more moves first, then repeat the
 // activate + integrate block as extra sets (up to 3) instead of stretching one move for minutes.
@@ -31,7 +31,11 @@ function quotaFor(minutes) {
 const sum = (items, f) => items.reduce((s, i) => s + f(i), 0);
 const isBlock = (i) => i.phase === "activate" || i.phase === "integrate";
 const releaseRange = (i) => i.dose.seconds.map((x) => x * (i.sides === 2 ? 2 : 1));
-const itemSeconds = (i) => (i.dose.kind === "time" ? i.seconds : i.units * i.unitSec);
+// Activate + integrate sets each get a 15 s rest after them; stretch and release don't.
+const unitCost = (i) => i.unitSec + (isBlock(i) ? REST_SECONDS : 0);
+const itemSeconds = (i) => (i.dose.kind === "time" ? i.seconds : i.units * unitCost(i));
+const PHASE_ORDER = PHASES.map((p) => p.id);
+const byPhase = (a, b) => PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase);
 
 // Fill the minutes: first more sets of the activate + integrate moves (round by round), then more
 // stretch holds, then longer release, never past a move's max or 30 s past the time asked for.
@@ -45,26 +49,69 @@ function fitToMinutes(items, minutes) {
       ...items.filter((i) => i.phase === "stretch" && i.units < unitRange(i)[1]).sort((x, y) => x.units - y.units),
       ...items.filter((i) => i.dose.kind === "time" && i.seconds < releaseRange(i)[1]).sort((x, y) => x.seconds - y.seconds),
     ];
-    const step = (i) => (i.dose.kind === "time" ? 15 : i.unitSec);
+    const step = (i) => (i.dose.kind === "time" ? 15 : unitCost(i));
     const next = grow.find((i) => total + step(i) <= target + 30);
     if (!next) break;
     if (next.dose.kind === "time") next.seconds += 15;
     else next.units += 1;
     total += step(next);
   }
+  return total;
 }
 
+// Core moves that suit almost anyone. When the user's areas can't fill the time even at every
+// move's full sets, these are added (one at a time) instead of ending the session early.
+const CORE_FILLERS = ["dead-bug", "glute-bridge", "bird-dog", "forearm-plank", "lying-march", "floor-crunch"];
+
 // One step per move for release and stretch; activate + integrate run as a circuit:
-// round 1 is every move once, round 2 the moves with 2+ sets, and so on.
+// round 1 is every move once, round 2 the moves with 2+ sets, and so on, with a 15 s rest
+// step after each set.
 function toSteps(items) {
   const steps = [];
   for (const i of items.filter((x) => !isBlock(x))) steps.push({ ...i, seconds: itemSeconds(i), set: 1, sets: i.dose.kind === "time" ? 1 : i.units });
   const block = items.filter(isBlock);
   const rounds = Math.max(0, ...block.map((i) => i.units));
   for (let r = 1; r <= rounds; r += 1) {
-    for (const i of block) if (i.units >= r) steps.push({ ...i, key: `${i.key}-s${r}`, seconds: i.unitSec, set: r, sets: i.units });
+    for (const i of block) {
+      if (i.units < r) continue;
+      steps.push({ ...i, key: `${i.key}-s${r}`, seconds: i.unitSec, set: r, sets: i.units });
+      steps.push({ key: `${i.key}-s${r}-rest`, phase: "rest", name: "Rest", seconds: REST_SECONDS });
+    }
   }
+  if (steps.length && steps[steps.length - 1].phase === "rest") steps.pop();
   return steps;
+}
+
+// What a finished workout keeps so it can be done again: moves and their sets, not the steps.
+export function savePlanShape(plan) {
+  const seen = new Map();
+  for (const s of plan.items) if (s.moveId && !seen.has(s.moveId)) seen.set(s.moveId, { id: s.moveId, units: s.sets || 1, seconds: s.dose?.kind === "time" ? s.seconds : undefined, why: s.why });
+  return [...seen.values()];
+}
+
+// Rebuild a saved workout with the current library and doses.
+export function planFromShape(shape, title) {
+  const items = shape
+    .map((m, n) => {
+      const move = LIBRARY_BY_ID[m.id];
+      if (!move) return null;
+      const it = toItem(move, { areas: [] }, [], n);
+      it.why = m.why || it.why;
+      const [lo, hi] = unitRange(move);
+      it.units = Math.min(hi, Math.max(lo, m.units || lo));
+      if (move.dose.kind === "time") it.seconds = Math.min(releaseRange(it)[1], Math.max(releaseRange(it)[0], m.seconds || releaseRange(it)[0]));
+      return it;
+    })
+    .filter(Boolean)
+    .sort(byPhase);
+  const steps = toSteps(items);
+  return {
+    title,
+    note: "The same moves and sets as last time.",
+    items: steps,
+    redo: true,
+    totalSeconds: steps.reduce((s, i) => s + i.seconds, 0),
+  };
 }
 
 function whyFor(move, tags, patterns) {
@@ -88,6 +135,9 @@ function toItem(move, tags, patterns, index) {
     sides: move.sides || 1,
     dose: move.dose,
     doseText: doseText(move),
+    reps: move.dose.reps,
+    hold: move.dose.hold,
+    perRep: move.dose.kind === "reps" ? perRep(move.dose, move.phase) : undefined,
     units: unitRange(move)[0],
     unitSec: unitSeconds(move),
     seconds: 0,
@@ -167,7 +217,21 @@ export async function buildPlan({ tags, patterns, history = [], attempt = 0, che
     for (const move of ordered) items.push(toItem(move, tags, patterns, items.length));
   }
 
-  fitToMinutes(items, tags.minutes);
+  let total = fitToMinutes(items, tags.minutes);
+  const askedFor = (tags.minutes || 30) * 60;
+  // Still short at full sets: add core moves until the time is filled.
+  const fillers = [];
+  for (const id of CORE_FILLERS) {
+    if (total >= askedFor - 90) break;
+    const move = LIBRARY_BY_ID[id];
+    if (!move || items.some((i) => i.moveId === id) || isBlocked(move, avoid) || move.level > level || (low && move.intensity === 2)) continue;
+    const it = toItem(move, tags, patterns, items.length);
+    it.why = "Core work to round out your time";
+    items.push(it);
+    fillers.push(move.name);
+    items.sort(byPhase);
+    total = fitToMinutes(items, tags.minutes);
+  }
   const steps = toSteps(items);
 
   const focus = tags.areas.filter((a) => a !== "full_body").map((a) => AREA_LABELS[a].toLowerCase());
@@ -179,12 +243,10 @@ export async function buildPlan({ tags, patterns, history = [], attempt = 0, che
       ? "Nothing stood out in your movement check, so this keeps things balanced: release, stretch, activate, then put it together."
       : "A balanced routine: release, stretch, activate, then put it together.") + energyNote;
 
-  const total = steps.reduce((s, i) => s + i.seconds, 0);
-  const askedFor = (tags.minutes || 30) * 60;
+  const stepTotal = steps.reduce((s, i) => s + i.seconds, 0);
   const fullNote =
-    total < askedFor - 90
-      ? `${note} These moves are done at their full sets in about ${Math.round(total / 60)} minutes, so today is a little shorter than you asked for.`
-      : note;
+    (fillers.length ? `${note} To fill your time, we added core work (${fillers.join(", ").toLowerCase()}).` : note) +
+    (stepTotal < askedFor - 90 ? ` At full sets this comes to about ${Math.round(stepTotal / 60)} minutes, a little shorter than you asked for.` : "");
   return {
     title,
     note: fullNote,

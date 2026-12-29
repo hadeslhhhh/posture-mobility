@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, OctagonAlert } from "lucide-react";
 import AppLayout from "@/components/k/AppLayout";
 import { Button, Eyebrow, Note } from "@/components/k/ui";
+import { savePlanShape } from "@/lib/coach/buildPlan";
 import { useFlow } from "@/lib/flow";
 import { AREA_LABELS, testsPassed } from "@/lib/labels";
 import { dayKey, streak } from "@/lib/stats";
@@ -45,6 +46,9 @@ export default function Done() {
       testsPassed: testsPassed(lastCheck?.tests),
       outcome: session?.outcome ?? "completed",
       discomfortCount: session?.discomfortEvents?.length ?? 0,
+      // For "Do one again" on Today: the answers and the moves with their sets.
+      tags,
+      shape: plan ? savePlanShape(plan) : null,
     };
     update({ checkin: { feelAfter: entry.feelAfter, note: entry.note, skipped }, history: [...history, entry] });
     navigate("/journal");

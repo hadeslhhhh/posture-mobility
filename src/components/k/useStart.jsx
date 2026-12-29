@@ -26,6 +26,7 @@ export default function useStart() {
 
   const go = (what) => {
     newRun();
+    if (what.redo) return what.redo();
     navigate("/checkin");
   };
 

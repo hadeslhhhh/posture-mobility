@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Camera, Flame } from "lucide-react";
 import AppLayout from "@/components/k/AppLayout";
 import useStart from "@/components/k/useStart";
@@ -7,16 +7,43 @@ import { useFlow } from "@/lib/flow";
 import { AREA_LABELS } from "@/lib/labels";
 import { fmtDay, greeting, thisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
-import { ART } from "@/lib/art";
+import { ART, moveArt } from "@/lib/art";
+import { planFromShape } from "@/lib/coach/buildPlan";
 
 const FEEL = { better: "felt better after", same: "about the same", worse: "logged" };
 
 export default function Today() {
-  const { history, assessed } = useFlow();
+  const { history, assessed, update } = useFlow();
+  const navigate = useNavigate();
   const { start, modal } = useStart();
   const now = new Date();
   const week = thisWeek(history, now);
   const recent = [...history].reverse().slice(0, 3);
+  // Finished workouts the user can do again (newest first, one per workout).
+  const again = [];
+  for (const h of [...history].reverse()) {
+    if (!h.shape?.length || h.outcome === "stopped") continue;
+    const sig = h.shape.map((m) => m.id).join(",");
+    if (again.some((x) => x.sig === sig)) continue;
+    again.push({ ...h, sig });
+    if (again.length === 4) break;
+  }
+  // Skip the check-in: same answers, same moves and sets, rebuilt with today's library.
+  const redo = (h) =>
+    start({
+      redo: () => {
+        const at = new Date().toISOString();
+        update({
+          chat: { messages: [], done: true, tags: h.tags || { areas: h.areas || [], minutes: h.minutes, avoid: [], energy: h.energy }, redoOf: h.at },
+          safety: { flags: [], at },
+          lastCheck: { tests: {}, patterns: [], at: null, skipped: true },
+          plan: planFromShape(h.shape, h.title || "Your workout"),
+          session: null,
+          checkin: null,
+        });
+        navigate("/workout");
+      },
+    });
 
   return (
     <AppLayout title="Today">
@@ -90,6 +117,43 @@ export default function Today() {
               </div>
             </div>
 
+            {again.length > 0 && (
+              <section className="mt-10">
+                <div className="flex items-baseline justify-between">
+                  <h2 className="font-kserif text-[30px]">Do one again</h2>
+                  <span className="k-eyebrow text-[10px]">Same moves, same sets</span>
+                </div>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {again.map((h) => (
+                    <li key={h.at}>
+                      <button
+                        type="button"
+                        onClick={() => redo(h)}
+                        className="k-card flex w-full flex-col gap-3 p-4 text-left transition hover:border-k-mute"
+                      >
+                        <div className="flex gap-1.5">
+                          {h.shape.slice(0, 4).map((m) => (
+                            <img key={m.id} src={moveArt({ moveId: m.id }, true)} alt="" className="h-12 w-12 rounded-[8px] bg-[#FCF6ED] object-cover" />
+                          ))}
+                          {h.shape.length > 4 && (
+                            <span className="grid h-12 w-12 place-items-center rounded-[8px] bg-[#F1F3EF] font-kmono text-[11px] text-k-mute">+{h.shape.length - 4}</span>
+                          )}
+                        </div>
+                        <div>
+                          <p className="text-[16px] leading-snug text-k-ink">{h.title || "Your workout"}</p>
+                          <p className="mt-1 text-[13px] text-k-mute">
+                            {h.minutes} min · {h.shape.length} moves · last done {fmtDay(h.at)}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-k-ink">
+                          Do it again <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
 
           <div className="space-y-5">

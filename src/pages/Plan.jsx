@@ -41,7 +41,7 @@ export default function Plan() {
   const gentle = chat?.tags?.energy === "low";
   const usesRoller = plan?.items.some((i) => i.phase === "release");
   // The plan's steps repeat a move once per set; the list shows each move once.
-  const moves = plan ? plan.items.filter((i, n) => plan.items.findIndex((j) => j.moveId === i.moveId) === n) : [];
+  const moves = plan ? plan.items.filter((i, n) => i.moveId && plan.items.findIndex((j) => j.moveId === i.moveId) === n) : [];
   const circuit = moves.some((i) => (i.phase === "activate" || i.phase === "integrate") && i.sets > 1);
 
   return (
@@ -110,7 +110,7 @@ export default function Plan() {
                 </ul>
                 {circuit && (
                   <p className="mt-3 text-[13.5px] leading-relaxed text-k-mute">
-                    Activate and integrate moves run as a circuit: one set of each, then round 2, then round 3.
+                    Activate and integrate moves run as a circuit: one set of each, then round 2, then round 3, with 15 seconds of rest after each set.
                   </p>
                 )}
               </div>

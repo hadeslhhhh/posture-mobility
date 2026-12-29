@@ -9,7 +9,7 @@ export async function reviewPlan({ plan, tags }) {
   const reasons = [];
   const avoid = new Set(tags.avoid);
 
-  for (const item of plan.items) {
+  for (const item of plan.items.filter((i) => i.phase !== "rest")) {
     const move = LIBRARY_BY_ID[item.moveId];
     if (!move) reasons.push(`"${item.name}" is not in the library`);
     else if (isBlocked(move, avoid)) reasons.push(`"${item.name}" is ruled out for this user`);

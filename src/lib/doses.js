@@ -164,9 +164,9 @@ export const DOSES = {
 };
 
 // Seconds per rep: activation at the NASM 4/2/1 tempo (7 s); integration controlled (4 s);
-// a hold at the top replaces the 2 s pause. Plus 15 s rest after each set or hold block.
-const REST = 15;
-function perRep(dose, phase) {
+// a hold at the top replaces the 2 s pause. Rest between sets is its own 15 s step (buildPlan).
+export const REST_SECONDS = 15;
+export function perRep(dose, phase) {
   if (dose.hold) return dose.hold + 3;
   return phase === "activate" || phase === "stretch" ? 7 : 4;
 }
@@ -177,7 +177,7 @@ export function unitSeconds(move) {
   const sides = move.sides === 2 ? 2 : 1;
   if (d.kind === "time") return d.seconds[0];
   if (d.kind === "hold") return (d.hold + 10) * sides; // 10 s to get in and out of the hold
-  return Math.round((d.reps * perRep(d, move.phase) * sides + REST) / 5) * 5;
+  return d.reps * perRep(d, move.phase) * sides;
 }
 
 // The range of units the plan can choose from: sets for reps, holds for holds.

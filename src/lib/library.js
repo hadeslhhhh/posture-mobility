@@ -360,8 +360,8 @@ export const LIBRARY = [
     areas: ["neck"],
     patterns: ["head_forward"],
     seconds: 45,
-    position: "Lying on back",
-    cue: "Gently nod and glide your chin straight back, as if making a double chin. Hold 2 seconds,",
+    position: "Seated",
+    cue: "Gently nod and glide your chin straight back, as if making a double chin. Hold, then relax.",
     easier: { name: "Seated chin glide", cue: "Same small glide back, seated, with a smaller range." },
   },
   {
