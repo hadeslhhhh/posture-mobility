@@ -99,9 +99,6 @@ export default function Plan() {
                         {on && (
                           <div className="px-4 pb-4 pl-[88px] text-[14.5px] leading-relaxed text-k-soft">
                             <p>{item.cue}</p>
-                            <p className="mt-2 text-[13px] text-k-mute">
-                              For: {item.why} · {item.position}
-                            </p>
                           </div>
                         )}
                       </li>
