@@ -129,10 +129,16 @@ export default function Session() {
               <div className="min-w-0 max-w-[560px]">
                 <p className="font-kmono text-[11px] uppercase tracking-[0.24em] text-k-mute">
                   {PHASE_LABELS[current.phase]} · {current.position}
-                  {current.set > 1 && ` · set ${current.set}`}
+                  {current.sets > 1 && (current.phase === "activate" || current.phase === "integrate") && ` · set ${current.set} of ${current.sets}`}
                   {current.sides === 2 && " · switch sides halfway"}
                 </p>
                 <h1 className="mt-2 font-kserif text-[34px] leading-[1.05] sm:text-[42px]">{current.name}</h1>
+                {current.dose?.kind !== "time" && current.doseText && (
+                  <p className="mt-1.5 text-[15px] font-medium text-k-ink">
+                    {current.doseText}
+                    {current.dose.kind === "hold" && current.sets > 1 ? `, ${current.sets} times` : ""}
+                  </p>
+                )}
                 <p className="mt-2 text-[15px] leading-relaxed text-k-soft">{current.cue}</p>
               </div>
               <p className="font-kserif text-[56px] leading-none tabular-nums sm:text-[64px]" aria-label={`${remaining} seconds left`}>

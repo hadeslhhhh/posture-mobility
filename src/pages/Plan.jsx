@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, Clock } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import AppLayout from "@/components/k/AppLayout";
 import { Button, Photo, Tag } from "@/components/k/ui";
 import { useFlow } from "@/lib/flow";
@@ -8,6 +8,13 @@ import { makePlan } from "@/lib/coach";
 import { PHASE_LABELS, formatClock } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { moveArt } from "@/lib/art";
+
+// "10 reps · hold 5 s × 2 sets", "Hold 30 s each side × 2", "1:30" for release.
+function doseLine(item) {
+  if (item.dose.kind === "time") return `${formatClock(item.seconds)}${item.sides === 2 ? ", both sides" : ""}`;
+  if (item.dose.kind === "hold") return `${item.doseText} × ${item.sets}`;
+  return `${item.doseText} × ${item.sets} ${item.sets === 1 ? "set" : "sets"}`;
+}
 
 export default function Plan() {
   const navigate = useNavigate();
@@ -33,6 +40,9 @@ export default function Plan() {
   const minutes = plan ? Math.max(1, Math.round(plan.totalSeconds / 60)) : 0;
   const gentle = chat?.tags?.energy === "low";
   const usesRoller = plan?.items.some((i) => i.phase === "release");
+  // The plan's steps repeat a move once per set; the list shows each move once.
+  const moves = plan ? plan.items.filter((i, n) => plan.items.findIndex((j) => j.moveId === i.moveId) === n) : [];
+  const circuit = moves.some((i) => (i.phase === "activate" || i.phase === "integrate") && i.sets > 1);
 
   return (
     <AppLayout step={2} title="Today’s workout">
@@ -55,7 +65,7 @@ export default function Plan() {
               <p className="relative font-kmono text-[11px] uppercase tracking-[0.28em] text-[#7FD6CE]">Built for today</p>
               <h1 className="mt-3 max-w-[560px] font-kserif text-[40px] leading-[1.06] sm:text-[48px]">{plan.title}</h1>
               <p className="mt-3 text-[15px] text-white/85">
-                {minutes} min · {plan.items.length} moves · {gentle ? "Gentle" : "Moderate"} · Mat{usesRoller ? " + foam roller or ball" : ""}
+                {minutes} min · {moves.length} moves · {gentle ? "Gentle" : "Moderate"} · Mat{usesRoller ? " + foam roller or ball" : ""}
               </p>
               <Button variant="light" size="lg" className="mt-7" onClick={() => navigate("/workout/play")}>
                 Start workout
@@ -67,11 +77,11 @@ export default function Plan() {
                 <div className="flex items-baseline justify-between">
                   <h2 className="font-kserif text-[30px]">Moves</h2>
                   <span className="k-eyebrow text-[10px]">
-                    {plan.items.length} moves · {minutes} min
+                    {moves.length} moves · {minutes} min
                   </span>
                 </div>
                 <ul className="k-card mt-4 divide-y divide-k-line overflow-hidden">
-                  {plan.items.map((item) => {
+                  {moves.map((item) => {
                     const on = open === item.key;
                     return (
                       <li key={item.key}>
@@ -81,11 +91,7 @@ export default function Plan() {
                             <p className="text-[16px] text-k-ink">{item.name}</p>
                             <p className="mt-1.5 flex flex-wrap items-center gap-2.5">
                               <Tag>{PHASE_LABELS[item.phase]}</Tag>
-                              <span className="inline-flex items-center gap-1 text-[13px] text-k-soft">
-                                <Clock className="h-3.5 w-3.5" strokeWidth={1.6} /> {formatClock(item.seconds)}
-                              </span>
-                              {item.set > 1 && <span className="text-[12.5px] text-k-mute">Set {item.set}</span>}
-                              {item.sides === 2 && <span className="text-[12.5px] text-k-mute">Both sides</span>}
+                              <span className="text-[13.5px] text-k-soft">{doseLine(item)}</span>
                             </p>
                           </div>
                           <ChevronDown className={cn("h-4 w-4 shrink-0 text-k-mute transition", on && "rotate-180")} strokeWidth={1.6} />
@@ -102,6 +108,11 @@ export default function Plan() {
                     );
                   })}
                 </ul>
+                {circuit && (
+                  <p className="mt-3 text-[13.5px] leading-relaxed text-k-mute">
+                    Activate and integrate moves run as a circuit: one set of each, then round 2, then round 3.
+                  </p>
+                )}
               </div>
 
               <div>

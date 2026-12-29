@@ -10,6 +10,8 @@
 //             leaves them out; they unlock once a movement check finds that pattern (tags.directions).
 // equipment:  what the move needs beyond a mat (foam_roller, band, mini_band, chair, step, stick)
 
+import { DOSES } from "./doses.js";
+
 export const LIBRARY = [
   // ---------- Release ----------
   {
@@ -149,7 +151,7 @@ export const LIBRARY = [
     patterns: ["head_forward"],
     seconds: 60,
     position: "Seated",
-    cue: "Tilt your ear toward your shoulder and let the other shoulder drop. 30 seconds each side.",
+    cue: "Tilt your ear toward your shoulder and let the other shoulder drop.",
     easier: { name: "Gentle head turns", cue: "Turn your head slowly left and right, only as far as feels easy." },
   },
   {
@@ -359,7 +361,7 @@ export const LIBRARY = [
     patterns: ["head_forward"],
     seconds: 45,
     position: "Lying on back",
-    cue: "Gently nod and glide your chin straight back, as if making a double chin. Hold 2 seconds, 10 times.",
+    cue: "Gently nod and glide your chin straight back, as if making a double chin. Hold 2 seconds,",
     easier: { name: "Seated chin glide", cue: "Same small glide back, seated, with a smaller range." },
   },
   {
@@ -371,7 +373,7 @@ export const LIBRARY = [
     seconds: 45,
     position: "Lying on back",
     cue: "Knees bent, arms in a goalpost shape on the floor. Slide them slowly up and down, keeping the backs of your hands close to the floor.",
-    easier: { name: "Shoulder blade squeeze", cue: "Gently squeeze your shoulder blades together and down. Hold 3 seconds, 10 times." },
+    easier: { name: "Shoulder blade squeeze", cue: "Gently squeeze your shoulder blades together and down. Hold 3 seconds," },
   },
   {
     id: "prone-y",
@@ -382,7 +384,7 @@ export const LIBRARY = [
     patterns: ["shoulders_round"],
     seconds: 45,
     position: "Lying face down",
-    cue: "Arms overhead in a Y, thumbs up. Lift your arms an inch off the floor, hold 2 seconds, lower. 8 times.",
+    cue: "Arms overhead in a Y, thumbs up. Lift your arms an inch off the floor, hold 2 seconds, lower.",
     easier: { name: "Face-down shoulder squeeze", cue: "Arms by your sides, lift your hands an inch and squeeze your shoulder blades." },
   },
   {
@@ -393,7 +395,7 @@ export const LIBRARY = [
     patterns: ["hips_tight"],
     seconds: 45,
     position: "Lying on back",
-    cue: "Feet flat, squeeze your seat and lift your hips until your body makes a straight line. Lower slowly. 10 times.",
+    cue: "Feet flat, squeeze your seat and lift your hips until your body makes a straight line. Lower slowly.",
     easier: { name: "Small bridge", cue: "Lift your hips only an inch or two, squeeze, and lower." },
   },
   {
@@ -416,7 +418,7 @@ export const LIBRARY = [
     patterns: ["hips_tight"],
     seconds: 45,
     position: "Lying on side",
-    cue: "On your side, knees bent, feet together. Open the top knee like a clamshell without rolling back. 10 each side.",
+    cue: "On your side, knees bent, feet together. Open the top knee like a clamshell without rolling back.",
     easier: { name: "Small clamshell", cue: "Same move with a smaller opening." },
   },
 
@@ -429,7 +431,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 45,
     position: "Plank on forearms",
-    cue: "Forearms on the floor, body in a straight line from head to heels. Squeeze your seat, breathe, hold 20 to 30 seconds.",
+    cue: "Forearms on the floor, body in a straight line from head to heels. Squeeze your seat, breathe, and hold.",
     easier: { name: "Knee plank", cue: "Same plank with your knees down." },
   },
   {
@@ -441,7 +443,7 @@ export const LIBRARY = [
     equipment: ["band"],
     seconds: 45,
     position: "Seated",
-    cue: "Sit with your leg long and a band around the top of your foot, anchored in front of you. Pull your toes up toward you slowly, pause, lower in 4 seconds. 12 each side.",
+    cue: "Sit with your leg long and a band around the top of your foot, anchored in front of you. Pull your toes up toward you slowly, pause, lower in 4 seconds.",
     easier: { name: "Toe lifts", cue: "Sitting in a chair, lift your toes off the floor and lower slowly." },
   },
   {
@@ -452,7 +454,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 45,
     position: "Lying face down",
-    cue: "Lie face down, arms out to the sides, thumbs up. Squeeze your shoulder blades together and lift your arms a little. Lower in 4 seconds. 10 times.",
+    cue: "Lie face down, arms out to the sides, thumbs up. Squeeze your shoulder blades together and lift your arms a little. Lower in 4 seconds.",
     easier: { name: "Shoulder blade squeeze", cue: "Same position, squeeze your shoulder blades together without lifting your arms." },
   },
   {
@@ -463,8 +465,8 @@ export const LIBRARY = [
     patterns: [],
     seconds: 45,
     position: "Standing",
-    cue: "Hands on a wall at chest height. Do a slow push-up, then at the top push the wall away a little more so your upper back rounds. 10 times.",
-    easier: { name: "Wall push-away", cue: "Arms straight on the wall, just push the wall away and relax, 10 times." },
+    cue: "Hands on a wall at chest height. Do a slow push-up, then at the top push the wall away a little more so your upper back rounds.",
+    easier: { name: "Wall push-away", cue: "Arms straight on the wall, just push the wall away and relax," },
   },
   {
     id: "band-outward-rotation",
@@ -474,7 +476,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 45,
     position: "Standing",
-    cue: "Elbows at your sides, bent 90 degrees, a band between your hands. Rotate your forearms out, keeping elbows in. Pause, return in 4 seconds. 12 times.",
+    cue: "Elbows at your sides, bent 90 degrees, a band between your hands. Rotate your forearms out, keeping elbows in. Pause, return in 4 seconds.",
     easier: { name: "No-band outward rotation", cue: "Same move without a band." },
   },
   {
@@ -486,7 +488,7 @@ export const LIBRARY = [
     equipment: ["band"],
     seconds: 45,
     position: "Standing",
-    cue: "Band anchored high on a door. Set your shoulders down first, then pull your elbows down toward your ribs. Return in 4 seconds. 12 times.",
+    cue: "Band anchored high on a door. Set your shoulders down first, then pull your elbows down toward your ribs. Return in 4 seconds.",
     easier: { name: "Wall slide", cue: "Back to a wall, slide your arms up and down the wall slowly." },
   },
   {
@@ -498,8 +500,8 @@ export const LIBRARY = [
     directions: ["knee_varus"],
     seconds: 45,
     position: "Lying on side",
-    cue: "Lie on your side, top foot planted in front of the bottom knee. Lift the bottom leg a few inches, pause, lower in 4 seconds. 12 each side.",
-    easier: { name: "Pillow squeeze", cue: "Lying on your back with knees bent, squeeze a pillow between your knees for 5 seconds. 10 times." },
+    cue: "Lie on your side, top foot planted in front of the bottom knee. Lift the bottom leg a few inches, pause, lower in 4 seconds.",
+    easier: { name: "Pillow squeeze", cue: "Lying on your back with knees bent, squeeze a pillow between your knees for 5 seconds." },
   },
   {
     id: "lying-march",
@@ -510,7 +512,7 @@ export const LIBRARY = [
     directions: ["pelvis_posterior"],
     seconds: 45,
     position: "Lying on back",
-    cue: "On your back, knees bent. Lift one knee toward your chest, keeping your back still, then lower slowly. Alternate. 10 each side.",
+    cue: "On your back, knees bent. Lift one knee toward your chest, keeping your back still, then lower slowly. Alternate.",
     easier: { name: "Seated knee lift", cue: "Sitting tall, lift one knee a few inches, then lower. Alternate." },
   },
   {
@@ -522,7 +524,7 @@ export const LIBRARY = [
     directions: ["pelvis_posterior"],
     seconds: 45,
     position: "Lying face down",
-    cue: "Lie face down, arms by your sides, palms down. Lift your chest a little and turn your thumbs out. Hold 2 seconds, lower in 4. 10 times.",
+    cue: "Lie face down, arms by your sides, palms down. Lift your chest a little and turn your thumbs out. Hold 2 seconds, lower in 4.",
     easier: { name: "Small cobra", cue: "Same move, lifting only your head and shoulders." },
   },
   {
@@ -534,8 +536,8 @@ export const LIBRARY = [
     directions: ["pelvis_anterior"],
     seconds: 45,
     position: "Lying on back",
-    cue: "On your back, knees bent, hands across your chest. Breathe out and curl your head and shoulders up a little. Lower in 4 seconds. 12 times.",
-    easier: { name: "Belly brace", cue: "Same position, just breathe out and tighten your belly for 5 seconds. 10 times." },
+    cue: "On your back, knees bent, hands across your chest. Breathe out and curl your head and shoulders up a little. Lower in 4 seconds.",
+    easier: { name: "Belly brace", cue: "Same position, just breathe out and tighten your belly for 5 seconds." },
   },
   {
     id: "band-hamstring-curl",
@@ -547,7 +549,7 @@ export const LIBRARY = [
     equipment: ["band"],
     seconds: 45,
     position: "Lying face down",
-    cue: "Lie face down with a band around one ankle, anchored low behind you. Bend the knee and turn your foot slightly in. Lower in 4 seconds. 12 each side.",
+    cue: "Lie face down with a band around one ankle, anchored low behind you. Bend the knee and turn your foot slightly in. Lower in 4 seconds.",
     easier: { name: "No-band curl", cue: "Same move without a band." },
   },
 
@@ -560,7 +562,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 45,
     position: "Lying on back",
-    cue: "On your back, knees bent. Lift one foot off the floor, then push through the other heel to lift your hips. Lower in 4 seconds. 8 each side.",
+    cue: "On your back, knees bent. Lift one foot off the floor, then push through the other heel to lift your hips. Lower in 4 seconds.",
     easier: { name: "Glute bridge", cue: "Both feet on the floor, lift and lower your hips slowly." },
   },
   {
@@ -572,8 +574,8 @@ export const LIBRARY = [
     equipment: ["chair"],
     seconds: 45,
     position: "Lying on back",
-    cue: "Lie on your back with your heels on a chair seat, knees slightly bent. Press your heels down to lift your hips. Lower in 4 seconds. 10 times.",
-    easier: { name: "Heel press", cue: "Same position, press your heels into the chair without lifting your hips. Hold 5 seconds, 8 times." },
+    cue: "Lie on your back with your heels on a chair seat, knees slightly bent. Press your heels down to lift your hips. Lower in 4 seconds.",
+    easier: { name: "Heel press", cue: "Same position, press your heels into the chair without lifting your hips. Hold 5 seconds," },
   },
   {
     id: "wall-calf-raise",
@@ -583,7 +585,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 45,
     position: "Standing",
-    cue: "Hands on a wall. Rise onto the balls of your feet, pause, then lower in 4 seconds. 12 times.",
+    cue: "Hands on a wall. Rise onto the balls of your feet, pause, then lower in 4 seconds.",
     easier: { name: "Seated calf raise", cue: "Sitting, lift your heels and lower slowly." },
   },
 
@@ -598,7 +600,7 @@ export const LIBRARY = [
     seconds: 60,
     position: "Hands and knees",
     avoid: ["kneeling"],
-    cue: "Reach one arm forward and the opposite leg back, keep your hips level. Return slowly and switch. 6 each side.",
+    cue: "Reach one arm forward and the opposite leg back, keep your hips level. Return slowly and switch.",
     easier: { name: "Lying arm and leg reach", cue: "On your back, slowly reach one arm overhead and the opposite leg long." },
   },
   {
@@ -610,7 +612,7 @@ export const LIBRARY = [
     patterns: ["shoulders_round", "hips_tight"],
     seconds: 60,
     position: "Standing",
-    cue: "Sit back into a comfortable squat with your knees in line with your second toes, then stand and reach both arms up tall. Smooth and slow. 8 times.",
+    cue: "Sit back into a comfortable squat with your knees in line with your second toes, then stand and reach both arms up tall. Smooth and slow.",
     easier: { name: "Chair sit to reach", cue: "Sit down onto a chair, stand up and reach your arms up." },
   },
   {
@@ -621,7 +623,7 @@ export const LIBRARY = [
     patterns: ["shoulders_round", "head_forward"],
     seconds: 60,
     position: "Lying on side",
-    cue: "On your side, knees bent, arms together in front. Open the top arm across like a book, following it with your eyes. 6 each side.",
+    cue: "On your side, knees bent, arms together in front. Open the top arm across like a book, following it with your eyes.",
     easier: { name: "Seated twist", cue: "Seated tall, gently turn your chest to one side, then the other." },
   },
   {
@@ -644,7 +646,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 60,
     position: "Standing",
-    cue: "Step one foot back into a small lunge, front knee over your second toe. Push through the front foot to stand and lift the back knee to balance for a second. 6 each side.",
+    cue: "Step one foot back into a small lunge, front knee over your second toe. Push through the front foot to stand and lift the back knee to balance for a second.",
     easier: { name: "Supported step back", cue: "Same move, holding the back of a chair the whole time." },
   },
   {
@@ -666,7 +668,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 60,
     position: "Standing",
-    cue: "Stand on one leg, knee over your second toe. Reach the other foot forward, then to the side, then behind you, tapping lightly. 6 rounds each side.",
+    cue: "Stand on one leg, knee over your second toe. Reach the other foot forward, then to the side, then behind you, tapping lightly.",
     easier: { name: "Supported reach", cue: "Same move holding the back of a chair." },
   },
   {
@@ -679,7 +681,7 @@ export const LIBRARY = [
     equipment: ["step"],
     seconds: 60,
     position: "Standing",
-    cue: "Step onto the bottom stair, knee over your second toe. Stand tall and lift the other knee to balance for a second. Step down slowly. 8 each side.",
+    cue: "Step onto the bottom stair, knee over your second toe. Stand tall and lift the other knee to balance for a second. Step down slowly.",
     easier: { name: "Low step-up", cue: "Same move on a very low step, holding the rail." },
   },
   {
@@ -692,7 +694,7 @@ export const LIBRARY = [
     equipment: ["chair"],
     seconds: 60,
     position: "Standing",
-    cue: "Stand in front of a chair on one leg. Sit down slowly, then stand back up on the same leg, knee over your second toe. 6 each side.",
+    cue: "Stand in front of a chair on one leg. Sit down slowly, then stand back up on the same leg, knee over your second toe.",
     easier: { name: "Two-leg sit to stand", cue: "Same move on both legs." },
   },
   {
@@ -704,7 +706,7 @@ export const LIBRARY = [
     equipment: ["band"],
     seconds: 60,
     position: "Standing",
-    cue: "Band anchored at chest height. Sit into a squat with arms long, then stand and row your elbows back, shoulders down. 10 times.",
+    cue: "Band anchored at chest height. Sit into a squat with arms long, then stand and row your elbows back, shoulders down.",
     easier: { name: "Standing band row", cue: "Same row without the squat." },
   },
   {
@@ -717,7 +719,7 @@ export const LIBRARY = [
     equipment: ["stick"],
     seconds: 60,
     position: "Standing",
-    cue: "Hold a stick at your shoulders. Step back into a small lunge, then press the stick overhead as you stand up. Ribs down. 8 each side.",
+    cue: "Hold a stick at your shoulders. Step back into a small lunge, then press the stick overhead as you stand up. Ribs down.",
     easier: { name: "Stick press", cue: "Standing still, press the stick overhead and lower slowly." },
   },
   {
@@ -728,7 +730,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 60,
     position: "Standing",
-    cue: "Back on a wall, slide down into a shallow sit. Raise a stick or your arms overhead, keeping your back on the wall. Hold 20 seconds, then stand. 4 times.",
+    cue: "Back on a wall, slide down into a shallow sit. Raise a stick or your arms overhead, keeping your back on the wall. Hold, then stand.",
     easier: { name: "Wall arm raise", cue: "Standing tall against the wall, raise your arms overhead and lower slowly." },
   },
   {
@@ -740,7 +742,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 60,
     position: "Standing",
-    cue: "Stand on one leg, soft knee. Hinge forward and reach both arms out on a diagonal while the other leg lifts behind you. Back to standing. 8 each side.",
+    cue: "Stand on one leg, soft knee. Hinge forward and reach both arms out on a diagonal while the other leg lifts behind you. Back to standing.",
     easier: { name: "Supported hinge", cue: "Same move with one hand on a chair." },
   },
   {
@@ -752,8 +754,8 @@ export const LIBRARY = [
     equipment: ["band"],
     seconds: 60,
     position: "Standing",
-    cue: "Band anchored behind you at chest height. Step forward and press both hands straight out without shrugging. Return slowly. 10 times.",
-    easier: { name: "Wall press", cue: "Standing push-up against the wall, 10 times." },
+    cue: "Band anchored behind you at chest height. Step forward and press both hands straight out without shrugging. Return slowly.",
+    easier: { name: "Wall press", cue: "Standing push-up against the wall," },
   },
   {
     id: "lunge-y-raise",
@@ -763,7 +765,7 @@ export const LIBRARY = [
     patterns: [],
     seconds: 60,
     position: "Standing",
-    cue: "Step back into a small lunge. As you stand, raise your arms up and out into a Y, thumbs up, chin gently tucked. 8 each side.",
+    cue: "Step back into a small lunge. As you stand, raise your arms up and out into a Y, thumbs up, chin gently tucked.",
     easier: { name: "Standing Y raise", cue: "Standing still, raise your arms into a Y and lower slowly." },
   },
   {
@@ -776,7 +778,7 @@ export const LIBRARY = [
     equipment: ["mini_band"],
     seconds: 60,
     position: "Standing",
-    cue: "Mini band just above your knees. Sit slightly into a half squat and step sideways, pushing your knees gently out against the band. 10 steps each way.",
+    cue: "Mini band just above your knees. Sit slightly into a half squat and step sideways, pushing your knees gently out against the band.",
     easier: { name: "Side steps", cue: "Same side steps without a band." },
   },
   {
@@ -789,8 +791,8 @@ export const LIBRARY = [
     equipment: ["chair"],
     seconds: 60,
     position: "Standing",
-    cue: "Pillow between your knees. Sit down onto a chair and stand up, keeping a gentle squeeze on the pillow the whole time. 10 times.",
-    easier: { name: "Seated pillow squeeze", cue: "Sitting, squeeze the pillow for 5 seconds, 10 times." },
+    cue: "Pillow between your knees. Sit down onto a chair and stand up, keeping a gentle squeeze on the pillow the whole time.",
+    easier: { name: "Seated pillow squeeze", cue: "Sitting, squeeze the pillow for 5 seconds," },
   },
 ];
 
@@ -831,6 +833,8 @@ for (const m of LIBRARY) {
   m.muscle = muscle;
   m.level = level;
   m.sides = TWO_SIDED.has(m.id) ? 2 : 1;
+  m.dose = DOSES[m.id];
+  if (!m.dose) throw new Error(`No dose for ${m.id}`);
 }
 
 export const LIBRARY_BY_ID = Object.fromEntries(LIBRARY.map((m) => [m.id, m]));

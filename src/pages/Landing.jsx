@@ -198,7 +198,7 @@ export default function Landing() {
           </p>
           <div className="mt-10 grid gap-7 text-[15px] leading-relaxed text-k-soft md:grid-cols-3">
             <p className="border-t-2 border-k-aqua pt-4">
-              Kinetiq AI started as a notebook of stretches for people who were told to “just move more” and never told how: after long days at a desk, a long week on your feet, or a body that simply feels stiff.
+              Kinetiq AI started with a lesson we learned the hard way: stretching alone wasn’t enough. Stretching loosens what’s tight, but you also need to train the muscles that should be holding you up. And doing moves alone at home, it’s easy to get the form wrong without noticing, because no one is there to correct you. So every session pairs stretches with targeted strength moves, and we’re building a mat and camera to check your form.
             </p>
             <p className="border-t-2 border-k-aqua pt-4">
               Every session starts with a short conversation, not a workout plan. If something sounds like it needs a doctor, we stop and say so. Everything else is gentle, adjustable, and yours to skip. The goal is that today feels a little better.

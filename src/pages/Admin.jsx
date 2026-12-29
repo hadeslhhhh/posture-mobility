@@ -4,6 +4,7 @@ import { LIBRARY } from "@/lib/library";
 import { AREA_LABELS, PATTERNS, PHASES } from "@/lib/labels";
 import { moveFrames } from "@/lib/art";
 import { MOVE_ZH, TWO_STEP } from "@/lib/movesZh";
+import { SOURCES, doseRangeText, doseText } from "@/lib/doses";
 
 // Internal move list: every move in the library with all its tags, in Chinese or English.
 
@@ -38,14 +39,14 @@ const T = {
     eyebrow: "Admin · 动作库", title: "全部动作", moves: "个动作", withArt: "已有插画", missing: "缺插画", two: "两步图",
     search: "搜索…", all: "全部", group: "分组", byPhase: "按四步", byArea: "按部位", art: "插画", has: "有图", miss: "缺图",
     showing: (n) => `显示 ${n} 个`, noArt: "暂无插画", single: "单图", twoStep: "两步图", level: "难度",
-    easier: "简化版", areas: "部位", target: "主练", patterns: "改善", directions: "有方向（需体态检测）", equipment: "器械",
+    easier: "简化版", areas: "部位", target: "主练", dose: "次数组数", source: "来源", patterns: "改善", directions: "有方向（需体态检测）", equipment: "器械",
     avoid: "限制", intensity: "高强度", pos: "姿势", time: "时长", home: "← 首页", none: "无", phaseL: "阶段",
   },
   en: {
     eyebrow: "Admin · Move library", title: "All moves", moves: "moves", withArt: "with illustration", missing: "missing", two: "two-step",
     search: "Search…", all: "All", group: "Group", byPhase: "By phase", byArea: "By area", art: "Art", has: "Has art", miss: "Missing",
     showing: (n) => `Showing ${n}`, noArt: "No illustration", single: "single", twoStep: "two-step", level: "Level",
-    easier: "Easier", areas: "Areas", target: "Target", patterns: "Helps", directions: "Directional (needs check)", equipment: "Equipment",
+    easier: "Easier", areas: "Areas", target: "Target", dose: "Dose", source: "Source", patterns: "Helps", directions: "Directional (needs check)", equipment: "Equipment",
     avoid: "Avoid if", intensity: "Demanding", pos: "Position", time: "Time", home: "← Home", none: "none", phaseL: "Phase",
   },
 };
@@ -243,8 +244,18 @@ export default function Admin() {
                       )}
                       <TagLine label={t.pos}>
                         <Tag tone="sand">{L("position", m.position, m.position)}</Tag>
-                        <Tag tone="sand">{m.seconds}s</Tag>
                         {m.intensity === 2 && <Tag tone="coral">{t.intensity}</Tag>}
+                      </TagLine>
+                      <TagLine label={t.dose}>
+                        <Tag tone="aqua">{doseText(m, zh)}</Tag>
+                        <Tag tone="aqua">{doseRangeText(m, zh)}</Tag>
+                      </TagLine>
+                      <TagLine label={t.source}>
+                        {m.dose.src.map((k) => (
+                          <a key={k} href={SOURCES[k].url} target="_blank" rel="noreferrer" className="text-k-soft underline underline-offset-2 hover:text-k-ink">
+                            {SOURCES[k].label}
+                          </a>
+                        ))}
                       </TagLine>
                       {m.equipment?.length > 0 && (
                         <TagLine label={t.equipment}>

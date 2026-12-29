@@ -6,6 +6,7 @@
 import { LIBRARY, LIBRARY_BY_ID, SAFE_DEFAULTS, isBlocked } from "../library";
 import { AREA_LABELS, PATTERNS, PHASES } from "../labels";
 import { planLevel } from "./levels";
+import { doseText, unitRange, unitSeconds } from "../doses";
 
 // Distinct moves per phase by session length. Longer sessions add more moves first, then repeat the
 // activate + integrate block as extra sets (up to 3) instead of stretching one move for minutes.
@@ -15,7 +16,6 @@ const QUOTAS = {
   30: { release: 2, stretch: 3, activate: 3, integrate: 3 },
   45: { release: 3, stretch: 4, activate: 4, integrate: 3 },
 };
-const MAX_SETS = 3;
 
 // Any minutes from 15 to 45: use the nearest length's move count (ties go shorter).
 function quotaFor(minutes) {
@@ -25,56 +25,46 @@ function quotaFor(minutes) {
   return QUOTAS[best];
 }
 
-// Time per move, one set, from the NASM CES programme parameters (see the NASM notes doc):
-// - release (foam rolling): 60-120 s per muscle (course: 90-120 s per muscle group)
-// - stretch: one 30 s hold, up to 2 holds
-// - activate: 10-15 reps at a 4-2-1 tempo, about 60-105 s
-// - integrate: 10-15 controlled reps, about 45-90 s
-// Moves done one side at a time get twice the time (both sides).
-const RANGE = {
-  release: [60, 120],
-  stretch: [30, 60],
-  activate: [60, 105],
-  integrate: [45, 90],
-};
-function rangeFor(item) {
-  const [lo, hi] = RANGE[item.phase] || [30, 90];
-  return item.sides === 2 ? [lo * 2, hi * 2] : [lo, hi];
-}
+// How long each move runs comes from its dose (src/lib/doses.js): reps, hold time and the
+// most sets the published sheet gives. The plan only changes how many sets (or holds) each
+// move gets, between that move's min and max, and never goes past the max.
 const sum = (items, f) => items.reduce((s, i) => s + f(i), 0);
+const isBlock = (i) => i.phase === "activate" || i.phase === "integrate";
+const releaseRange = (i) => i.dose.seconds.map((x) => x * (i.sides === 2 ? 2 : 1));
+const itemSeconds = (i) => (i.dose.kind === "time" ? i.seconds : i.units * i.unitSec);
 
-// Set each move's time inside its range so the routine fills the minutes the user has.
+// Fill the minutes: first more sets of the activate + integrate moves (round by round), then more
+// stretch holds, then longer release, never past a move's max or 30 s past the time asked for.
 function fitToMinutes(items, minutes) {
   const target = (minutes || 30) * 60;
-  const lo = sum(items, (i) => rangeFor(i)[0]);
-  const hi = sum(items, (i) => rangeFor(i)[1]);
-  const t = hi > lo ? Math.min(1, Math.max(0, (target - lo) / (hi - lo))) : 0;
-  for (const item of items) {
-    const [a, b] = rangeFor(item);
-    item.seconds = Math.min(b, Math.max(a, Math.round((a + t * (b - a)) / 15) * 15));
-  }
-  let total = sum(items, (i) => i.seconds);
-  for (let guard = 0; total > target + 30 && guard < 200; guard += 1) {
-    const it = items.filter((i) => i.seconds - 15 >= rangeFor(i)[0]).sort((x, y) => y.seconds - x.seconds)[0];
-    if (!it) break;
-    it.seconds -= 15;
-    total -= 15;
-  }
-  for (let guard = 0; total < target - 30 && guard < 200; guard += 1) {
-    const it = items.filter((i) => i.seconds + 15 <= rangeFor(i)[1]).sort((x, y) => x.seconds - y.seconds)[0];
-    if (!it) break;
-    it.seconds += 15;
-    total += 15;
+  for (const i of items) if (i.dose.kind === "time") i.seconds = releaseRange(i)[0];
+  let total = sum(items, itemSeconds);
+  for (let guard = 0; guard < 300 && total < target - 30; guard += 1) {
+    const grow = [
+      ...items.filter((i) => isBlock(i) && i.units < unitRange(i)[1]).sort((x, y) => x.units - y.units),
+      ...items.filter((i) => i.phase === "stretch" && i.units < unitRange(i)[1]).sort((x, y) => x.units - y.units),
+      ...items.filter((i) => i.dose.kind === "time" && i.seconds < releaseRange(i)[1]).sort((x, y) => x.seconds - y.seconds),
+    ];
+    const step = (i) => (i.dose.kind === "time" ? 15 : i.unitSec);
+    const next = grow.find((i) => total + step(i) <= target + 30);
+    if (!next) break;
+    if (next.dose.kind === "time") next.seconds += 15;
+    else next.units += 1;
+    total += step(next);
   }
 }
 
-// Add sets of the activate + integrate block until the plan can fill the time (or the set limit).
-function addSets(items, minutes) {
-  const target = (minutes || 30) * 60;
-  const block = items.filter((i) => i.phase === "activate" || i.phase === "integrate");
-  for (let set = 2; set <= MAX_SETS && sum(items, (i) => rangeFor(i)[1]) < target - 30 && block.length; set += 1) {
-    for (const it of block) items.push({ ...it, key: `${it.moveId}-s${set}-${items.length}`, set });
+// One step per move for release and stretch; activate + integrate run as a circuit:
+// round 1 is every move once, round 2 the moves with 2+ sets, and so on.
+function toSteps(items) {
+  const steps = [];
+  for (const i of items.filter((x) => !isBlock(x))) steps.push({ ...i, seconds: itemSeconds(i), set: 1, sets: i.dose.kind === "time" ? 1 : i.units });
+  const block = items.filter(isBlock);
+  const rounds = Math.max(0, ...block.map((i) => i.units));
+  for (let r = 1; r <= rounds; r += 1) {
+    for (const i of block) if (i.units >= r) steps.push({ ...i, key: `${i.key}-s${r}`, seconds: i.unitSec, set: r, sets: i.units });
   }
+  return steps;
 }
 
 function whyFor(move, tags, patterns) {
@@ -95,9 +85,12 @@ function toItem(move, tags, patterns, index) {
     name: move.name,
     phase: move.phase,
     position: move.position,
-    seconds: move.seconds,
     sides: move.sides || 1,
-    set: 1,
+    dose: move.dose,
+    doseText: doseText(move),
+    units: unitRange(move)[0],
+    unitSec: unitSeconds(move),
+    seconds: 0,
     cue: move.cue,
     why: whyFor(move, tags, patterns),
   };
@@ -174,8 +167,8 @@ export async function buildPlan({ tags, patterns, history = [], attempt = 0, che
     for (const move of ordered) items.push(toItem(move, tags, patterns, items.length));
   }
 
-  addSets(items, tags.minutes);
   fitToMinutes(items, tags.minutes);
+  const steps = toSteps(items);
 
   const focus = tags.areas.filter((a) => a !== "full_body").map((a) => AREA_LABELS[a].toLowerCase());
   const title = focus.length ? `A reset for your ${focus.join(" and ")}` : "A whole-body reset";
@@ -186,13 +179,19 @@ export async function buildPlan({ tags, patterns, history = [], attempt = 0, che
       ? "Nothing stood out in your movement check, so this keeps things balanced: release, stretch, activate, then put it together."
       : "A balanced routine: release, stretch, activate, then put it together.") + energyNote;
 
+  const total = steps.reduce((s, i) => s + i.seconds, 0);
+  const askedFor = (tags.minutes || 30) * 60;
+  const fullNote =
+    total < askedFor - 90
+      ? `${note} These moves are done at their full sets in about ${Math.round(total / 60)} minutes, so today is a little shorter than you asked for.`
+      : note;
   return {
     title,
-    note,
-    items,
+    note: fullNote,
+    items: steps,
     level,
     shortfalls,
-    totalSeconds: items.reduce((s, i) => s + i.seconds, 0),
+    totalSeconds: steps.reduce((s, i) => s + i.seconds, 0),
   };
 }
 
@@ -201,11 +200,12 @@ export function safeDefaultPlan(tags) {
   const avoid = new Set(tags.avoid);
   const items = SAFE_DEFAULTS[area].map((id) => LIBRARY_BY_ID[id]).filter((m) => !isBlocked(m, avoid)).map((m, i) => toItem(m, tags, [], i));
   fitToMinutes(items, Math.min(tags.minutes || 15, 20));
+  const steps = toSteps(items);
   return {
     title: "A gentle reset",
     note: "A short, gentle routine to keep things easy today.",
-    items,
-    totalSeconds: items.reduce((s, i) => s + i.seconds, 0),
+    items: steps,
+    totalSeconds: steps.reduce((s, i) => s + i.seconds, 0),
     fallback: true,
   };
 }
