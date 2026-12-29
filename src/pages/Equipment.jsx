@@ -31,7 +31,7 @@ export default function Equipment() {
         <H1 className="mt-3">Hardware prototype</H1>
         <p className="mt-3 text-[16px] text-k-soft">A sensor yoga mat and a motion-capture camera that work with your coach.</p>
 
-        <Photo src={ART.hardware} alt="Sensor mat and motion camera on a tripod" fit="contain" className="mt-8 aspect-[2.3/1] w-full bg-[#F2EBDF]" />
+        <Photo src={ART.hardwareWide} alt="Sensor mat and motion camera on a tripod" fit="contain" className="mt-8 aspect-[2.3/1] w-full" />
 
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           {[

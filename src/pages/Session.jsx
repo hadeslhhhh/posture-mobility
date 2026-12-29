@@ -129,7 +129,7 @@ export default function Session() {
           </div>
 
           <div className="mt-5 flex flex-1 flex-col overflow-hidden rounded-[18px] border border-k-line bg-white">
-            <div className="relative flex-1 bg-[#F3EFE6]">
+            <div className="relative flex-1 bg-[#FBFAF7]">
               {art ? (
                 <img src={art} alt={current.name} className="absolute inset-0 h-full w-full object-contain" />
               ) : (
@@ -160,7 +160,7 @@ export default function Session() {
             {upNext.length ? (
               upNext.slice(0, 5).map((it) => (
                 <li key={it.key} className="flex items-center gap-3 rounded-[12px] border border-k-line bg-white p-2 pr-4">
-                  <Photo src={moveArt(it)} alt="" className="h-12 w-16 shrink-0 rounded-[8px]" />
+                  <Photo src={moveArt(it, true)} alt="" className="h-12 w-12 shrink-0 rounded-[8px]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] text-k-ink">{it.name}</span>
                     <span className="font-kmono text-[10px] uppercase tracking-[0.2em] text-k-mute">{PHASE_LABELS[it.phase]}</span>

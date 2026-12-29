@@ -75,7 +75,7 @@ export default function Plan() {
                     return (
                       <li key={item.key}>
                         <button type="button" onClick={() => setOpen(on ? null : item.key)} aria-expanded={on} className="flex w-full items-center gap-4 px-4 py-3.5 text-left hover:bg-[#F4F8F6]">
-                          <Photo src={moveArt(item)} alt={item.name} className="h-14 w-14 shrink-0 rounded-[10px]" />
+                          <Photo src={moveArt(item, true)} alt={item.name} className="h-14 w-14 shrink-0 rounded-[10px]" />
                           <div className="min-w-0 flex-1">
                             <p className="text-[16px] text-k-ink">{item.name}</p>
                             <p className="mt-1.5 flex flex-wrap items-center gap-2.5">

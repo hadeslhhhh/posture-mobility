@@ -24,7 +24,7 @@ function StepArt({ step }) {
   const ring = "mx-auto grid h-[150px] w-[150px] place-items-center overflow-hidden rounded-full border-[6px] border-k-bg shadow-[0_0_0_1px_#E6E8E3,0_20px_40px_-26px_rgba(26,36,34,0.5)]";
   if (step.art) {
     return (
-      <div className={`${ring} bg-k-photo`}>
+      <div className={`${ring} bg-[#FBFAF7]`}>
         <img src={step.art} alt={step.photo} className="h-full w-full object-cover" />
       </div>
     );
@@ -86,7 +86,7 @@ export default function Landing() {
 
       <main>
         {/* hero */}
-        <div className="k-flow"><section className="mx-auto grid max-w-[1120px] items-center gap-14 px-5 py-16 sm:px-8 md:grid-cols-[1.05fr_1fr] md:py-24">
+        <div className="k-flow-hero"><section className="mx-auto grid max-w-[1120px] items-center gap-14 px-5 py-16 sm:px-8 md:grid-cols-[1.05fr_1fr] md:py-24">
           <div>
             <Eyebrow>AI-guided posture &amp; mobility</Eyebrow>
             <h1 className="mt-7 font-kserif text-[46px] leading-[1.06] tracking-[-0.01em] sm:text-[58px]">
@@ -154,11 +154,11 @@ export default function Landing() {
 
         {/* hardware: dark band, round window */}
         <section id="hardware" className="relative scroll-mt-20 overflow-hidden bg-k-ink text-white">
-          <div className="k-flow-over absolute inset-0 opacity-90" aria-hidden="true" />
+          <div className="k-flow absolute inset-x-0 bottom-0 h-[45%] opacity-30" aria-hidden="true" />
           <div className="relative mx-auto grid max-w-[1120px] items-center gap-14 px-5 py-20 sm:px-8 md:grid-cols-[1fr_1.1fr] md:py-24">
             <div className="mx-auto w-full max-w-[420px]">
-              <div className="aspect-square overflow-hidden rounded-full bg-[#F2EBDF] shadow-[0_0_0_14px_rgba(255,255,255,0.06),0_0_0_15px_rgba(255,255,255,0.18)]">
-                <img src={ART.hardware} alt="Sensor mat and motion camera on a tripod" className="h-full w-full object-contain p-[10%]" />
+              <div className="aspect-square overflow-hidden rounded-[22px] bg-[#FBFAF7]">
+                <img src={ART.hardware} alt="Sensor mat and motion camera on a tripod" className="h-full w-full object-cover" />
               </div>
             </div>
             <div>

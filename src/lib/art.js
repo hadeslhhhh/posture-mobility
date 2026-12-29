@@ -1,6 +1,7 @@
 // Illustrations in public/art. Moves without a drawing yet fall back to the placeholder.
 const base = import.meta.env.BASE_URL;
 const src = (name) => `${base}art/${name}.webp`;
+const sq = (name) => `${base}art/${name}-sq.webp`; // one pose, square crop
 
 export const MOVE_ART = {
   "upper-back-roll": "upper-back-roll",
@@ -19,11 +20,12 @@ const EASIER_ART = {
   "One knee at a time": "knee-hug",
 };
 
-export function moveArt(item) {
+export function moveArt(item, square = false) {
   if (!item) return null;
-  if (item.swapped) return EASIER_ART[item.name] ? src(EASIER_ART[item.name]) : null;
+  const pick = square ? sq : src;
+  if (item.swapped) return EASIER_ART[item.name] ? pick(EASIER_ART[item.name]) : null;
   const name = MOVE_ART[item.moveId];
-  return name ? src(name) : null;
+  return name ? pick(name) : null;
 }
 
 export const PRESET_ART = {
@@ -44,7 +46,8 @@ export const TEST_ART = { head: src("wall-posture"), arms: src("arms-overhead-wa
 
 export const ART = {
   hero: src("cat-cow"),
-  hardware: src("camera-mat"),
-  safety: src("seated-twist"),
-  workout: src("dead-bug"),
+  hardware: sq("camera-mat"),
+  hardwareWide: src("camera-mat"),
+  safety: sq("seated-twist"),
+  workout: sq("dead-bug"),
 };

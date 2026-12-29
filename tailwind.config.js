@@ -8,7 +8,7 @@ export default {
           bg: "#FBFAF7",
           paper: "#FFFFFF",
           sand: "#F1F6F4",
-          photo: "#F3EFE6",
+          photo: "#FBFAF7",
           line: "#E6E8E3",
           ink: "#1A2422",
           soft: "#53605D",
