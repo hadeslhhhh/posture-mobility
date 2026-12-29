@@ -13,15 +13,15 @@ const STEPS = [
 
 // Positions of the four steps along the arc (desktop only; phones get a simple grid).
 const ARC_POS = [
-  { left: "11%", top: 180 },
-  { left: "37%", top: 40 },
-  { left: "63%", top: 40 },
-  { left: "89%", top: 180 },
+  { left: "11%", top: 169 },
+  { left: "37%", top: 29 },
+  { left: "63%", top: 29 },
+  { left: "89%", top: 169 },
 ];
 
 // Round picture for each step (all four have drawings; the icon fallbacks stay for safety).
 function StepArt({ step }) {
-  const ring = "mx-auto grid h-[150px] w-[150px] place-items-center overflow-hidden rounded-full border-[6px] border-k-bg shadow-[0_0_0_1px_#E6E8E3,0_20px_40px_-26px_rgba(26,36,34,0.5)]";
+  const ring = "mx-auto grid h-[150px] w-[150px] md:h-[172px] md:w-[172px] place-items-center overflow-hidden rounded-full border-[6px] border-k-bg shadow-[0_0_0_1px_#E6E8E3,0_20px_40px_-26px_rgba(26,36,34,0.5)]";
   if (step.art) {
     return (
       <div className={`${ring} bg-[#FBFAF7]`}>
@@ -115,7 +115,7 @@ export default function Landing() {
               Mat · 15 min
             </span>
             <div className="rotate-[1.2deg] rounded-[16px] border border-k-line bg-white p-3 shadow-[0_24px_50px_-28px_rgba(43,39,35,0.45)]">
-              <Photo src={HOME_ART.hero} alt="A person hunched at a desk, then standing tall on a mat with arms up" className="aspect-[4/3] w-full" />
+              <Photo src={HOME_ART.hero} alt="A person hunched at a desk, then standing tall on a mat with arms up" className="aspect-square w-full" />
             </div>
           </div>
         </section>
@@ -130,8 +130,8 @@ export default function Landing() {
               <h2 className="mt-5 font-kserif text-[38px] leading-tight sm:text-[44px]">Four small steps, once a day.</h2>
               <p className="mx-auto mt-3 max-w-[420px] text-[15.5px] leading-relaxed text-k-soft">No lesson plans. No streaks to protect. Just what your body needs today.</p>
             </div>
-            <div className="relative mt-12 md:h-[440px]">
-              <svg className="absolute inset-0 hidden h-full w-full md:block" viewBox="0 0 1000 440" preserveAspectRatio="none" aria-hidden="true">
+            <div className="relative mt-12 md:h-[470px]">
+              <svg className="absolute inset-0 hidden h-full w-full md:block" viewBox="0 0 1000 470" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M110 255 C 260 68, 740 68, 890 255" fill="none" stroke="#2BA39A" strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               </svg>
               <ol className="grid gap-10 sm:grid-cols-2 md:block">
