@@ -31,6 +31,8 @@
 @layer components {
   .k-paper { background-color: #fbfaf7; }
   .k-flow-hero { background-image: url("/flow-hero.svg"); background-repeat: no-repeat; background-size: 100% 100%; }
+  /* homepage only: slightly larger labels */
+  .k-home .k-eyebrow { font-size: 12px; letter-spacing: 0.22em; }
   .k-flow-over::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("/flow.svg") no-repeat; background-size: 100% 100%; }
   .k-flow { background-image: url("/flow.svg"); background-repeat: no-repeat; background-size: 100% 100%; }
   .k-eyebrow { @apply font-kmono text-[11px] uppercase tracking-[0.28em] text-k-aquaInk; }
