@@ -11,7 +11,6 @@ import { formatClock } from "@/lib/labels";
 import { moveArt, moveFrames } from "@/lib/art";
 import MoveFrames from "@/components/k/MoveFrames";
 import { cn } from "@/lib/utils";
-import PoseOverlay from "@/components/k/PoseOverlay";
 import useFormCheck from "@/lib/pose/useFormCheck";
 
 export default function Session() {
@@ -159,11 +158,7 @@ export default function Session() {
                     onLoadedMetadata={(e) => e.currentTarget.videoWidth && setCamAspect(e.currentTarget.videoWidth / e.currentTarget.videoHeight)}
                     className="absolute inset-0 h-full w-full -scale-x-100 object-cover"
                   />
-                  <canvas ref={fc.maskRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover" />
-                  <PoseOverlay lm={fc.userLm} mirror color={fc.correct ? "#2A9D8F" : "#E07A5F"} />
-                  <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 font-kmono text-[10px] uppercase tracking-[0.18em] text-white">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#E5484D]" /> You
-                  </span>
+                  <TrackingBar fc={fc} mirror />
                   {fc.status === "loading" && (
                     <p className="absolute inset-0 grid place-items-center px-4 text-center text-[13px] text-white/85">Starting the camera…</p>
                   )}
@@ -282,20 +277,8 @@ function FormCheckBar({ on, fc, onStart, onStop }) {
       </div>
     );
   }
-  const r = fc.result;
-  const ok = fc.correct;
   return (
     <div className="border-t border-k-line px-6 py-4 sm:px-7">
-      <TrackingBar fc={fc} />
-      <div className={`flex items-start gap-3 rounded-[12px] px-3.5 py-3 ${ok ? "bg-[#E6F4EF] text-[#1F6B5C]" : "bg-[#FDF0E6] text-[#9A4A1F]"}`} aria-live="polite">
-        <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full ${ok ? "bg-[#2A9D8F]" : "bg-[#E07A5F]"} text-white`}>
-          {ok ? <Check className="h-3.5 w-3.5" strokeWidth={2.4} /> : <X className="h-3.5 w-3.5" strokeWidth={2.4} />}
-        </span>
-        <p className="min-w-0 flex-1 text-[15px] font-medium">
-          {ok ? "Looks right. Hold it there." : r?.match ? "Looks right. Hold it…" : r?.hint || "Waiting for a clear 3D pose."}
-        </p>
-        {r && <span className="shrink-0 font-kmono text-[12px]">3D · {Math.round(r.score * 100)}%</span>}
-      </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-1.5 text-[12.5px] text-k-mute">
           <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.7} /> Camera stays on your device. Nothing is recorded.
