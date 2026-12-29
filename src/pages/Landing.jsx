@@ -204,7 +204,7 @@ export default function Landing() {
           <p className="mt-5 max-w-[920px] font-kserif text-[40px] leading-[1.06] sm:text-[56px]">
             We built this for anyone whose body feels stiff. <em className="text-k-coral">Small, honest movement beats a perfect plan.</em>
           </p>
-          <div className="mt-10 max-w-[920px] space-y-8 text-[17px] leading-relaxed text-k-soft">
+          <div className="mt-10 max-w-[920px] space-y-8 text-[16px] leading-relaxed text-k-soft">
             <p className="border-t-2 border-k-aqua pt-5">
               You stretch, it feels better, and the next day you’re stiff again. Usually the muscles around it need some work too, so our sessions include both. We ask how you’re feeling before we suggest anything, and we’ll tell you if it sounds like a doctor should take a look.
             </p>
