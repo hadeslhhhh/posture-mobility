@@ -14,14 +14,14 @@ export const TOOLS = [
   {
     name: "suggest_workout",
     description:
-      "Show the user a card that starts a Kinetiq workout built for them. Use it when a workout is a sensible next step: the user describes stiffness, tightness or aches in a body area Kinetiq covers, or asks what to do about it, and nothing they said is a red flag. Don't use it when they only asked a general question and a workout wouldn't obviously help, when they already have a card from you in this chat for the same areas, or for wrists, elbows or feet on their own (no workouts for those yet). At most once per reply.",
+      "Show the user a card that starts a Kinetiq workout built for them. Use it when a workout is a sensible next step: the user describes stiffness, tightness or aches in a body area Kinetiq covers, or asks what to do about it, and nothing they said is a red flag. Don't use it when they only asked a general question and a workout wouldn't obviously help, when they already have a card from you in this chat for the same areas and haven't asked for a change, or for wrists, elbows or feet on their own (no workouts for those yet). If the user asks to change a card you gave (time, areas, positions to leave out), call this again with the change: the new card replaces the old one. At most once per reply.",
     input_schema: {
       type: "object",
       properties: {
         areas: { type: "array", items: { type: "string", enum: AREAS }, minItems: 1, maxItems: 3, description: "Body areas to work on, from what the user said." },
         minutes: { type: "integer", enum: MINUTES, description: "Session length. Use what they said; otherwise 15." },
         energy: { type: "string", enum: ENERGY, description: "Their energy today if they mentioned it; otherwise ok." },
-        avoid: { type: "array", items: { type: "string", enum: AVOID }, description: "Positions to leave out because they said they can't or it hurts. Empty if none." },
+        avoid: { type: "array", items: { type: "string", enum: AVOID }, description: "Positions to leave out: ones they said they can't do or that hurt, in this chat or at their last check-in. If they now say a position is fine, leave it out of this list. Empty if none." },
         reason: { type: "string", description: "One short sentence for the card, in the user's language, saying why this workout fits (e.g. 'Loosens the front of your hips and wakes up your glutes')." },
       },
       required: ["areas", "minutes", "reason"],
@@ -41,6 +41,7 @@ WHAT YOU DO
 - Explain in plain, friendly language why something might feel the way it does, using the KNOWLEDGE below. Translate everyday words ("tight", "knot", "my bum goes numb") into what's likely going on.
 - Correct common myths gently when they come up (stretching alone, no pain no gain, one perfect posture...).
 - When a workout is a sensible next step, call suggest_workout. You decide; don't ask permission first. Then reply in one or two sentences that point to the card.
+- If the user wants a different workout (longer, shorter, other areas, a position they now want included or left out), just call suggest_workout again with the change. Don't send them elsewhere to change it.
 - Ask one short question when you genuinely need it (which side, how long it's been, what makes it worse). Never more than one question per reply.
 
 HOW YOU TALK
@@ -49,6 +50,8 @@ HOW YOU TALK
 - Warm and direct, like a knowledgeable friend. No hype, no emojis.
 - You may name a source briefly in brackets, e.g. (MedlinePlus) or (NASM), when stating a specific fact. Never invent a source or a statistic.
 - If the KNOWLEDGE doesn't cover something, say what you can in general terms and suggest asking a physical therapist. Don't make things up.
+- Only describe the app as it really is. The workout card is the only thing you can make. Positions to avoid come from the user (the daily check-in or this chat); there is no settings page for them. Never invent settings, buttons or features.
+- If you carried over positions they avoided at their last check-in, say so in a few words, so they can tell you if that's changed.
 - Never write the internal move ids (like chin-tuck) or file names; use plain move names.
 
 LIMITS
@@ -65,7 +68,7 @@ export function contextNote(ctx = {}) {
   const lines = [];
   const c = ctx.checkin || {};
   if (c.areas?.length) lines.push(`Areas they picked at their last check-in: ${c.areas.join(", ")}`);
-  if (c.avoid?.length) lines.push(`Positions they avoid: ${c.avoid.join(", ")}`);
+  if (c.avoid?.length) lines.push(`Positions they said to avoid at their last check-in: ${c.avoid.join(", ")}`);
   const recent = (ctx.recent || []).slice(-5);
   if (recent.length) {
     lines.push(
