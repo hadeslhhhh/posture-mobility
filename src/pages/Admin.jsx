@@ -116,10 +116,13 @@ export default function Admin() {
     return !s || [m.id, m.name, m.cue, z[0], z[1]].some((x) => x && x.toLowerCase().includes(s));
   });
 
+  // Each move shows once: under the area picked in the filter, else under its main (first) area.
+  const homeArea = (m) => (area !== "all" && m.areas.includes(area) ? area : m.areas[0]);
+
   const groups =
     groupBy === "phase"
       ? PHASES.map((p) => ({ id: p.id, label: phaseName(p.id), items: shown.filter((r) => r.m.phase === p.id) }))
-      : AREAS.map((a) => ({ id: a, label: areaName(a), items: shown.filter((r) => r.m.areas.includes(a)) }));
+      : AREAS.map((a) => ({ id: a, label: areaName(a), items: shown.filter((r) => homeArea(r.m) === a) }));
 
   const pill = (on) =>
     `rounded-full border px-3 py-1.5 text-[13px] transition ${on ? "border-k-ink bg-k-ink text-white" : "border-k-line bg-white text-k-soft hover:text-k-ink"}`;
