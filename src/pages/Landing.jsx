@@ -5,10 +5,10 @@ import { useFlow } from "@/lib/flow";
 import { HOME_ART } from "@/lib/art";
 
 const STEPS = [
-  { n: "01", title: "Tell the coach", text: "A one-minute chat about how your body feels today.", photo: "Person on a mat chatting with the coach on her phone", art: HOME_ART.coach },
-  { n: "02", title: "Safety first", text: "If something needs a doctor, we say so before you move.", photo: "Checklist with two ticks and one warning mark", art: HOME_ART.safety },
-  { n: "03", title: "Your workout", text: "15 to 45 minutes on a mat, built around today.", photo: "Person doing a dead bug on a mat", art: HOME_ART.workout },
-  { n: "04", title: "See it get easier", text: "Your journal tracks how you feel after every session.", photo: "Journal page with a line that climbs", art: HOME_ART.journal },
+  { n: "01", title: "Tell the coach", text: "A one-minute chat about how your body feels. If something sounds like it needs a doctor, we’ll say so.", photo: "Person on a mat chatting with the coach on her phone", art: HOME_ART.coach },
+  { n: "02", title: "Loosen up", text: "Release and stretch what’s tight.", photo: "Woman doing a standing side stretch", art: HOME_ART.loosen },
+  { n: "03", title: "Build strength", text: "Targeted moves for the muscles that should be holding you up, so it doesn’t come back the next day.", photo: "Man doing a bodyweight squat", art: HOME_ART.strength },
+  { n: "04", title: "See it get easier", text: "Your journal tracks how you feel after every session, and you can redo the ones you like.", photo: "Journal page with a line that climbs", art: HOME_ART.journal },
 ];
 
 // Positions of the four steps along the arc (desktop only; phones get a simple grid).
@@ -115,7 +115,7 @@ export default function Landing() {
               Mat · 15 min
             </span>
             <div className="rotate-[1.2deg] rounded-[16px] border border-k-line bg-white p-3 shadow-[0_24px_50px_-28px_rgba(43,39,35,0.45)]">
-              <Photo src={HOME_ART.hero} alt="A person hunched at a desk, then standing tall on a mat with arms up" className="aspect-square w-full" />
+              <Photo src={HOME_ART.hero} alt="A woman hunched at a laptop, then standing tall with her arms up" className="aspect-square w-full" />
             </div>
           </div>
         </section>
@@ -162,7 +162,7 @@ export default function Landing() {
               <div className="absolute inset-0 -translate-x-[12px] translate-y-[8px] -rotate-[3deg] rounded-[20px] border border-[#7FD6CE]/50" aria-hidden="true" />
               <div className="relative overflow-hidden rounded-[20px] bg-[#FBFAF7] p-2.5">
                 <div className="aspect-square overflow-hidden rounded-[12px]">
-                  <img src={HOME_ART.hardware} alt="Person in a glute bridge on the sensor mat, with the motion camera beside the mat" className="h-full w-full object-cover" />
+                  <img src={HOME_ART.hardware} alt="A man squatting on the sensor mat while a camera tracks his form" className="h-full w-full object-cover" />
                 </div>
               </div>
             </div>

@@ -51,10 +51,12 @@ export const ART = {
 
 // Homepage drawings (picked Dec 28): hero, the four steps, hardware.
 export const HOME_ART = {
-  hero: src("hero-desk-to-mat"),
+  hero: src("hero-mia"),
   coach: src("step-coach"),
+  loosen: src("step-loosen"),
+  strength: src("step-strength"),
   safety: src("step-safety"),
   workout: src("step-workout"),
   journal: src("step-journal"),
-  hardware: src("hardware-bridge"),
+  hardware: src("hardware-dev"),
 };
