@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import WaitlistModal from "@/components/k/WaitlistModal";
 import { Button, Eyebrow, Photo } from "@/components/k/ui";
 import useStart from "@/components/k/useStart";
+import AuthSheet from "@/components/k/AuthSheet";
 import { useFlow } from "@/lib/flow";
 import { HOME_ART } from "@/lib/art";
 
@@ -58,6 +59,7 @@ export default function Landing() {
   const [waitlist, setWaitlist] = useState(false);
   const { history } = useFlow();
   const { start, modal } = useStart();
+  const [auth, setAuth] = useState(null);
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
@@ -77,12 +79,9 @@ export default function Landing() {
             <button type="button" onClick={() => jump("about")} className="hidden hover:text-k-ink md:inline">
               About
             </button>
-            <Link to="/today" className="text-k-ink hover:underline">
-              Open app
-            </Link>
-            <Button size="sm" className="px-5 py-2.5" onClick={() => start()}>
-              Start free
-            </Button>
+            <button type="button" onClick={() => setAuth("login")} className="text-k-ink hover:underline">
+              Log in
+            </button>
           </nav>
         </div>
       </header>
@@ -103,14 +102,13 @@ export default function Landing() {
               Tell the coach how your body feels. Get a mat workout built for today, and watch it get easier week by week.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Button size="lg" onClick={() => start()}>
-                Start your first session
+              <Button size="lg" onClick={() => setAuth("signup")}>
+                Get started
               </Button>
-              <Button size="lg" variant="ghost" onClick={() => jump("how-it-works")}>
-                See how it works
+              <Button size="lg" variant="ghost" onClick={() => start()}>
+                Continue as guest
               </Button>
             </div>
-            <p className="mt-6 font-kmono text-[12.5px] tracking-[0.08em] text-k-mute">Free · No sign-up needed</p>
           </div>
 
           <div className="relative mx-auto w-full max-w-[440px]">
@@ -209,6 +207,7 @@ export default function Landing() {
           </div>
         </section>
       </main>
+      <AuthSheet mode={auth} onClose={() => setAuth(null)} onGuest={() => { setAuth(null); start(); }} />
 
       <footer className="border-t border-k-line">
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-5 py-8 text-[13.5px] text-k-mute sm:px-8">
