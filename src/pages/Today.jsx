@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Camera, Flame } from "lucide-react";
 import AppLayout from "@/components/k/AppLayout";
@@ -9,12 +10,14 @@ import { fmtDay, greeting, thisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { ART, moveArt } from "@/lib/art";
 import { planFromShape } from "@/lib/coach/buildPlan";
+import WaitlistModal from "@/components/k/WaitlistModal";
 
 const FEEL = { better: "felt better after", same: "about the same", worse: "logged" };
 
 export default function Today() {
   const { history, assessed, update } = useFlow();
   const navigate = useNavigate();
+  const [waitlist, setWaitlist] = useState(false);
   const { start, modal } = useStart();
   const now = new Date();
   const week = thisWeek(history, now);
@@ -104,10 +107,10 @@ export default function Today() {
                       First, a quick <em className="text-k-coral">assessment</em>
                     </h2>
                     <p className="mt-3 max-w-[400px] text-[15px] leading-relaxed text-white/75">
-                      Tell your coach where you feel stiff and what to avoid. Your personal workouts are built on it.
+                      Tell us where you feel stiff and what to avoid. Your workouts are built on it.
                     </p>
                     <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[14.5px] font-medium text-k-ink hover:bg-[#F1F6F4]">
-                      Start assessment · about 3 min <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
+                      Start check-in · about 30 sec <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
                     </button>
                   </div>
                 )}
@@ -190,15 +193,16 @@ export default function Today() {
                 <p className="font-kmono text-[10px] uppercase tracking-[0.28em]">Prototype</p>
               </div>
               <p className="mt-3 font-kserif text-[22px] leading-tight text-k-ink">Sensor mat + motion camera</p>
-              <Link to="/equipment" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-k-ink px-4 py-2 text-[13.5px] text-white hover:brightness-125">
-                See the prototype <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-              </Link>
+              <button type="button" onClick={() => setWaitlist(true)} className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-k-ink px-4 py-2 text-[13.5px] text-white hover:brightness-125">
+                Join the waitlist <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+              </button>
             </div>
           </div>
         </div>
 
       </div>
       {modal}
+      <WaitlistModal open={waitlist} onClose={() => setWaitlist(false)} />
     </AppLayout>
   );
 }

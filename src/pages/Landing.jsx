@@ -1,11 +1,13 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import WaitlistModal from "@/components/k/WaitlistModal";
 import { Button, Eyebrow, Photo } from "@/components/k/ui";
 import useStart from "@/components/k/useStart";
 import { useFlow } from "@/lib/flow";
 import { HOME_ART } from "@/lib/art";
 
 const STEPS = [
-  { n: "01", title: "Tell the coach", text: "A one-minute chat about how your body feels. If something sounds like it needs a doctor, we’ll say so.", photo: "Person on a mat chatting with the coach on her phone", art: HOME_ART.coach },
+  { n: "01", title: "Tell the coach", text: "Four quick taps: where, how much energy, how much time, and what to avoid.", photo: "Person on a mat chatting with the coach on her phone", art: HOME_ART.coach },
   { n: "02", title: "Loosen up", text: "Release and stretch what’s tight.", photo: "Woman doing a standing side stretch", art: HOME_ART.loosen },
   { n: "03", title: "Build strength", text: "Targeted moves for the muscles that should be holding you up, so it doesn’t come back the next day.", photo: "Man doing a bodyweight squat", art: HOME_ART.strength },
   { n: "04", title: "See it get easier", text: "Your journal tracks how you feel after every session, and you can redo the ones you like.", photo: "Journal page with a line that climbs", art: HOME_ART.journal },
@@ -53,6 +55,7 @@ function StepArt({ step }) {
 
 export default function Landing() {
   const navigate = useNavigate();
+  const [waitlist, setWaitlist] = useState(false);
   const { history } = useFlow();
   const { start, modal } = useStart();
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -182,7 +185,7 @@ export default function Landing() {
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/65">Tracks how your joints move to check form and range of motion.</p>
                 </div>
               </div>
-              <button type="button" onClick={() => navigate("/equipment#waitlist")} className="mt-8 rounded-full bg-k-coral px-6 py-3 text-[14.5px] font-medium text-white hover:brightness-95">
+              <button type="button" onClick={() => setWaitlist(true)} className="mt-8 rounded-full bg-k-coral px-6 py-3 text-[14.5px] font-medium text-white hover:brightness-95">
                 Join the waitlist
               </button>
               <p className="mt-3 font-kmono text-[12px] text-white/50">Prototype. Not for sale yet.</p>
@@ -220,6 +223,7 @@ export default function Landing() {
         </div>
       </footer>
       {modal}
+      <WaitlistModal open={waitlist} onClose={() => setWaitlist(false)} />
     </div>
   );
 }

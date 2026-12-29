@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Landing from "./pages/Landing";
 import Today from "./pages/Today";
 import Journal from "./pages/Journal";
-import Equipment from "./pages/Equipment";
 import Profile from "./pages/Profile";
 import CheckIn from "./pages/CheckIn";
 import Plan from "./pages/Plan";
@@ -28,7 +27,7 @@ export default function App() {
         <Route path="/today" element={<Today />} />
         <Route path="/workouts" element={<Navigate to="/today" replace />} />
         <Route path="/journal" element={<Journal />} />
-        <Route path="/equipment" element={<Equipment />} />
+        <Route path="/equipment" element={<Navigate to="/" replace />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/checkin" element={<CheckIn />} />
         <Route path="/checkin/safety" element={<Navigate to="/workout" replace />} />
