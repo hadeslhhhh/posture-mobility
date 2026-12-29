@@ -746,6 +746,38 @@ export const LIBRARY = [
   },
 ];
 
+// Main muscle (or movement pattern, for integrate moves) and difficulty level (1 easy, 3 hardest).
+// A plan never picks two moves with the same main target in one phase, and only uses levels up to
+// the user's level for that area (see coach/levels.js).
+const META = {
+  "neck-shoulder-massage": ["upper_trap", 1], "chest-ball-release": ["pecs", 1], "upper-back-roll": ["t_spine", 1],
+  "hip-front-release": ["hip_flexors", 1], "glute-release": ["glute_max", 1], "leg-roll": ["hamstrings", 1],
+  "thigh-side-roll": ["tfl_quads", 1], "calf-roll": ["calves", 1], "lat-roll": ["lats", 1],
+  "skull-base-release": ["suboccipitals", 1], "inner-thigh-roll": ["adductors", 1],
+  "side-neck-stretch": ["upper_trap", 1], "wall-chest-stretch": ["pecs", 1], "hip-flexor-stretch": ["hip_flexors", 1],
+  "lying-hamstring-stretch": ["hamstrings", 1], "standing-quad-stretch": ["quads", 1], "wall-calf-stretch": ["calves", 1],
+  "knee-to-chest": ["low_back", 1], "cat-cow": ["spine", 1], "side-hip-stretch": ["tfl", 1], "chair-lat-stretch": ["lats", 1],
+  "roller-upper-back-extension": ["t_spine", 1], "cross-body-shoulder-stretch": ["back_of_shoulder", 1],
+  "diagonal-neck-stretch": ["levator", 1], "sphinx-stretch": ["abs", 1], "childs-pose": ["low_back", 1],
+  "side-lunge-stretch": ["adductors", 1], "figure-four-stretch": ["piriformis", 1],
+  "chin-tuck": ["deep_neck_flexors", 1], "floor-angel": ["mid_low_trap", 1], "prone-y": ["lower_trap", 2],
+  "glute-bridge": ["glute_max", 1], "dead-bug": ["core", 2], "clamshell": ["glute_med", 1], "forearm-plank": ["core", 2],
+  "toe-lifts": ["shin", 1], "prone-t": ["mid_trap", 1], "wall-pushup-plus": ["serratus", 1],
+  "band-outward-rotation": ["rotator_cuff", 1], "band-pull-down": ["scap_depressors", 2],
+  "side-lying-inner-thigh-lift": ["adductors", 1], "lying-march": ["hip_flexors", 1], "floor-cobra": ["low_back_extensors", 1],
+  "floor-crunch": ["abs", 1], "band-hamstring-curl": ["inner_hamstrings", 1],
+  "bird-dog": ["core_pattern", 1], "squat-reach": ["squat", 1], "open-book": ["rotation", 1], "wall-posture-reset": ["posture", 1],
+  "lunge-to-balance": ["lunge", 2], "breathing-reset": ["breath", 1], "single-leg-reach": ["balance", 1],
+  "step-up-balance": ["step_up", 2], "single-leg-sit-to-stand": ["single_leg_squat", 3], "squat-to-row": ["squat", 2],
+  "lunge-stick-press": ["lunge", 3], "wall-sit-overhead": ["squat", 1], "single-leg-hinge": ["hinge", 3],
+  "band-chest-press": ["push", 2], "lunge-y-raise": ["lunge", 2], "band-side-walk": ["side_step", 2], "pillow-squeeze-sit": ["squat", 1],
+};
+for (const m of LIBRARY) {
+  const [muscle, level] = META[m.id] || [m.id, 1];
+  m.muscle = muscle;
+  m.level = level;
+}
+
 export const LIBRARY_BY_ID = Object.fromEntries(LIBRARY.map((m) => [m.id, m]));
 
 // Used when a plan fails review twice. One gentle move per phase, per body area.

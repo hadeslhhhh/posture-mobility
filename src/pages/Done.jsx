@@ -6,6 +6,7 @@ import { Button, Eyebrow, Note } from "@/components/k/ui";
 import { useFlow } from "@/lib/flow";
 import { AREA_LABELS, testsPassed } from "@/lib/labels";
 import { dayKey, streak } from "@/lib/stats";
+import { levelUpsIfSaved } from "@/lib/coach/levels";
 import { cn } from "@/lib/utils";
 
 export const FEEL_AFTER = [
@@ -38,6 +39,7 @@ export default function Done() {
       energy: tags.energy || null,
       minutes: Math.round((plan?.totalSeconds ?? 0) / 60),
       moves: (session?.items ?? []).map((i) => (i.swapped ? `${i.name} (easier)` : i.name)),
+      moveIds: [...new Set((session?.items ?? []).map((i) => i.moveId))],
       feelAfter: skipped ? null : feel,
       note: skipped ? "" : note.trim(),
       testsPassed: testsPassed(lastCheck?.tests),
@@ -54,6 +56,12 @@ export default function Done() {
   const days = streak(history) + (trainedToday ? 0 : 1);
   const areas = (chat?.tags?.areas ?? []).filter((a) => a !== "full_body").map((a) => AREA_LABELS[a]?.toLowerCase());
   const subject = areas.length ? `your ${areas.join(" and ")}` : "your body";
+  // Would saving this (finished, not worse) move an area up a level? Then say next time gets a bit harder.
+  const levelUps =
+    feel && feel !== "worse"
+      ? levelUpsIfSaved(history, { at: new Date().toISOString(), areas: chat?.tags?.areas ?? [], outcome: session?.outcome ?? "completed", feelAfter: feel })
+      : [];
+  const upNames = levelUps.map((a) => (a === "full_body" ? "whole-body" : AREA_LABELS[a]?.toLowerCase())).filter(Boolean);
 
   return (
     <AppLayout step={6} title="Workout complete">
@@ -108,6 +116,11 @@ export default function Done() {
               </button>
             ))}
           </div>
+          {upNames.length > 0 && (
+            <p className="mt-5 rounded-[12px] bg-k-sageSoft px-4 py-3 text-[14.5px] leading-relaxed text-k-aquaInk">
+              That’s three good sessions in a row. Next time your {upNames.join(" and ")} workout gets a little harder.
+            </p>
+          )}
           <label htmlFor="note" className="k-eyebrow mt-7 block text-[10px]">
             Anything to remember for next time? (optional)
           </label>

@@ -5,6 +5,7 @@
 // ============================================================================
 import { LIBRARY, LIBRARY_BY_ID, SAFE_DEFAULTS, isBlocked } from "../library";
 import { AREA_LABELS, PATTERNS, PHASES } from "../labels";
+import { planLevel } from "./levels";
 
 // Moves per phase by session length. Longer sessions repeat the
 // activate + integrate block as a second round instead of adding untested moves.
@@ -71,35 +72,69 @@ function toItem(move, tags, patterns, index) {
   };
 }
 
+// Release and stretch run lying -> seated -> standing, so people get up from the floor once.
+const POSITION_ORDER = ["lying on back", "lying on side", "lying face down", "plank", "kneeling", "seated on floor", "seated", "standing"];
+const posRank = (m) => {
+  const i = POSITION_ORDER.findIndex((p) => m.position.toLowerCase().startsWith(p));
+  return i === -1 ? POSITION_ORDER.length : i;
+};
+
 /**
- * @param {{ tags: object, patterns: string[], attempt?: number }} input
- * @returns {Promise<{ title: string, note: string, items: object[], totalSeconds: number }>}
+ * Rules (decided):
+ * 1. Never two moves with the same main muscle in one phase; release/stretch ordered by position,
+ *    activate/integrate from easier to harder.
+ * 2. Only moves for the user's areas (or whole-body moves). If an area runs short, the phase gets
+ *    fewer moves and each one runs longer, instead of borrowing from other areas.
+ * 3. Small rotation: moves from the last session lose a little score, except each phase's top move.
+ * 4. Difficulty: only moves up to the user's level for these areas; level 1 on low-energy days.
+ *
+ * @param {{ tags: object, patterns: string[], history?: object[], attempt?: number }} input
  */
-export async function buildPlan({ tags, patterns, attempt = 0, checked = true, preset = false }) {
+export async function buildPlan({ tags, patterns, history = [], attempt = 0, checked = true, preset = false }) {
   await new Promise((r) => setTimeout(r, 700));
 
   const quota = quotaFor(tags.minutes);
   const avoid = new Set(tags.avoid);
   const low = tags.energy === "low";
+  const wholeBody = tags.areas.includes("full_body") || !tags.areas.length;
+  const level = low ? 1 : planLevel(history, tags.areas);
+  const last = history.length ? history[history.length - 1] : null;
+  const lastMoves = new Set(last?.moveIds || []);
 
   // Moves for one specific direction (e.g. knees caving in vs bowing out) only once a check found it.
   const unlocked = new Set(tags.directions || []);
-  const usable = LIBRARY.filter((m) => !isBlocked(m, avoid) && (!m.directions || m.directions.some((d) => unlocked.has(d))));
-  const score = (m) =>
+  const forArea = (m) => wholeBody || m.areas.includes("full_body") || m.areas.some((a) => tags.areas.includes(a));
+  const usable = LIBRARY.filter(
+    (m) => !isBlocked(m, avoid) && (!m.directions || m.directions.some((d) => unlocked.has(d))) && forArea(m) && m.level <= level
+  );
+  const base = (m) =>
     m.patterns.filter((p) => patterns.includes(p)).length * 3 +
     m.areas.filter((a) => tags.areas.includes(a)).length * 2 +
-    (m.areas.includes("full_body") ? 0.5 : 0) -
+    (m.areas.includes("full_body") ? 0.5 : 0) +
+    (m.level === level ? 1 : 0) - // the user's current challenge comes first
     (low && m.intensity === 2 ? 4 : 0) +
-    // a little variety on retries
-    (attempt ? ((m.id.length * (attempt + 3)) % 5) / 10 : 0);
+    (attempt ? ((m.id.length * (attempt + 3)) % 5) / 10 : 0); // a little variety on retries
 
   const items = [];
+  const shortfalls = [];
   for (const phase of PHASES) {
-    const picks = usable
-      .filter((m) => m.phase === phase.id)
-      .sort((a, b) => score(b) - score(a))
-      .slice(0, quota[phase.id]);
-    for (const move of picks) items.push(toItem(move, tags, patterns, items.length));
+    const ranked = usable.filter((m) => m.phase === phase.id).sort((a, b) => base(b) - base(a));
+    const top = ranked[0];
+    const rest = ranked.slice(1).sort((a, b) => base(b) - (lastMoves.has(b.id) ? 1.5 : 0) - (base(a) - (lastMoves.has(a.id) ? 1.5 : 0)));
+    const picks = [];
+    const muscles = new Set();
+    for (const m of top ? [top, ...rest] : []) {
+      if (picks.length >= quota[phase.id]) break;
+      if (muscles.has(m.muscle)) continue;
+      muscles.add(m.muscle);
+      picks.push(m);
+    }
+    if (picks.length < quota[phase.id]) shortfalls.push({ phase: phase.id, wanted: quota[phase.id], got: picks.length });
+    const ordered =
+      phase.id === "release" || phase.id === "stretch"
+        ? picks.sort((a, b) => posRank(a) - posRank(b))
+        : picks.sort((a, b) => a.level - b.level || posRank(a) - posRank(b));
+    for (const move of ordered) items.push(toItem(move, tags, patterns, items.length));
   }
 
   if (quota.rounds === 2) {
@@ -122,6 +157,8 @@ export async function buildPlan({ tags, patterns, attempt = 0, checked = true, p
     title,
     note,
     items,
+    level,
+    shortfalls,
     totalSeconds: items.reduce((s, i) => s + i.seconds, 0),
   };
 }

@@ -11,7 +11,7 @@ import { moveArt } from "@/lib/art";
 
 export default function Plan() {
   const navigate = useNavigate();
-  const { ready, chat, safety, lastCheck, plan, update } = useFlow();
+  const { ready, chat, safety, lastCheck, plan, history, update } = useFlow();
   const [error, setError] = useState(false);
   const [open, setOpen] = useState(null);
 
@@ -22,13 +22,13 @@ export default function Plan() {
   useEffect(() => {
     if (!ready || plan || !safety || !lastCheck) return;
     let cancelled = false;
-    makePlan({ tags: chat.tags, patterns: lastCheck.patterns || [], checked: !lastCheck.skipped, preset: !!chat.preset })
+    makePlan({ tags: chat.tags, patterns: lastCheck.patterns || [], history, checked: !lastCheck.skipped, preset: !!chat.preset })
       .then((p) => !cancelled && update({ plan: p, session: null, checkin: null }))
       .catch(() => !cancelled && setError(true));
     return () => {
       cancelled = true;
     };
-  }, [ready, plan, safety, lastCheck, chat, update]);
+  }, [ready, plan, safety, lastCheck, chat, history, update]);
 
   const minutes = plan ? Math.max(1, Math.round(plan.totalSeconds / 60)) : 0;
   const gentle = chat?.tags?.energy === "low";
