@@ -5,12 +5,15 @@
 // If the server can't answer, this throws and the page says the coach is unavailable (no offline fallback).
 import { CLOSING_DONE, SAFETY_MESSAGE, buttonGroup, defaultAsk, hardRedFlag, missingSlots, openingLine, readSameAsLast, readTypedAnswers } from "./intakeSpec";
 
-// If they asked for more than 45 minutes, the closing line says it was set to 45.
+// If they asked for more than 45 or fewer than 15 minutes, the closing line says what it was set to.
 function closing(slots) {
   const raw = String(slots?.minutes?.raw || "");
-  const asked = Math.max(0, ...(raw.match(/\d+/g) || []).map(Number));
-  const over = asked > 45 || /\b(an|one|two) hours?\b|小时/i.test(raw);
-  return over ? `45 minutes is the most a session can be, so I've set it to 45. ${CLOSING_DONE}` : CLOSING_DONE;
+  const nums = (raw.match(/\d+/g) || []).map(Number);
+  const over = nums.some((n) => n > 45) || /\b(an|one|two) hours?\b|小时/i.test(raw);
+  const under = !over && nums.length && nums.every((n) => n < 15);
+  if (over) return `45 minutes is the most a session can be, so I've set it to 45. ${CLOSING_DONE}`;
+  if (under) return `15 minutes is the shortest session, so I've set it to 15. ${CLOSING_DONE}`;
+  return CLOSING_DONE;
 }
 
 const unavailable = () => Object.assign(new Error("The coach isn't available right now."), { code: "coach_unavailable" });

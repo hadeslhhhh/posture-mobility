@@ -8,7 +8,6 @@ import Equipment from "./pages/Equipment";
 import Profile from "./pages/Profile";
 import CheckIn from "./pages/CheckIn";
 import Safety from "./pages/Safety";
-import MovementCheck from "./pages/MovementCheck";
 import Plan from "./pages/Plan";
 import Session from "./pages/Session";
 import Done from "./pages/Done";
@@ -35,7 +34,7 @@ export default function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/checkin" element={<CheckIn />} />
         <Route path="/checkin/safety" element={<Safety />} />
-        <Route path="/checkin/movement" element={<MovementCheck />} />
+        <Route path="/checkin/movement" element={<Navigate to="/workout" replace />} />
         <Route path="/workout" element={<Plan />} />
         <Route path="/workout/play" element={<Session />} />
         <Route path="/workout/done" element={<Done />} />
@@ -43,7 +42,7 @@ export default function App() {
         {/* old addresses */}
         <Route path="/chat" element={<Navigate to="/checkin" replace />} />
         <Route path="/safety" element={<Navigate to="/checkin/safety" replace />} />
-        <Route path="/check" element={<Navigate to="/checkin/movement" replace />} />
+        <Route path="/check" element={<Navigate to="/workout" replace />} />
         <Route path="/plan" element={<Navigate to="/workout" replace />} />
         <Route path="/session" element={<Navigate to="/workout/play" replace />} />
         <Route path="/progress" element={<Navigate to="/journal" replace />} />

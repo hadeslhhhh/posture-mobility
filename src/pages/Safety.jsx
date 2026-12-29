@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/k/AppLayout";
 import StopCard from "@/components/k/StopCard";
 import { Button, CheckRow, Eyebrow } from "@/components/k/ui";
-import { movementCheckDue, useFlow } from "@/lib/flow";
+import { useFlow } from "@/lib/flow";
 
 // Fixed rules, no AI. Draft list: to be signed off by a licensed physical therapist.
 const FLAGS = [
@@ -17,7 +17,7 @@ const FLAGS = [
 
 export default function Safety() {
   const navigate = useNavigate();
-  const { ready, chat, lastCheck, update } = useFlow();
+  const { ready, chat, update } = useFlow();
   const [flags, setFlags] = useState([]);
 
   useEffect(() => {
@@ -33,19 +33,13 @@ export default function Safety() {
   const blocked = flags.length > 0;
 
   const proceed = () => {
-    // A ready-made workout skips the 3 movement tests: it keeps the last check if there is one,
-    // otherwise the plan treats every pattern as unknown (same as "Skip for today").
-    if (chat?.preset) {
-      update({
-        safety: { flags: [], at: new Date().toISOString() },
-        plan: null,
-        ...(lastCheck ? {} : { lastCheck: { tests: {}, patterns: [], at: null, skipped: true } }),
-      });
-      navigate("/workout");
-      return;
-    }
-    update({ safety: { flags: [], at: new Date().toISOString() }, plan: null });
-    navigate(movementCheckDue(lastCheck) ? "/checkin/movement" : "/workout");
+    // The movement tests are switched off for now (Dec 28): every plan treats posture patterns as unknown.
+    update({
+      safety: { flags: [], at: new Date().toISOString() },
+      plan: null,
+      lastCheck: { tests: {}, patterns: [], at: null, skipped: true },
+    });
+    navigate("/workout");
   };
 
   return (

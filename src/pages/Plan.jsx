@@ -35,7 +35,7 @@ export default function Plan() {
   const usesRoller = plan?.items.some((i) => i.phase === "release");
 
   return (
-    <AppLayout step={4} title="Today’s workout">
+    <AppLayout step={3} title="Today’s workout">
       <div className="mx-auto max-w-[1040px] px-5 py-8 sm:px-10">
         {!plan ? (
           <div>

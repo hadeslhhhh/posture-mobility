@@ -49,7 +49,7 @@ Collect 6 answers so the app can build today's routine. Users may answer in any 
 3. duration: one of days, weeks, months, longer. Only ask if they have some discomfort; when feeling is none the app fills this in for you.
 4. energy today: low, ok, good
 5. avoid: positions or moves to avoid as a list in their words, or none_confirmed=true if they say there's nothing
-6. minutes today: a whole number from 15 to 45 ("half an hour" -> 30). If they say more than 45 (e.g. an hour), save 45 and tell them in one short line that 45 minutes is the most a session can be. Don't ask again. If they say fewer than 15, tell them the range is 15 to 45 minutes and ask again.
+6. minutes today: a whole number from 15 to 45 ("half an hour" -> 30). If they say more than 45 (e.g. an hour), save 45 and tell them in one short line that 45 minutes is the most a session can be. If they say fewer than 15 (e.g. 5 minutes), save 15 and tell them in one short line that 15 minutes is the shortest session. Don't ask again in either case.
 
 HOW TO ASK
 - Never give the user an example answer to copy; let them answer in their own words.
@@ -455,11 +455,11 @@ export function cleanAsk(input, state, ctx) {
 }
 
 // Validates a typed "Other" minutes value. Code, not AI, decides.
-// More than 45 is saved as 45 (the most a session can be); fewer than 15 is rejected.
+// Outside 15-45 is moved to the nearest end: more than 45 -> 45, fewer than 15 -> 15.
 export function checkMinutes(value) {
   const n = Number(String(value ?? "").trim());
-  if (!Number.isInteger(n) || n < MIN_MINUTES) return null;
-  return Math.min(n, MAX_MINUTES);
+  if (!Number.isInteger(n) || n < 1) return null;
+  return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, n));
 }
 
 // Saves taps straight into slots (no AI translation). picks: { [slot]: string[] }; minutes may be a number string.
@@ -481,10 +481,11 @@ export function applyPicks(state, ui, picks, ctx, lang = "en") {
     }
     if (g.slot === "minutes") {
       const n = checkMinutes(vals[0]);
-      const capped = n && Number(vals[0]) > MAX_MINUTES;
+      const moved = n && Number(vals[0]) !== n;
       if (n) {
         input.minutes = { raw: `${vals[0]}`, label: String(n) };
-        said.push(capped ? (lang === "zh" ? `${vals[0]} 分钟（最多 ${MAX_MINUTES} 分钟，按 ${MAX_MINUTES} 分钟算）` : `${vals[0]} min (${MAX_MINUTES} is the most, so ${MAX_MINUTES} min)`) : lang === "zh" ? `${n} 分钟` : `${n} min`);
+        const why = n === MAX_MINUTES ? (lang === "zh" ? "最多" : "the most") : lang === "zh" ? "最少" : "the least";
+        said.push(moved ? (lang === "zh" ? `${vals[0]} 分钟（${why} ${n} 分钟，按 ${n} 分钟算）` : `${vals[0]} min (${n} is ${why}, so ${n} min)`) : lang === "zh" ? `${n} 分钟` : `${n} min`);
       }
       continue;
     }

@@ -12,7 +12,7 @@ const NAV = [
   { to: "/profile", label: "Profile", icon: User },
 ];
 
-const FLOW_STEPS = ["Check-in", "Safety", "Movement", "Workout", "Player", "Done"];
+const FLOW_STEPS = ["Check-in", "Safety", "Workout", "Player", "Done"];
 
 function useCollapsed(forced) {
   const [collapsed, setCollapsed] = useState(() => {
@@ -128,8 +128,8 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
                   <span key={s} className={cn("h-[3px] flex-1 rounded-full", i < step ? "bg-k-sage" : dark ? "bg-white/15" : "bg-[#E6E8E3]")} />
                 ))}
               </div>
-              <p className={cn("k-eyebrow hidden shrink-0 text-[10.5px] sm:block", dark && "text-white/50")} aria-label={`Step ${step} of 6, ${FLOW_STEPS[step - 1]}`}>
-                Step {step} of 6 · {FLOW_STEPS[step - 1]}
+              <p className={cn("k-eyebrow hidden shrink-0 text-[10.5px] sm:block", dark && "text-white/50")} aria-label={`Step ${step} of ${FLOW_STEPS.length}, ${FLOW_STEPS[step - 1]}`}>
+                Step {step} of {FLOW_STEPS.length} · {FLOW_STEPS[step - 1]}
               </p>
             </div>
           </div>

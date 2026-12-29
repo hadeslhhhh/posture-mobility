@@ -51,7 +51,7 @@ export default function OptionPicker({ ui, lang, disabled, onSubmit }) {
   const submitOther = () => {
     const n = checkMinutes(otherVal);
     if (!n) {
-      setOtherErr(`Please enter at least ${MIN_MINUTES} minutes (up to ${MAX_MINUTES})`);
+      setOtherErr(`Please enter a number of minutes`);
       return;
     }
     advance({ ...picks, minutes: [String(otherVal).trim()] });
