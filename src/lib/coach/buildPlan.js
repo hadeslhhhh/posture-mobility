@@ -14,10 +14,9 @@ const QUOTAS = {
   20: { release: 2, stretch: 2, activate: 2, integrate: 2 },
   30: { release: 2, stretch: 3, activate: 3, integrate: 2 },
   45: { release: 2, stretch: 3, activate: 3, integrate: 2, rounds: 2 },
-  60: { release: 3, stretch: 3, activate: 3, integrate: 2, rounds: 2 },
 };
 
-// Any minutes from 15 to 60: use the nearest preset's move count (ties go shorter),
+// Any minutes from 15 to 45 (the limit, decided): use the nearest preset's move count (ties go shorter),
 // then fitToMinutes stretches move times to fill exactly what the user has.
 function quotaFor(minutes) {
   const n = Number(minutes) || 30;

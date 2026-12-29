@@ -17,8 +17,8 @@ export const DURATION = ["days", "weeks", "months", "longer", "not_applicable"];
 export const ENERGY = ["low", "ok", "good"];
 export const YESNO = ["yes", "no"];
 export const MIN_MINUTES = 15;
-export const MAX_MINUTES = 60;
-export const MINUTE_OPTIONS = ["15", "20", "30", "45", "60"]; // plus "other": user types 15-60
+export const MAX_MINUTES = 45;
+export const MINUTE_OPTIONS = ["15", "20", "30", "45"]; // plus "other": user types 15-45
 export const AVOID_OPTIONS = ["none", "kneeling", "lying_face_down", "deep_squat"];
 // Slots the agent may offer tap options for. Feeling is never offered as options (user writes it).
 export const ASK_SLOTS = ["confirm_last", "focus", "duration", "energy", "avoid", "minutes"];
@@ -30,7 +30,7 @@ export const SLOT_LABELS = {
   duration: "how long it's felt this way",
   energy: "energy today",
   avoid: "positions or moves to avoid (or none)",
-  minutes: "minutes today (15 to 60)",
+  minutes: "minutes today (15 to 45)",
 };
 
 export const SYSTEM_PROMPT = `ROLE
@@ -49,7 +49,7 @@ Collect 6 answers so the app can build today's routine. Users may answer in any 
 3. duration: one of days, weeks, months, longer. Only ask if they have some discomfort; when feeling is none the app fills this in for you.
 4. energy today: low, ok, good
 5. avoid: positions or moves to avoid as a list in their words, or none_confirmed=true if they say there's nothing
-6. minutes today: a whole number from 15 to 60 ("half an hour" -> 30). If they say a number outside 15-60, tell them the range is 15 to 60 minutes and ask again.
+6. minutes today: a whole number from 15 to 45 ("half an hour" -> 30). If they say a number outside 15-45 (an hour is too long), tell them the range is 15 to 45 minutes and ask again.
 
 HOW TO ASK
 - Never give the user an example answer to copy; let them answer in their own words.
@@ -58,7 +58,7 @@ HOW TO ASK
 - Save every answer with update_tags in the same turn the user gives it, before you write your reply. Never wait a turn.
 - If they only say "back" (not upper or lower), don't pick one: ask with ask_user focus options and pre-select upper_back and lower_back.
 - "All over", "everywhere" or "my whole body" while describing how they feel is not a focus choice: don't save focus. Ask with ask_user focus options and pre-select full_body. Only save full_body when they pick it as what they want to work on.
-- If an answer is vague but close (e.g. "I have lots of time"), don't ask an open question again. Offer one concrete option to confirm, e.g. "Want to go for the full 60 minutes?". A yes counts as their answer.
+- If an answer is vague but close (e.g. "I have lots of time"), don't ask an open question again. Offer one concrete option to confirm, e.g. "Want to go for the full 45 minutes?". A yes counts as their answer.
 - Never ask the same question twice. If they skipped a question, fold it into your next message once, briefly, or let it go if their reply already implies the answer.
 - Take everything you can from each reply. Never ask again about something already answered.
 - Ask about what's missing in one message, at most two items at a time.
@@ -140,13 +140,13 @@ export const TOOLS = [
         duration: { type: "object", properties: { raw: { type: "string" }, label: { type: "string", enum: DURATION } } },
         energy: { type: "object", properties: { raw: { type: "string" }, label: { type: "string", enum: ENERGY } } },
         avoid: { type: "object", properties: { raw: { type: "string" }, items: { type: "array", items: { type: "string" } }, none_confirmed: { type: "boolean" } } },
-        minutes: { type: "object", properties: { raw: { type: "string" }, label: { type: "string", description: "Whole number of minutes, 15 to 60" } } },
+        minutes: { type: "object", properties: { raw: { type: "string" }, label: { type: "string", description: "Whole number of minutes, 15 to 45" } } },
       },
     },
   },
   {
     name: "ask_user",
-    description: "Show the user a short question with tap options. Use 1-2 groups. Feeling is never offered as options. Minutes options are fixed by the app (15/20/30/45/60 plus Other).",
+    description: "Show the user a short question with tap options. Use 1-2 groups. Feeling is never offered as options. Minutes options are fixed by the app (15/20/30/45 plus Other).",
     input_schema: {
       type: "object",
       properties: {
@@ -509,7 +509,7 @@ const AVOID_NONE = /\b(nothing|none|nope|nah|all good|good with anything|anythin
 function wordsToMinutes(text) {
   const t = String(text).toLowerCase();
   if (/half (an )?hour/.test(t)) return 30;
-  if (/\b(an|one) hour\b/.test(t)) return 60;
+  if (/\b(an|one) hour\b/.test(t)) return checkMinutes("60"); // over the 45-minute limit, so the agent asks again
   const m = t.match(/\b(\d{1,3})\b/);
   return m ? checkMinutes(m[1]) : null;
 }

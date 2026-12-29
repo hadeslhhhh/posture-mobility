@@ -7,7 +7,7 @@ import { HOME_ART } from "@/lib/art";
 const STEPS = [
   { n: "01", title: "Tell the coach", text: "A one-minute chat about how your body feels today.", photo: "Person on a mat chatting with the coach on her phone", art: HOME_ART.coach },
   { n: "02", title: "Safety first", text: "If something needs a doctor, we say so before you move.", photo: "Checklist with two ticks and one warning mark", art: HOME_ART.safety },
-  { n: "03", title: "Your workout", text: "15 to 60 minutes on a mat, built around today.", photo: "Person doing a dead bug on a mat", art: HOME_ART.workout },
+  { n: "03", title: "Your workout", text: "15 to 45 minutes on a mat, built around today.", photo: "Person doing a dead bug on a mat", art: HOME_ART.workout },
   { n: "04", title: "See it get easier", text: "Your journal tracks how you feel after every session.", photo: "Journal page with a line that climbs", art: HOME_ART.journal },
 ];
 
