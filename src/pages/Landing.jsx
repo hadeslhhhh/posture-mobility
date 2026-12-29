@@ -216,7 +216,7 @@ export default function Landing() {
           </div>
         </section>
       </main>
-      <AuthSheet mode={auth} onClose={() => setAuth(null)} onGuest={() => { setAuth(null); start(); }} />
+      <AuthSheet mode={auth} onClose={() => setAuth(null)} onGuest={() => { setAuth(null); start(); }} onDone={() => { setAuth(null); navigate("/today"); }} />
 
       <footer className="border-t border-k-line">
         <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-5 py-8 text-[13.5px] text-k-mute sm:px-8">

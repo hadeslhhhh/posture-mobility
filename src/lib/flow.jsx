@@ -119,8 +119,17 @@ export function FlowProvider({ children }) {
       ready,
       user,
       accountsOn,
-      signInWithEmail: async (email) => {
-        const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/today` } });
+      signUp: async (email, password) => {
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/today` } });
+        if (error) throw error;
+        return { needsConfirm: !data.session }; // true only if "Confirm email" is still on in Supabase
+      },
+      signIn: async (email, password) => {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      },
+      signInWithGoogle: async () => {
+        const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/today` } });
         if (error) throw error;
       },
       // Logging out clears this browser; the data stays in the account.
