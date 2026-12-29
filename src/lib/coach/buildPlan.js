@@ -63,17 +63,16 @@ function fitToMinutes(items, minutes) {
 // move's full sets, these are added (one at a time) instead of ending the session early.
 const CORE_FILLERS = ["dead-bug", "glute-bridge", "bird-dog", "forearm-plank", "lying-march", "floor-crunch"];
 
-// One step per move for release and stretch; activate + integrate run as a circuit:
-// round 1 is every move once, round 2 the moves with 2+ sets, and so on, with a 15 s rest
+// One step per move for release and stretch; activate + integrate use straight sets:
+// every set of a move back to back, with a 15 s rest
 // step after each set.
 function toSteps(items) {
   const steps = [];
   for (const i of items.filter((x) => !isBlock(x))) steps.push({ ...i, seconds: itemSeconds(i), set: 1, sets: i.dose.kind === "time" ? 1 : i.units });
   const block = items.filter(isBlock);
-  const rounds = Math.max(0, ...block.map((i) => i.units));
-  for (let r = 1; r <= rounds; r += 1) {
-    for (const i of block) {
-      if (i.units < r) continue;
+  // Straight sets: finish every set of a move (with a short rest between) before the next move.
+  for (const i of block) {
+    for (let r = 1; r <= i.units; r += 1) {
       steps.push({ ...i, key: `${i.key}-s${r}`, seconds: i.unitSec, set: r, sets: i.units });
       steps.push({ key: `${i.key}-s${r}-rest`, phase: "rest", name: "Rest", seconds: REST_SECONDS });
     }

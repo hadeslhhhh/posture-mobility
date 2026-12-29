@@ -26,7 +26,12 @@ function areasNotImproving(history) {
   return out;
 }
 
-const areaText = (h) => (h.areas || []).map((a) => AREA_LABELS[a] || a).join(" + ") || "Full body";
+const areaText = (h) => {
+  const a = (h.areas || []).map((x) => AREA_LABELS[x] || x);
+  if (!a.length) return "Full body";
+  const t = a.length === 1 ? a[0] : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+};
 
 export default function Journal() {
   const { history } = useFlow();
@@ -150,22 +155,15 @@ export default function Journal() {
                   <ul className="mt-2 divide-y divide-k-line">
                     {entries.map((h, i) => (
                       <li key={h.at + i} className="py-3">
-                        <p className="font-kserif text-[22px] leading-tight">{h.title || areaText(h)}</p>
+                        <p className="font-kserif text-[22px] leading-tight">{areaText(h)}</p>
                         <p className="mt-1 text-[13.5px] text-k-soft">
-                          {h.minutes} min{h.title ? ` · ${areaText(h)}` : ""}
+                          {h.minutes} min{h.moves?.length ? ` · ${h.moves.length} moves` : ""}
                           {h.outcome === "stopped" ? " · stopped early" : ""}
                         </p>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {h.feelAfter && FEEL[h.feelAfter] && <span className="rounded-full bg-k-sageSoft px-3 py-1 text-[12.5px] text-[#1F7D76]">After: {FEEL[h.feelAfter]}</span>}
-                          {h.energy && <span className="rounded-full bg-k-lilac px-3 py-1 text-[12.5px] text-k-lilacInk">Energy: {h.energy}</span>}
-                        </div>
+                        {h.feelAfter && FEEL[h.feelAfter] && <div className="mt-3 flex flex-wrap gap-2">
+                          <span className="rounded-full bg-k-sageSoft px-3 py-1 text-[12.5px] text-[#1F7D76]">After: {FEEL[h.feelAfter]}</span>
+                        </div>}
                         {h.note && <p className="mt-3 border-l border-k-line pl-3 text-[14px] text-k-soft">{h.note}</p>}
-                        {h.moves?.length > 0 && (
-                          <details className="mt-3 text-[13.5px] text-k-soft">
-                            <summary className="cursor-pointer text-k-mute">{h.moves.length} moves</summary>
-                            <p className="mt-1.5 leading-relaxed">{h.moves.join(" · ")}</p>
-                          </details>
-                        )}
                       </li>
                     ))}
                   </ul>

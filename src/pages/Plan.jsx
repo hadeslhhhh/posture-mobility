@@ -110,7 +110,7 @@ export default function Plan() {
                 </ul>
                 {circuit && (
                   <p className="mt-3 text-[13.5px] leading-relaxed text-k-mute">
-                    Activate and integrate moves run as a circuit: one set of each, then round 2, then round 3, with 15 seconds of rest after each set.
+                    Do all the sets of a move before moving on, with 15 seconds of rest between sets.
                   </p>
                 )}
               </div>

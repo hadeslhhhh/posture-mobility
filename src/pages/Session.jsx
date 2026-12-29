@@ -136,6 +136,9 @@ export default function Session() {
             </button>
           </div>
 
+          {resting ? (
+            <RestPanel remaining={remaining} total={current.seconds} next={shown} />
+          ) : (
           <div className="mt-5 flex flex-1 flex-col overflow-hidden rounded-[18px] border border-k-line bg-white">
             {formOn && checkable ? (
               <div className="grid grid-cols-2 gap-px bg-k-line">
@@ -213,6 +216,7 @@ export default function Session() {
             </div>
             {checkable && !resting && <FormCheckBar on={formOn} fc={fc} onStart={() => setFormOn(true)} onStop={() => { setFormOn(false); fc.stop(); }} />}
           </div>
+          )}
           {!resting && <p className="mt-4 text-[14px] text-k-mute">For: {current.why}</p>}
         </div>
 
@@ -245,7 +249,7 @@ export default function Session() {
               {running ? "Pause" : "Resume"}
             </button>
             <button type="button" onClick={next} className="flex w-full items-center justify-center gap-2 rounded-full border border-k-line bg-white py-3 text-[14.5px] hover:border-k-mute">
-              <SkipForward className="h-4 w-4" strokeWidth={1.6} /> {isLast ? "Finish" : "Next"}
+              <SkipForward className="h-4 w-4" strokeWidth={1.6} /> {resting ? "Skip rest" : isLast ? "Finish" : "Next"}
             </button>
             <button type="button" onClick={() => setHurtOpen(true)} className="w-full rounded-full border border-k-clay/60 bg-white py-3 text-[14.5px] text-[#b06a3c] hover:border-k-clay">
               Something hurts
@@ -295,6 +299,45 @@ function FormCheckBar({ on, fc, onStart, onStop }) {
           <Camera className="h-3.5 w-3.5" strokeWidth={1.7} /> Turn off camera
         </button>
       </div>
+    </div>
+  );
+}
+
+const ORANGE = "#D9785A";
+const ORANGE_SOFT = "#FBEDE4";
+
+// Rest between sets: an orange ring that empties as the seconds run out, then the move coming up.
+function RestPanel({ remaining, total, next }) {
+  const R = 92;
+  const C = 2 * Math.PI * R;
+  const frac = total ? Math.max(0, Math.min(1, remaining / total)) : 0;
+  const setText = next?.sets > 1 && (next.phase === "activate" || next.phase === "integrate") ? ` · set ${next.set} of ${next.sets}` : "";
+  return (
+    <div className="mt-5 flex flex-1 flex-col items-center rounded-[18px] border border-k-line bg-white px-6 pb-6 pt-7 text-center">
+      <p className="font-kmono text-[12px] uppercase tracking-[0.3em]" style={{ color: ORANGE }}>Rest</p>
+      <div className="relative mt-5 h-[220px] w-[220px]">
+        <svg viewBox="0 0 220 220" className="absolute inset-0 -rotate-90" aria-hidden="true">
+          <circle cx="110" cy="110" r={R} fill="none" stroke={ORANGE_SOFT} strokeWidth="10" />
+          <circle
+            cx="110" cy="110" r={R} fill="none" stroke={ORANGE} strokeWidth="10" strokeLinecap="round"
+            strokeDasharray={C} strokeDashoffset={C * (1 - frac)}
+            style={{ transition: "stroke-dashoffset 1s linear" }}
+          />
+        </svg>
+        <p className="absolute inset-0 grid place-items-center font-kserif text-[88px] leading-none tabular-nums" style={{ color: ORANGE }} aria-label={`${remaining} seconds of rest left`}>
+          {remaining}
+        </p>
+      </div>
+      {next && next.phase !== "rest" && (
+        <div className="mt-8 flex w-full max-w-[420px] items-center gap-3 rounded-[14px] border border-k-line bg-white p-2.5 pr-4 text-left">
+          <Photo src={moveArt(next, true)} alt="" className="h-14 w-14 shrink-0 rounded-[10px]" />
+          <div className="min-w-0">
+            <p className="font-kmono text-[10px] uppercase tracking-[0.22em] text-k-mute">Up next</p>
+            <p className="truncate text-[16px] text-k-ink">{next.name}</p>
+            {next.doseText && <p className="text-[12.5px] text-k-soft">{next.doseText}{setText}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
