@@ -77,15 +77,15 @@ export default function Journal() {
           </div>
         )}
 
-        <div className="k-card mt-7 grid grid-cols-3 divide-x divide-k-line py-6">
+        <div className="mt-7 grid grid-cols-3 gap-3">
           {[
-            [inMonth.length, `session${inMonth.length === 1 ? "" : "s"} this month`],
-            [minutes, "minutes"],
-            [better, "felt better after"],
-          ].map(([n, label]) => (
-            <div key={label} className="px-3 text-center">
-              <p className="font-kserif text-[40px] leading-none">{n}</p>
-              <p className="k-eyebrow mt-2 text-[9.5px]">{label}</p>
+            [inMonth.length, `session${inMonth.length === 1 ? "" : "s"} this month`, "#D3EFEA", "#17706A"],
+            [minutes, "minutes", "#FFEFC0", "#8A6200"],
+            [better, "felt better after", "#FFE3D6", "#B84A22"],
+          ].map(([n, label, bg, fg]) => (
+            <div key={label} className="rounded-[18px] px-3 py-6 text-center" style={{ background: bg }}>
+              <p className="font-kserif text-[44px] leading-none" style={{ color: fg }}>{n}</p>
+              <p className="mt-2 font-kmono text-[9.5px] uppercase tracking-[0.22em]" style={{ color: fg }}>{label}</p>
             </div>
           ))}
         </div>
@@ -131,7 +131,7 @@ export default function Journal() {
                       aria-label={`${month.toLocaleDateString("en-US", { month: "long" })} ${d}${has ? ", trained" : ""}`}
                       className={cn(
                         "relative grid aspect-square place-items-center rounded-[10px] text-[14px] transition",
-                        on ? "bg-k-act text-white" : has ? "bg-[#EEF1EE] text-k-ink hover:bg-[#E6E8E3]" : "text-k-mute",
+                        on ? "bg-k-ink text-white" : has ? "bg-k-aqua text-white hover:brightness-110" : "text-k-mute",
                         key === todayKey && !on && "ring-1 ring-k-ink/40"
                       )}
                     >

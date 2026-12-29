@@ -47,6 +47,7 @@ export const TEST_ART = { head: src("wall-posture"), arms: src("arms-overhead-wa
 export const ART = {
   hero: src("cat-cow"),
   hardware: sq("camera-mat"),
+  todayCard: sq("cat-cow"),
   hardwareWide: src("camera-mat"),
   safety: sq("seated-twist"),
   workout: sq("dead-bug"),

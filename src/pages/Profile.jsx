@@ -16,8 +16,8 @@ export default function Profile() {
         <Eyebrow>Profile</Eyebrow>
         <H1 className="mt-3">Settings</H1>
 
-        <section className="k-card mt-8 p-7">
-          <h2 className="font-kserif text-[27px]">Your data</h2>
+        <section className="k-card mt-8 border-t-4 border-t-k-aqua p-7">
+          <h2 className="flex items-center gap-3 font-kserif text-[27px]"><span className="h-3 w-3 rounded-full" style={{ background: "#2BA39A" }} aria-hidden="true" />Your data</h2>
           <p className="mt-2 text-[15px] text-k-soft">
             Your answers and journal are saved in this browser only{history.length ? ` (${history.length} session${history.length === 1 ? "" : "s"})` : ""}. There’s no account.
           </p>
@@ -50,8 +50,8 @@ export default function Profile() {
           )}
         </section>
 
-        <section className="k-card mt-5 p-7">
-          <h2 className="font-kserif text-[27px]">Preferences</h2>
+        <section className="k-card mt-5 border-t-4 border-t-k-coral p-7">
+          <h2 className="flex items-center gap-3 font-kserif text-[27px]"><span className="h-3 w-3 rounded-full" style={{ background: "#F07B53" }} aria-hidden="true" />Preferences</h2>
           <div className="mt-5 flex items-center justify-between gap-4">
             <div>
               <p className="text-[15px] text-k-ink">Voice guidance</p>
@@ -70,8 +70,8 @@ export default function Profile() {
           </div>
         </section>
 
-        <section className="k-card mt-5 p-7">
-          <h2 className="font-kserif text-[27px]">About</h2>
+        <section className="k-card mt-5 border-t-4 border-t-[#4A78C2] p-7">
+          <h2 className="flex items-center gap-3 font-kserif text-[27px]"><span className="h-3 w-3 rounded-full" style={{ background: "#4A78C2" }} aria-hidden="true" />About</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-k-soft">
             Movement guidance, not medical care. It can’t diagnose anything. Check with a healthcare professional before starting any exercise program, and stop if you feel sharp pain, numbness or dizziness.
           </p>

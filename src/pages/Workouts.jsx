@@ -4,6 +4,7 @@ import useStart from "@/components/k/useStart";
 import { Button, Chip, Eyebrow, H1, Photo, Tag } from "@/components/k/ui";
 import { GROUPS, LENGTHS, PRESETS, groupLabel } from "@/lib/presets";
 import { presetArt } from "@/lib/art";
+import { AREA_COLOR, areaColor } from "@/lib/colors";
 
 export default function Workouts() {
   const { start, modal } = useStart();
@@ -15,9 +16,9 @@ export default function Workouts() {
   return (
     <AppLayout title="Workouts">
       <div className="mx-auto max-w-[1040px] px-5 py-10 sm:px-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-k-line bg-[#F4F8F6] px-6 py-5">
-          <p className="text-[15px] text-k-soft">Not sure what to pick? Start a check-in and we’ll build one for you.</p>
-          <Button onClick={() => start()}>Start check-in</Button>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] bg-k-coral px-6 py-5 text-white">
+          <p className="text-[15px] text-white">Not sure what to pick? Start a check-in and we’ll build one for you.</p>
+          <Button variant="light" onClick={() => start()}>Start check-in</Button>
         </div>
 
         <Eyebrow className="mt-12">Library</Eyebrow>
@@ -25,7 +26,7 @@ export default function Workouts() {
 
         <div className="mt-7 flex flex-wrap gap-2" role="group" aria-label="Body area">
           {GROUPS.map((g) => (
-            <Chip key={g.id} on={group === g.id} onClick={() => setGroup(g.id)}>
+            <Chip key={g.id} on={group === g.id} onClick={() => setGroup(g.id)} style={group === g.id && AREA_COLOR[g.id] ? { background: AREA_COLOR[g.id].fg, borderColor: AREA_COLOR[g.id].fg } : undefined}>
               {g.label}
             </Chip>
           ))}
@@ -41,10 +42,10 @@ export default function Workouts() {
         <div className="mt-8 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
           {list.map((p) => (
             <button key={p.id} type="button" onClick={() => start({ preset: p })} className="k-card overflow-hidden text-left transition hover:-translate-y-0.5">
-              <Photo src={presetArt(p.id)} alt={p.photo} label={p.photo} className="m-2 aspect-[4/3] rounded-[10px]" />
+              <Photo src={presetArt(p.id)} alt={p.photo} label={p.photo} className="m-2 aspect-[4/3] rounded-[10px]" style={{ background: areaColor(p.group).bg }} />
               <div className="px-4 pb-4 pt-1">
                 <p className="font-kserif text-[21px] leading-tight">{p.title}</p>
-                <p className="mt-1 text-[13.5px] text-k-soft">
+                <p className="mt-1 text-[13.5px] font-medium" style={{ color: areaColor(p.group).fg }}>
                   {p.minutes} min · {groupLabel(p)}
                 </p>
                 <Tag className="mt-2.5">{p.level}</Tag>

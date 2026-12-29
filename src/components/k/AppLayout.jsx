@@ -4,6 +4,7 @@ import { BookOpen, Boxes, Dumbbell, Flame, Menu, Sun, User, X } from "lucide-rea
 import { useFlow } from "@/lib/flow";
 import { streak } from "@/lib/stats";
 import { cn } from "@/lib/utils";
+import { NAV_COLOR } from "@/lib/colors";
 
 const NAV = [
   { to: "/today", label: "Today", icon: Sun },
@@ -64,10 +65,11 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
             className={cn(
               "flex items-center gap-3 rounded-[10px] text-[14.5px] transition",
               compact ? "h-11 justify-center" : "px-3.5 py-2.5",
-              on ? "bg-k-sageSoft text-k-actDark font-medium" : "text-k-soft hover:bg-[#F1F6F4] hover:text-k-ink"
+              on ? "font-medium text-white shadow-[0_8px_18px_-12px_rgba(26,36,34,0.6)]" : "text-k-soft hover:bg-[#F1F6F4] hover:text-k-ink"
             )}
+            style={on ? { background: NAV_COLOR[to] } : undefined}
           >
-            <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.6} />
+            <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} style={on ? undefined : { color: NAV_COLOR[to] }} />
             {!compact && label}
           </NavLink>
         );
@@ -77,13 +79,13 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
 
   const streakBox = (compact) =>
     compact ? (
-      <div className="mx-2 mb-4 grid h-11 place-items-center rounded-[10px] border border-k-line bg-[#F4F8F6] text-k-clay" title={`${days} day streak`}>
+      <div className="mx-2 mb-4 grid h-11 place-items-center rounded-[10px] bg-k-coral text-white" title={`${days} day streak`}>
         <Flame className="h-4 w-4" strokeWidth={1.6} />
       </div>
     ) : (
-      <div className="mx-3 mb-4 rounded-[12px] border border-k-line bg-[#F4F8F6] px-4 py-3">
-        <p className="k-eyebrow text-[9.5px]">Streak</p>
-        <p className="mt-1 font-kserif text-[22px] leading-none text-k-ink">
+      <div className="mx-3 mb-4 rounded-[14px] bg-k-coral px-4 py-3 text-white">
+        <p className="font-kmono text-[9.5px] uppercase tracking-[0.28em] text-white/80">Streak</p>
+        <p className="mt-1 font-kserif text-[22px] leading-none">
           {days ? `${days} day${days === 1 ? "" : "s"}` : "Start today"}
         </p>
       </div>
