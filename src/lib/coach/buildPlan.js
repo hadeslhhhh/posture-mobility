@@ -17,7 +17,7 @@ const QUOTAS = {
 };
 const MAX_SETS = 3;
 
-// Any minutes from 15 to 45: use the nearest preset's move count (ties go shorter).
+// Any minutes from 15 to 45: use the nearest length's move count (ties go shorter).
 function quotaFor(minutes) {
   const n = Number(minutes) || 30;
   const keys = Object.keys(QUOTAS).map(Number);
@@ -121,7 +121,7 @@ const posRank = (m) => {
  *
  * @param {{ tags: object, patterns: string[], history?: object[], attempt?: number }} input
  */
-export async function buildPlan({ tags, patterns, history = [], attempt = 0, checked = true, preset = false }) {
+export async function buildPlan({ tags, patterns, history = [], attempt = 0, checked = true }) {
   await new Promise((r) => setTimeout(r, 700));
 
   const quota = quotaFor(tags.minutes);
@@ -179,7 +179,7 @@ export async function buildPlan({ tags, patterns, history = [], attempt = 0, che
 
   const focus = tags.areas.filter((a) => a !== "full_body").map((a) => AREA_LABELS[a].toLowerCase());
   const title = focus.length ? `A reset for your ${focus.join(" and ")}` : "A whole-body reset";
-  const energyNote = !low ? "" : preset ? " It's a gentle workout, so the pace stays easy." : " You're low on energy today, so we keep it gentle.";
+  const energyNote = low ? " You're low on energy today, so we keep it gentle." : "";
   const note = (patterns.length
     ? `Your check showed: ${patterns.map((p) => PATTERNS[p].toLowerCase()).join(", ")}. So we release and stretch what's tight first, then wake up what's gone quiet.`
     : checked

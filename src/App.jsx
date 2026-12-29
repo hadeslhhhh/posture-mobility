@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Landing from "./pages/Landing";
 import Today from "./pages/Today";
-import Workouts from "./pages/Workouts";
 import Journal from "./pages/Journal";
 import Equipment from "./pages/Equipment";
 import Profile from "./pages/Profile";
@@ -27,7 +26,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/today" element={<Today />} />
-        <Route path="/workouts" element={<Workouts />} />
+        <Route path="/workouts" element={<Navigate to="/today" replace />} />
         <Route path="/journal" element={<Journal />} />
         <Route path="/equipment" element={<Equipment />} />
         <Route path="/profile" element={<Profile />} />

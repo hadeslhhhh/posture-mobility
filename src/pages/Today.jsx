@@ -2,15 +2,13 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Camera, Flame } from "lucide-react";
 import AppLayout from "@/components/k/AppLayout";
 import useStart from "@/components/k/useStart";
-import { Button, Eyebrow, Photo, Tag } from "@/components/k/ui";
+import { Eyebrow } from "@/components/k/ui";
 import { useFlow } from "@/lib/flow";
 import { AREA_LABELS } from "@/lib/labels";
-import { PRESETS, groupLabel } from "@/lib/presets";
 import { fmtDay, greeting, thisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
-import { ART, presetArt } from "@/lib/art";
+import { ART } from "@/lib/art";
 
-const QUICK = ["desk-neck", "low-back-unlock", "open-hips", "hamstring-ease"].map((id) => PRESETS.find((p) => p.id === id));
 const FEEL = { better: "felt better after", same: "about the same", worse: "logged" };
 
 export default function Today() {
@@ -84,7 +82,6 @@ export default function Today() {
                     <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[14.5px] font-medium text-k-ink hover:bg-[#F1F6F4]">
                       Start assessment · about 3 min <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
                     </button>
-                    <p className="mt-4 max-w-[400px] text-[13px] text-white/60">Want to look around first? Go ahead. The quick resets below work without it.</p>
                   </div>
                 )}
                 <div className="hidden aspect-square overflow-hidden rounded-[18px] bg-[#FBFAF7] xl:block" aria-hidden="true">
@@ -136,26 +133,6 @@ export default function Today() {
           </div>
         </div>
 
-          <div className="mt-14 flex items-baseline justify-between">
-            <h2 className="font-kserif text-[30px]">Quick resets</h2>
-            <Link to="/workouts" className="text-[14px] text-k-soft underline underline-offset-4 hover:text-k-ink">
-              See all workouts
-            </Link>
-          </div>
-          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {QUICK.map((p) => (
-              <button key={p.id} type="button" onClick={() => start({ preset: p })} className="k-card flex flex-col overflow-hidden text-left transition hover:-translate-y-0.5">
-                <Photo src={presetArt(p.id)} alt={p.photo} label={p.photo} className="m-2.5 aspect-[4/3] rounded-[12px]" />
-                <div className="px-4 pb-5 pt-2">
-                  <p className="font-kserif text-[19px] leading-tight">{p.title}</p>
-                  <p className="mt-1 text-[13px] text-k-soft">
-                    {p.minutes} min · {groupLabel(p)}
-                  </p>
-                  <Tag className="mt-2">{p.level}</Tag>
-                </div>
-              </button>
-            ))}
-          </div>
       </div>
       {modal}
     </AppLayout>

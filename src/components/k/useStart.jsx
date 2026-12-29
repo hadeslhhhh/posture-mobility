@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import { Button, CheckRow } from "@/components/k/ui";
 import { newClientId, useFlow } from "@/lib/flow";
-import { presetTags } from "@/lib/presets";
 
 // Fixed rules, no AI. Draft list: to be signed off by a licensed physical therapist.
 // Shown once, in the first-time agreement (the per-session safety page was removed on Dec 28).
@@ -17,7 +16,7 @@ export const SAFETY_FLAGS = [
 ];
 const CONSENT_VERSION = 3; // bumped when the safety list moved here, so everyone sees it once
 
-// Starting a check-in (or a ready-made workout) needs the agreements first (once per browser).
+// Starting a check-in needs the agreement first (once per browser).
 // Returns start functions plus the consent dialog to render.
 export default function useStart() {
   const navigate = useNavigate();
@@ -27,16 +26,7 @@ export default function useStart() {
 
   const go = (what) => {
     newRun();
-    if (what.preset) {
-      // A ready-made workout stands in for the chat and goes straight to the plan.
-      update({
-        chat: { messages: [], done: true, tags: presetTags(what.preset), preset: what.preset.id },
-        safety: { flags: [], at: new Date().toISOString() },
-        lastCheck: { tests: {}, patterns: [], at: null, skipped: true },
-        plan: null,
-      });
-      navigate("/workout");
-    } else navigate("/checkin");
+    navigate("/checkin");
   };
 
   const start = (what = {}) => {

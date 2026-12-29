@@ -38,20 +38,6 @@ export function moveArt(item, square = false) {
   return f.length ? f[f.length - 1] : null;
 }
 
-export const PRESET_ART = {
-  "desk-neck": "shoulder-shrug",
-  "shoulder-opener": "wall-slide",
-  "upper-back-unwind": "upper-back-roll",
-  "thoracic-twist": "seated-twist",
-  "low-back-unlock": "knee-hug",
-  "loosen-lower-back": "cat-cow",
-  "open-hips": "glute-bridge",
-  "hip-flexor-reset": "half-kneeling",
-  "morning-full-body": "arms-overhead-wall",
-  "full-body-flow": "dead-bug",
-};
-export const presetArt = (id) => (PRESET_ART[id] ? sq(PRESET_ART[id]) : null);
-
 export const TEST_ART = { head: src("wall-posture"), arms: src("arms-overhead-wall"), hips: src("knee-hug") };
 
 export const ART = {
