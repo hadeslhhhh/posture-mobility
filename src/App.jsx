@@ -12,6 +12,7 @@ import MovementCheck from "./pages/MovementCheck";
 import Plan from "./pages/Plan";
 import Session from "./pages/Session";
 import Done from "./pages/Done";
+import Admin from "./pages/Admin";
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/workout" element={<Plan />} />
         <Route path="/workout/play" element={<Session />} />
         <Route path="/workout/done" element={<Done />} />
+        <Route path="/admin" element={<Admin />} />
         {/* old addresses */}
         <Route path="/chat" element={<Navigate to="/checkin" replace />} />
         <Route path="/safety" element={<Navigate to="/checkin/safety" replace />} />

@@ -217,6 +217,7 @@ export default function Landing() {
           <p className="max-w-[560px] text-[12px] leading-relaxed">
             A fitness and wellness product. It doesn’t give medical advice. Check with a healthcare professional before starting any exercise program, and stop if you feel sharp pain, numbness or dizziness.
           </p>
+          <Link to="/admin" className="w-full text-right text-[11px] text-k-mute/40 hover:text-k-mute">admin</Link>
         </div>
       </footer>
       {modal}
