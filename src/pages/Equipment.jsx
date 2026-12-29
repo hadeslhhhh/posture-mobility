@@ -1,6 +1,6 @@
 import { useState } from "react";
 import AppLayout from "@/components/k/AppLayout";
-import { Button, Eyebrow, H1, Photo } from "@/components/k/ui";
+import { Button, Eyebrow, H1 } from "@/components/k/ui";
 import { sendAccessRequest } from "@/lib/access";
 import { ART } from "@/lib/art";
 
@@ -31,19 +31,24 @@ export default function Equipment() {
         <H1 className="mt-3">Hardware prototype</H1>
         <p className="mt-3 text-[16px] text-k-soft">A sensor yoga mat and a motion-capture camera that work with your coach.</p>
 
-        <Photo src={ART.hardwareWide} alt="Sensor mat and motion camera on a tripod" fit="contain" className="mt-8 aspect-[2.3/1] w-full" />
-
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
-          {[
-            ["Sensor mat", "Sensors in the mat show where your weight is and whether both sides are working evenly.", "sensor mat close-up"],
-            ["Motion camera", "Tracks how your joints move to check form and range of motion.", "motion camera on a shelf"],
-          ].map(([title, text, photo]) => (
-            <div key={title} className="k-card p-6">
-              <Photo label={`Illustration: ${photo}`} className="aspect-[16/9] w-full" />
-              <h2 className="mt-6 font-kserif text-[27px]">{title}</h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-k-soft">{text}</p>
+        <div className="relative mt-8 overflow-hidden rounded-[22px] bg-k-ink text-white">
+          <div className="k-flow pointer-events-none absolute inset-x-0 bottom-0 h-[45%] opacity-30" aria-hidden="true" />
+          <div className="relative grid items-center gap-8 p-6 sm:p-8 md:grid-cols-[minmax(0,340px)_1fr]">
+            <div className="aspect-square overflow-hidden rounded-[18px] bg-[#FBFAF7]">
+              <img src={ART.hardware} alt="Sensor mat and motion camera on a tripod" className="h-full w-full object-cover" />
             </div>
-          ))}
+            <div className="grid gap-3.5">
+              {[
+                ["Sensor mat", "Sensors in the mat show where your weight is and whether both sides are working evenly."],
+                ["Motion camera", "Tracks how your joints move to check form and range of motion."],
+              ].map(([title, text]) => (
+                <div key={title} className="rounded-[16px] border border-white/15 bg-white/[0.04] p-5">
+                  <h2 className="font-kserif text-[26px]">{title}</h2>
+                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-white/70">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="k-card mt-5 p-6">

@@ -74,7 +74,7 @@ export function Photo({ label, className, dark = false, src, alt = "", fit = "co
     <div
       className={cn(
         "grid place-items-center overflow-hidden rounded-[14px] border border-dashed",
-        dark ? "border-white/15 bg-[#1A2422]" : "k-photo border-[#D3D8D3]",
+        dark ? "border-white/15 bg-[#1A2422]" : "border-[#D3E3DF] bg-k-sand",
         className
       )}
     >
@@ -127,16 +127,11 @@ export function CheckRow({ checked, onChange, children }) {
   );
 }
 
-// Sticky note with a typewriter quote.
+// Short quote in coral italic with a coral rule, as on the homepage.
 export function Note({ children, className }) {
   return (
-    <div className={cn("relative mx-auto w-fit bg-[#F4F8F6] px-7 py-5 shadow-[0_12px_26px_-20px_rgba(43,39,35,0.45)]", className)}>
-      <span aria-hidden="true" className="absolute -top-2 left-6 h-4 w-16 bg-[#E9D3BC]/80" />
-      <p className="font-kmono text-[14px] text-k-soft">
-        <span className="text-k-clay">“</span>
-        {children}
-        <span className="text-k-clay">”</span>
-      </p>
-    </div>
+    <p className={cn("mx-auto w-fit border-l-2 border-k-coral pl-4 font-kserif text-[24px] italic leading-snug text-k-coral", className)}>
+      “{children}”
+    </p>
   );
 }

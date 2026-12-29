@@ -40,7 +40,7 @@ export const PRESET_ART = {
   "morning-full-body": "arms-overhead-wall",
   "full-body-flow": "dead-bug",
 };
-export const presetArt = (id) => (PRESET_ART[id] ? src(PRESET_ART[id]) : null);
+export const presetArt = (id) => (PRESET_ART[id] ? sq(PRESET_ART[id]) : null);
 
 export const TEST_ART = { head: src("wall-posture"), arms: src("arms-overhead-wall"), hips: src("knee-hug") };
 

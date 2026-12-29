@@ -50,8 +50,9 @@ export default function Plan() {
           </div>
         ) : (
           <>
-            <div className="k-flow-over relative overflow-hidden rounded-[20px] bg-gradient-to-br from-[#1A2422] via-[#1F4A46] to-[#2BA39A] p-8 text-[#FBFAF7] sm:p-11">
-              <p className="font-kmono text-[11px] uppercase tracking-[0.28em] text-white/70">Built for today</p>
+            <div className="relative overflow-hidden rounded-[20px] bg-k-ink p-8 text-[#FBFAF7] sm:p-11">
+              <div className="k-flow pointer-events-none absolute inset-x-0 bottom-0 h-[55%] opacity-30" aria-hidden="true" />
+              <p className="relative font-kmono text-[11px] uppercase tracking-[0.28em] text-[#7FD6CE]">Built for today</p>
               <h1 className="mt-3 max-w-[560px] font-kserif text-[40px] leading-[1.06] sm:text-[48px]">{plan.title}</h1>
               <p className="mt-3 text-[15px] text-white/85">
                 {minutes} min · {plan.items.length} moves · {gentle ? "Gentle" : "Moderate"} · Mat{usesRoller ? " + foam roller or ball" : ""}

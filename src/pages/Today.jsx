@@ -58,8 +58,9 @@ export default function Today() {
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_300px]">
           <div className="min-w-0">
             {/* today's session */}
-            <div className="k-flow-over relative overflow-hidden rounded-[20px] bg-gradient-to-br from-[#1A2422] via-[#1F4A46] to-[#2BA39A] p-8 text-[#FBFAF7] sm:p-10">
-              <p className="font-kmono text-[11px] uppercase tracking-[0.28em] text-white/70">Today’s session</p>
+            <div className="relative overflow-hidden rounded-[20px] bg-k-ink p-8 text-[#FBFAF7] sm:p-10">
+              <div className="k-flow pointer-events-none absolute inset-x-0 bottom-0 h-[55%] opacity-30" aria-hidden="true" />
+              <p className="relative font-kmono text-[11px] uppercase tracking-[0.28em] text-[#7FD6CE]">Today’s session</p>
               <h2 className="mt-3 max-w-[420px] font-kserif text-[38px] leading-[1.08]">Built around how you feel today</h2>
               <p className="mt-3 max-w-[400px] text-[15px] leading-relaxed text-white/85">A 1-minute check-in with your coach, then a 15–60 min mat session.</p>
               <Button variant="light" className="mt-7" onClick={() => start()}>
