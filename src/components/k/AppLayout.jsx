@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { BookOpen, Boxes, Dumbbell, Flame, Menu, Sun, User, X } from "lucide-react";
-import { useFlow } from "@/lib/flow";
-import { streak } from "@/lib/stats";
+import { BookOpen, Boxes, Dumbbell, Menu, Sun, User, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_COLOR, NAV_ICON } from "@/lib/colors";
 
@@ -39,11 +37,9 @@ function useCollapsed(forced) {
 // The app frame: sidebar on desktop, a top bar with a drawer on phones.
 // step (1-6) adds the check-in progress bar across the top.
 export default function AppLayout({ children, step, collapseNav = false, dark = false, title }) {
-  const { history } = useFlow();
   const { pathname } = useLocation();
   const [collapsed, toggle] = useCollapsed(collapseNav);
   const [drawer, setDrawer] = useState(false);
-  const days = streak(history);
 
   useEffect(() => setDrawer(false), [pathname]);
   useEffect(() => {
@@ -77,20 +73,6 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
     </nav>
   );
 
-  const streakBox = (compact) =>
-    compact ? (
-      <div className="mx-2 mb-4 grid h-11 place-items-center rounded-[10px] border border-k-line bg-k-sageSoft text-k-coral" title={`${days} day streak`}>
-        <Flame className="h-4 w-4" strokeWidth={1.6} />
-      </div>
-    ) : (
-      <div className="mx-3 mb-4 rounded-[14px] border border-k-line bg-k-sageSoft px-4 py-3 text-k-ink">
-        <p className="flex items-center gap-1.5 font-kmono text-[9.5px] uppercase tracking-[0.28em] text-k-aquaInk"><Flame className="h-3.5 w-3.5 text-k-coral" strokeWidth={1.8} />Streak</p>
-        <p className="mt-1 font-kserif text-[22px] leading-none">
-          {days ? `${days} day${days === 1 ? "" : "s"}` : "Start today"}
-        </p>
-      </div>
-    );
-
   return (
     <div className="k-paper flex min-h-screen text-k-ink">
       {/* desktop sidebar */}
@@ -107,7 +89,6 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
           )}
         </div>
         <div className="mt-3">{navList(collapsed)}</div>
-        <div className="mt-auto">{streakBox(collapsed)}</div>
       </aside>
       </div>
 
@@ -124,7 +105,6 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
               </button>
             </div>
             {navList(false)}
-            <div className="mt-auto">{streakBox(false)}</div>
           </aside>
         </div>
       )}
