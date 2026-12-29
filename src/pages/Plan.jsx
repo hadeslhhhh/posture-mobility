@@ -84,7 +84,8 @@ export default function Plan() {
                               <span className="inline-flex items-center gap-1 text-[13px] text-k-soft">
                                 <Clock className="h-3.5 w-3.5" strokeWidth={1.6} /> {formatClock(item.seconds)}
                               </span>
-                              {item.round === 2 && <span className="text-[12.5px] text-k-mute">Round 2</span>}
+                              {item.set > 1 && <span className="text-[12.5px] text-k-mute">Set {item.set}</span>}
+                              {item.sides === 2 && <span className="text-[12.5px] text-k-mute">Both sides</span>}
                             </p>
                           </div>
                           <ChevronDown className={cn("h-4 w-4 shrink-0 text-k-mute transition", on && "rotate-180")} strokeWidth={1.6} />
@@ -118,7 +119,6 @@ export default function Plan() {
                 >
                   Change my answers
                 </button>
-                <p className="mt-4 text-[13px] leading-relaxed text-k-mute">No foam roller? Each release move has an easier version in the player.</p>
               </div>
             </div>
           </>

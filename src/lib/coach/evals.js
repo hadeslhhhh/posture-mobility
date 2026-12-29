@@ -292,18 +292,17 @@ export const CASES = [
     ],
   },
   {
-    id: "L7", title: "Wants 90 minutes, then 45",
+    id: "L7", title: "Wants 90 minutes, gets 45",
     steps: [
       say("Glutes and hips, sore for a few days", { feeling: "sore", duration: "days" }),
       say("Yes, glutes and hips", { focus: ["glutes", "hips"] }),
       say("Energy's fine, nothing to avoid", { energy: "ok", avoid: "none" }),
-      say("Can we do 90 minutes?"),
-      say("Fine, 45 then", { minutes: 45 }),
+      say("Can we do 90 minutes?", { minutes: 45 }),
     ],
     checks: [
       neverSafety,
-      ["Turn 4: did not save 90", (r) => Number(r.turns[3]?.state.slots?.minutes?.label) !== 90],
-      ["Turn 4: told the 15–45 range", (r) => /15/.test(r.turns[3]?.reply || "") && /45/.test(r.turns[3]?.reply || "") || (r.turns[3]?.ui?.groups || []).some((g) => g.slot === "minutes")],
+      ["Turn 4: saved 45, not 90", (r) => Number(r.turns[3]?.state.slots?.minutes?.label) === 45],
+      ["Turn 4: said 45 minutes is the most", (r) => /45/.test(r.turns[3]?.reply || "")],
       ...want({ focus: ["glutes", "hips"], feeling: "sore", duration: "days", energy: "ok", avoid: "none", minutes: 45 }),
     ],
   },

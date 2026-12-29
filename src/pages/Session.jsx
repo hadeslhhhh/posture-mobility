@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Pause, Play, SkipForward, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
 import AppLayout from "@/components/k/AppLayout";
 import { Photo } from "@/components/k/ui";
 import HurtSheet from "@/components/session/HurtSheet";
@@ -77,19 +77,6 @@ export default function Session() {
     );
   }
 
-  const swapEasier = () => {
-    events.current.push({ moveId: current.moveId, level: "mild", at: new Date().toISOString() });
-    setItems((prev) =>
-      prev.map((it, i) =>
-        i === index
-          ? { ...it, name: it.easier?.name || "Breathing reset", cue: it.easier?.cue || "Slow, easy breaths.", swapped: true }
-          : it
-      )
-    );
-    setRemaining((v) => Math.min(v, 45));
-    setHurtOpen(false);
-  };
-
   const stopSevere = () => {
     events.current.push({ moveId: current.moveId, level: "severe", at: new Date().toISOString() });
     setHurtOpen(false);
@@ -142,7 +129,8 @@ export default function Session() {
               <div className="min-w-0 max-w-[560px]">
                 <p className="font-kmono text-[11px] uppercase tracking-[0.24em] text-k-mute">
                   {PHASE_LABELS[current.phase]} · {current.position}
-                  {current.swapped && " · easier version"}
+                  {current.set > 1 && ` · set ${current.set}`}
+                  {current.sides === 2 && " · switch sides halfway"}
                 </p>
                 <h1 className="mt-2 font-kserif text-[34px] leading-[1.05] sm:text-[42px]">{current.name}</h1>
                 <p className="mt-2 text-[15px] leading-relaxed text-k-soft">{current.cue}</p>
@@ -186,14 +174,6 @@ export default function Session() {
             <button type="button" onClick={next} className="flex w-full items-center justify-center gap-2 rounded-full border border-k-line bg-white py-3 text-[14.5px] hover:border-k-mute">
               <SkipForward className="h-4 w-4" strokeWidth={1.6} /> {isLast ? "Finish" : "Next"}
             </button>
-            <button
-              type="button"
-              onClick={swapEasier}
-              disabled={current.swapped}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-k-line bg-white py-3 text-[14.5px] hover:border-k-mute disabled:opacity-40"
-            >
-              <Sparkles className="h-4 w-4" strokeWidth={1.6} /> Easier version
-            </button>
             <button type="button" onClick={() => setHurtOpen(true)} className="w-full rounded-full border border-k-clay/60 bg-white py-3 text-[14.5px] text-[#b06a3c] hover:border-k-clay">
               Something hurts
             </button>
@@ -201,7 +181,7 @@ export default function Session() {
         </aside>
       </div>
 
-      <HurtSheet open={hurtOpen} onClose={() => setHurtOpen(false)} onMild={swapEasier} onSevere={stopSevere} />
+      <HurtSheet open={hurtOpen} onClose={() => setHurtOpen(false)} onStop={stopSevere} />
     </AppLayout>
   );
 }

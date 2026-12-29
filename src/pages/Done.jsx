@@ -78,7 +78,7 @@ export default function Done() {
           <div className="mt-7 flex items-start gap-3 rounded-[14px] border border-[#e8c6b4] bg-k-redSoft p-4">
             <OctagonAlert className="mt-0.5 h-4 w-4 shrink-0 text-k-red" strokeWidth={1.8} />
             <p className="text-[14.5px] leading-relaxed text-k-soft">
-              {severe ? "You stopped because something felt sharp or numb. Please check with a doctor before your next session." : "You stopped early, and that’s completely fine."}
+              {severe ? "You stopped because something hurt. Please see a doctor or physical therapist before your next session." : "You stopped early, and that’s completely fine."}
             </p>
           </div>
         )}

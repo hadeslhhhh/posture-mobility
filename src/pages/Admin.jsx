@@ -228,11 +228,6 @@ export default function Admin() {
                     <h3 className="mt-1.5 text-[19px] leading-snug">{zh ? z[0] || m.name : m.name}</h3>
                     <p className="mt-0.5 font-kmono text-[11px] text-k-mute">{m.id}</p>
                     <p className="mt-3 text-[14px] leading-relaxed">{zh ? z[1] || m.cue : m.cue}</p>
-                    {m.easier && (
-                      <p className="mt-2 text-[13px] text-k-soft">
-                        {t.easier}: {zh ? z[2] || m.easier.name : m.easier.name}
-                      </p>
-                    )}
 
                     <div className="mt-3 space-y-1.5 text-[12px]">
                       <TagLine label={t.areas}>

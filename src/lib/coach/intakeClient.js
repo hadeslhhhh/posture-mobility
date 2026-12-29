@@ -5,6 +5,14 @@
 // If the server can't answer, this throws and the page says the coach is unavailable (no offline fallback).
 import { CLOSING_DONE, SAFETY_MESSAGE, buttonGroup, defaultAsk, hardRedFlag, missingSlots, openingLine, readSameAsLast, readTypedAnswers } from "./intakeSpec";
 
+// If they asked for more than 45 minutes, the closing line says it was set to 45.
+function closing(slots) {
+  const raw = String(slots?.minutes?.raw || "");
+  const asked = Math.max(0, ...(raw.match(/\d+/g) || []).map(Number));
+  const over = asked > 45 || /\b(an|one|two) hours?\b|小时/i.test(raw);
+  return over ? `45 minutes is the most a session can be, so I've set it to 45. ${CLOSING_DONE}` : CLOSING_DONE;
+}
+
 const unavailable = () => Object.assign(new Error("The coach isn't available right now."), { code: "coach_unavailable" });
 
 async function serverTurn({ messages, state, ctx }) {
@@ -47,7 +55,7 @@ async function intakeTurn({ messages, state, ctx }, trace) {
   if (last?.tapped) {
     trace.push({ type: "CODE", name: "tap_saved", result: "saved by code, no AI", ms: 0 });
     // Tap path: answers were saved directly. All 6 in -> done, no model call.
-    if (!missingSlots(state.slots).length) return { reply: CLOSING_DONE, state: { ...state, status: "done" } };
+    if (!missingSlots(state.slots).length) return { reply: closing(state.slots), state: { ...state, status: "done" } };
   } else {
     // Typed path, layer ①: red-flag words. Checked here too so it works even if the server is down.
     const flag = hardRedFlag(last?.text);
@@ -83,7 +91,7 @@ async function intakeTurn({ messages, state, ctx }, trace) {
 
   // Code decides the ending and owns the fixed texts.
   if (out.state.status === "safety") return { ...out, state: { ...out.state, ui: null }, reply: SAFETY_MESSAGE };
-  if (!missingSlots(out.state.slots).length) return { ...out, state: { ...out.state, status: "done", ui: null }, reply: CLOSING_DONE };
+  if (!missingSlots(out.state.slots).length) return { ...out, state: { ...out.state, status: "done", ui: null }, reply: closing(out.state.slots) };
   if (out.state.ui) return { ...out, reply: out.state.ui.question };
   // Answers are still missing but the model wrote nothing, sounded finished, or asked nothing:
   // code asks for what's missing. (Not after the user asked to stop.)

@@ -7,17 +7,17 @@ import { LIBRARY, LIBRARY_BY_ID, SAFE_DEFAULTS, isBlocked } from "../library";
 import { AREA_LABELS, PATTERNS, PHASES } from "../labels";
 import { planLevel } from "./levels";
 
-// Moves per phase by session length. Longer sessions repeat the
-// activate + integrate block as a second round instead of adding untested moves.
+// Distinct moves per phase by session length. Longer sessions add more moves first, then repeat the
+// activate + integrate block as extra sets (up to 3) instead of stretching one move for minutes.
 const QUOTAS = {
-  15: { release: 1, stretch: 2, activate: 2, integrate: 1 },
-  20: { release: 2, stretch: 2, activate: 2, integrate: 2 },
-  30: { release: 2, stretch: 3, activate: 3, integrate: 2 },
-  45: { release: 2, stretch: 3, activate: 3, integrate: 2, rounds: 2 },
+  15: { release: 2, stretch: 2, activate: 2, integrate: 2 },
+  20: { release: 2, stretch: 3, activate: 3, integrate: 2 },
+  30: { release: 2, stretch: 3, activate: 3, integrate: 3 },
+  45: { release: 3, stretch: 4, activate: 4, integrate: 3 },
 };
+const MAX_SETS = 3;
 
-// Any minutes from 15 to 45 (the limit, decided): use the nearest preset's move count (ties go shorter),
-// then fitToMinutes stretches move times to fill exactly what the user has.
+// Any minutes from 15 to 45: use the nearest preset's move count (ties go shorter).
 function quotaFor(minutes) {
   const n = Number(minutes) || 30;
   const keys = Object.keys(QUOTAS).map(Number);
@@ -25,23 +25,55 @@ function quotaFor(minutes) {
   return QUOTAS[best];
 }
 
-// Stretch or shrink each move's time so the routine fills the minutes the user has.
+// Time per move, one set, from the NASM CES programme parameters (see the NASM notes doc):
+// - release (foam rolling): 60-120 s per muscle (course: 90-120 s per muscle group)
+// - stretch: one 30 s hold, up to 2 holds
+// - activate: 10-15 reps at a 4-2-1 tempo, about 60-105 s
+// - integrate: 10-15 controlled reps, about 45-90 s
+// Moves done one side at a time get twice the time (both sides).
+const RANGE = {
+  release: [60, 120],
+  stretch: [30, 60],
+  activate: [60, 105],
+  integrate: [45, 90],
+};
+function rangeFor(item) {
+  const [lo, hi] = RANGE[item.phase] || [30, 90];
+  return item.sides === 2 ? [lo * 2, hi * 2] : [lo, hi];
+}
+const sum = (items, f) => items.reduce((s, i) => s + f(i), 0);
+
+// Set each move's time inside its range so the routine fills the minutes the user has.
 function fitToMinutes(items, minutes) {
   const target = (minutes || 30) * 60;
-  const base = items.reduce((s, i) => s + i.seconds, 0);
-  const factor = base ? target / base : 1;
-  for (const item of items) item.seconds = Math.min(240, Math.max(30, Math.round((item.seconds * factor) / 15) * 15));
-  let total = items.reduce((s, i) => s + i.seconds, 0);
+  const lo = sum(items, (i) => rangeFor(i)[0]);
+  const hi = sum(items, (i) => rangeFor(i)[1]);
+  const t = hi > lo ? Math.min(1, Math.max(0, (target - lo) / (hi - lo))) : 0;
+  for (const item of items) {
+    const [a, b] = rangeFor(item);
+    item.seconds = Math.min(b, Math.max(a, Math.round((a + t * (b - a)) / 15) * 15));
+  }
+  let total = sum(items, (i) => i.seconds);
   for (let guard = 0; total > target + 30 && guard < 200; guard += 1) {
-    const longest = items.reduce((a, b) => (b.seconds > a.seconds ? b : a));
-    longest.seconds -= 15;
+    const it = items.filter((i) => i.seconds - 15 >= rangeFor(i)[0]).sort((x, y) => y.seconds - x.seconds)[0];
+    if (!it) break;
+    it.seconds -= 15;
     total -= 15;
   }
   for (let guard = 0; total < target - 30 && guard < 200; guard += 1) {
-    const shortest = items.filter((i) => i.seconds < 240).reduce((a, b) => (b.seconds < a.seconds ? b : a), { seconds: Infinity });
-    if (shortest.seconds === Infinity) break;
-    shortest.seconds += 15;
+    const it = items.filter((i) => i.seconds + 15 <= rangeFor(i)[1]).sort((x, y) => x.seconds - y.seconds)[0];
+    if (!it) break;
+    it.seconds += 15;
     total += 15;
+  }
+}
+
+// Add sets of the activate + integrate block until the plan can fill the time (or the set limit).
+function addSets(items, minutes) {
+  const target = (minutes || 30) * 60;
+  const block = items.filter((i) => i.phase === "activate" || i.phase === "integrate");
+  for (let set = 2; set <= MAX_SETS && sum(items, (i) => rangeFor(i)[1]) < target - 30 && block.length; set += 1) {
+    for (const it of block) items.push({ ...it, key: `${it.moveId}-s${set}-${items.length}`, set });
   }
 }
 
@@ -64,10 +96,10 @@ function toItem(move, tags, patterns, index) {
     phase: move.phase,
     position: move.position,
     seconds: move.seconds,
+    sides: move.sides || 1,
+    set: 1,
     cue: move.cue,
-    easier: move.easier,
     why: whyFor(move, tags, patterns),
-    swapped: false,
   };
 }
 
@@ -136,11 +168,7 @@ export async function buildPlan({ tags, patterns, history = [], attempt = 0, che
     for (const move of ordered) items.push(toItem(move, tags, patterns, items.length));
   }
 
-  if (quota.rounds === 2) {
-    const round2 = items.filter((i) => i.phase === "activate" || i.phase === "integrate");
-    for (const it of round2) items.push({ ...it, key: `${it.moveId}-r2-${items.length}`, round: 2 });
-  }
-
+  addSets(items, tags.minutes);
   fitToMinutes(items, tags.minutes);
 
   const focus = tags.areas.filter((a) => a !== "full_body").map((a) => AREA_LABELS[a].toLowerCase());

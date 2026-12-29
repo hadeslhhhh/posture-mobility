@@ -42,7 +42,7 @@ export const LIBRARY = [
     patterns: ["head_forward", "shoulders_round"],
     seconds: 60,
     position: "Lying on back",
-    cue: "Roller under your upper back, hands behind your head. Roll a few inches up and down. No roller? Do the easier version.",
+    cue: "Roller under your upper back, hands behind your head. Roll a few inches up and down. No roller? A rolled-up towel works.",
     easier: { name: "Seated upper-back rounding", cue: "Hug yourself, round your upper back and breathe into the space between your shoulder blades." },
   },
   {
@@ -822,10 +822,15 @@ const META = {
   "seated-glute-stretch": ["glute_max", 1], "single-leg-bridge": ["glute_max", 2], "chair-hamstring-bridge": ["hamstrings_strength", 1],
   "wall-calf-raise": ["calves_strength", 1],
 };
+// Moves done one side at a time (the cue says to switch sides). They get twice the time.
+const TWO_SIDED = new Set([
+  "glute-release", "thigh-side-roll", "calf-roll", "lat-roll", "inner-thigh-roll", "side-neck-stretch", "wall-chest-stretch", "hip-flexor-stretch", "lying-hamstring-stretch", "standing-quad-stretch", "wall-calf-stretch", "side-hip-stretch", "cross-body-shoulder-stretch", "diagonal-neck-stretch", "side-lunge-stretch", "figure-four-stretch", "seated-glute-stretch", "dead-bug", "clamshell", "toe-lifts", "side-lying-inner-thigh-lift", "lying-march", "band-hamstring-curl", "single-leg-bridge", "bird-dog", "open-book", "lunge-to-balance", "single-leg-reach", "step-up-balance", "single-leg-sit-to-stand", "lunge-stick-press", "single-leg-hinge", "lunge-y-raise",
+]);
 for (const m of LIBRARY) {
   const [muscle, level] = META[m.id] || [m.id, 1];
   m.muscle = muscle;
   m.level = level;
+  m.sides = TWO_SIDED.has(m.id) ? 2 : 1;
 }
 
 export const LIBRARY_BY_ID = Object.fromEntries(LIBRARY.map((m) => [m.id, m]));
