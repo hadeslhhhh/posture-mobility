@@ -49,7 +49,7 @@ export default function CheckIn() {
   const returningProfile = history.length && profile?.focus ? profile : null;
 
   useEffect(() => {
-    if (ready && !(consent?.v >= 2)) navigate("/today", { replace: true });
+    if (ready && !(consent?.v >= 3)) navigate("/today", { replace: true });
   }, [ready, consent, navigate]);
 
   const opened = useRef(false);
