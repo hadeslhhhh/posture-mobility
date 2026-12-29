@@ -79,12 +79,12 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
 
   const streakBox = (compact) =>
     compact ? (
-      <div className="mx-2 mb-4 grid h-11 place-items-center rounded-[10px] bg-k-coral text-white" title={`${days} day streak`}>
+      <div className="mx-2 mb-4 grid h-11 place-items-center rounded-[10px] border border-k-line bg-k-sageSoft text-k-coral" title={`${days} day streak`}>
         <Flame className="h-4 w-4" strokeWidth={1.6} />
       </div>
     ) : (
-      <div className="mx-3 mb-4 rounded-[14px] bg-k-coral px-4 py-3 text-white">
-        <p className="font-kmono text-[9.5px] uppercase tracking-[0.28em] text-white/80">Streak</p>
+      <div className="mx-3 mb-4 rounded-[14px] border border-k-line bg-k-sageSoft px-4 py-3 text-k-ink">
+        <p className="flex items-center gap-1.5 font-kmono text-[9.5px] uppercase tracking-[0.28em] text-k-aquaInk"><Flame className="h-3.5 w-3.5 text-k-coral" strokeWidth={1.8} />Streak</p>
         <p className="mt-1 font-kserif text-[22px] leading-none">
           {days ? `${days} day${days === 1 ? "" : "s"}` : "Start today"}
         </p>

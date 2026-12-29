@@ -68,7 +68,7 @@ export default function Today() {
                       Built around how you <em className="text-k-coral">feel today</em>
                     </h2>
                     <p className="mt-3 max-w-[380px] text-[15px] leading-relaxed text-white/75">A 1-minute check-in with your coach, then a 15–60 min mat session.</p>
-                    <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-k-coral px-6 py-3 text-[14.5px] font-medium text-white hover:brightness-95">
+                    <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[14.5px] font-medium text-k-ink hover:bg-[#F1F6F4]">
                       Start check-in <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
                     </button>
                   </div>
@@ -81,7 +81,7 @@ export default function Today() {
                     <p className="mt-3 max-w-[400px] text-[15px] leading-relaxed text-white/75">
                       Tell your coach where you feel stiff and what to avoid. Your personal workouts are built on it.
                     </p>
-                    <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-k-coral px-6 py-3 text-[14.5px] font-medium text-white hover:brightness-95">
+                    <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-6 py-3 text-[14.5px] font-medium text-k-ink hover:bg-[#F1F6F4]">
                       Start assessment · about 3 min <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
                     </button>
                     <p className="mt-4 max-w-[400px] text-[13px] text-white/60">Want to look around first? Go ahead. The quick resets below work without it.</p>
@@ -93,26 +93,6 @@ export default function Today() {
               </div>
             </div>
 
-            <div className="mt-10 flex items-baseline justify-between">
-              <h2 className="font-kserif text-[30px]">Quick resets</h2>
-              <Link to="/workouts" className="text-[14px] text-k-soft underline underline-offset-4 hover:text-k-ink">
-                See all workouts
-              </Link>
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-              {QUICK.map((p) => (
-                <button key={p.id} type="button" onClick={() => start({ preset: p })} className="k-card overflow-hidden text-left transition hover:-translate-y-0.5">
-                  <Photo src={presetArt(p.id)} alt={p.photo} label={p.photo} className="m-2 aspect-[4/3] rounded-[10px]" />
-                  <div className="px-3.5 pb-4 pt-1">
-                    <p className="font-kserif text-[19px] leading-tight">{p.title}</p>
-                    <p className="mt-1 text-[13px] text-k-soft">
-                      {p.minutes} min · {groupLabel(p)}
-                    </p>
-                    <Tag className="mt-2">{p.level}</Tag>
-                  </div>
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="space-y-5">
@@ -155,6 +135,27 @@ export default function Today() {
             </div>
           </div>
         </div>
+
+          <div className="mt-14 flex items-baseline justify-between">
+            <h2 className="font-kserif text-[30px]">Quick resets</h2>
+            <Link to="/workouts" className="text-[14px] text-k-soft underline underline-offset-4 hover:text-k-ink">
+              See all workouts
+            </Link>
+          </div>
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {QUICK.map((p) => (
+              <button key={p.id} type="button" onClick={() => start({ preset: p })} className="k-card flex flex-col overflow-hidden text-left transition hover:-translate-y-0.5">
+                <Photo src={presetArt(p.id)} alt={p.photo} label={p.photo} className="m-2.5 aspect-[4/3] rounded-[12px]" />
+                <div className="px-4 pb-5 pt-2">
+                  <p className="font-kserif text-[19px] leading-tight">{p.title}</p>
+                  <p className="mt-1 text-[13px] text-k-soft">
+                    {p.minutes} min · {groupLabel(p)}
+                  </p>
+                  <Tag className="mt-2">{p.level}</Tag>
+                </div>
+              </button>
+            ))}
+          </div>
       </div>
       {modal}
     </AppLayout>
