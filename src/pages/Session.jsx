@@ -95,7 +95,6 @@ export default function Session() {
   const frames = moveFrames(shown);
   const moveCount = items.filter((i) => i.phase !== "rest").length;
   const moveNo = items.slice(0, index + 1).filter((i) => i.phase !== "rest").length + (resting ? 1 : 0);
-  const elapsed = current.seconds - remaining;
 
   return (
     <AppLayout collapseNav title="Workout player">
@@ -167,7 +166,9 @@ export default function Session() {
                   </p>
                 </div>
               ) : (
-                <Counter item={current} elapsed={elapsed} remaining={remaining} />
+                <p className="font-kserif text-[56px] leading-none tabular-nums sm:text-[64px]" aria-label={`${remaining} seconds left`}>
+                  {formatClock(remaining)}
+                </p>
               )}
             </div>
           </div>
@@ -217,69 +218,3 @@ export default function Session() {
   );
 }
 
-// What to do right now, worked out from how far into the step the clock is.
-// Reps: rep 3 of 10, then lift / hold (counting down) / lower. Holds: hold 1 of 2, get into
-// position, then the hold counting down. Release: the step's clock.
-function liveCue(item, elapsed) {
-  const d = item.dose;
-  if (!d || d.kind === "time") return null;
-  const sides = item.sides === 2 ? 2 : 1;
-  if (d.kind === "hold") {
-    const unit = d.hold + 10;
-    const u = Math.floor(elapsed / unit);
-    const t = elapsed - u * unit;
-    const no = Math.min(item.sets, Math.floor(u / sides) + 1);
-    const side = sides === 2 ? (u % 2) + 1 : 0;
-    return t < 10
-      ? { big: `${no}`, of: item.sets, label: "hold", phase: "Get into position", count: 10 - t, side }
-      : { big: `${no}`, of: item.sets, label: "hold", phase: "Hold", count: unit - t, side };
-  }
-  const per = item.perRep;
-  const perSide = d.reps * per;
-  const side = sides === 2 ? (elapsed < perSide ? 1 : 2) : 0;
-  const e = side === 2 ? elapsed - perSide : elapsed;
-  const rep = Math.min(d.reps, Math.floor(e / per) + 1);
-  const t = e - (rep - 1) * per;
-  let phase;
-  let count;
-  if (d.hold) {
-    if (t < 1) [phase, count] = ["Lift", 1 - t];
-    else if (t < 1 + d.hold) [phase, count] = ["Hold", 1 + d.hold - t];
-    else [phase, count] = ["Lower slowly", per - t];
-  } else if (item.phase === "activate") {
-    if (t < 1) [phase, count] = ["Lift", 1 - t];
-    else if (t < 3) [phase, count] = ["Pause", 3 - t];
-    else [phase, count] = ["Lower slowly", per - t];
-  } else [phase, count] = ["Slow and controlled", per - t];
-  return { big: `${rep}`, of: d.reps, label: "rep", phase, count: Math.max(1, Math.round(count)), side };
-}
-
-function Counter({ item, elapsed, remaining }) {
-  const cue = liveCue(item, elapsed);
-  if (!cue) {
-    return (
-      <p className="font-kserif text-[56px] leading-none tabular-nums sm:text-[64px]" aria-label={`${remaining} seconds left`}>
-        {formatClock(remaining)}
-      </p>
-    );
-  }
-  const holding = cue.phase === "Hold";
-  return (
-    <div className="flex w-full items-center gap-5 rounded-[14px] bg-[#F4F8F6] px-5 py-4 sm:w-auto sm:min-w-[260px]" aria-live="polite">
-      <div className="shrink-0">
-        <p className="font-kmono text-[10px] uppercase tracking-[0.24em] text-k-mute">
-          {cue.label === "rep" ? "Rep" : "Hold"}
-          {cue.side ? ` · side ${cue.side}` : ""}
-        </p>
-        <p className="mt-1 font-kserif text-[52px] leading-none tabular-nums">
-          {cue.big}
-          <span className="text-[24px] text-k-mute"> / {cue.of}</span>
-        </p>
-      </div>
-      <div className="min-w-0 flex-1 border-l border-k-line pl-5">
-        <p className={cn("text-[18px] leading-tight", holding ? "text-k-coral" : "text-k-ink")}>{cue.phase}</p>
-        <p className="mt-1 font-kserif text-[34px] leading-none tabular-nums text-k-ink">{cue.count}</p>
-      </div>
-    </div>
-  );
-}
