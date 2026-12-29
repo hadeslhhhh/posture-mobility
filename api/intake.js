@@ -105,14 +105,13 @@ export default async function handler(req, res) {
       key_set: !!k,
       key_length: k ? k.length : 0,
       key_looks_right: !!k && k.trim().startsWith("sk-") && k === k.trim(),
-      deepseek_vars_seen: Object.keys(process.env).filter((n) => /deepseek/i.test(n)),
       environment: process.env.VERCEL_ENV || null,
       commit: (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7) || null,
     });
   }
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   const key = process.env.DEEPSEEK_API_KEY;
-  if (!key) return res.status(503).json({ error: "DEEPSEEK_API_KEY is not set" });
+  if (!key) return res.status(503).json({ error: "AI key is not set" });
 
   const { messages = [], state = { slots: {}, status: "active" }, ctx = {}, mode } = req.body || {};
 
