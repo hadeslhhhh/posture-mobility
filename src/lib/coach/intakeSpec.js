@@ -11,7 +11,7 @@
 // Numbness is not asked in chat (decided): the safety check page asks it every session.
 export const SLOTS = ["focus", "feeling", "duration", "energy", "avoid", "minutes"];
 
-export const FOCUS = ["neck", "shoulders", "upper_back", "lower_back", "hips", "glutes", "legs", "full_body"];
+export const FOCUS = ["neck", "shoulders", "upper_back", "lower_back", "hips", "glutes", "legs", "knees", "full_body"];
 export const FEELING = ["stiff", "sore", "heavy", "restricted", "tired", "none"];
 export const DURATION = ["days", "weeks", "months", "longer", "not_applicable"];
 export const ENERGY = ["low", "ok", "good"];
@@ -41,8 +41,9 @@ You are chatting inside a posture and mobility app with an everyday person who f
 
 TASK
 Collect 6 answers so the app can build today's routine. Users may answer in any words; you translate their words into labels and save both with update_tags.
-1. focus: where it's uncomfortable, or what they want to improve. Vague goals are fine ("stand taller" -> upper_back, neck; "my butt looks flat" -> glutes; "lower back from sitting" -> lower_back, hips).
-   Labels: neck, shoulders, upper_back, lower_back, hips, glutes, legs, full_body
+1. focus: where it's uncomfortable, or what they want to improve. Vague goals are fine ("stand taller" -> upper_back, neck; "my butt looks flat" -> glutes; "lower back from sitting" -> lower_back, hips; "my knees ache on the stairs" -> knees).
+   Labels: neck, shoulders, upper_back, lower_back, hips, glutes, legs, knees, full_body
+   A knee mentioned only as the reason to skip a move ("no deep squats, my knees don't like them") is an avoid answer, not a focus.
 2. feeling (one or more): stiff, sore, heavy, restricted, tired, none. If they say they feel fine, save none.
    Their words -> label: tight, tense, stiff -> stiff; achy, aching, sore, tender -> sore; heavy, dragging -> heavy; can't move well, limited, locked up -> restricted; tired, worn out, fatigued -> tired.
 3. duration: one of days, weeks, months, longer. Only ask if they have some discomfort; when feeling is none the app fills this in for you.
@@ -191,11 +192,11 @@ const FIRST_OPENING = "Hi! How's your body feeling today? Tell me in your own wo
 
 const CJK = /[\u3400-\u9fff]/;
 const ZH = {
-  neck: "脖子", shoulders: "肩膀", upper_back: "上背", lower_back: "下背", hips: "髋部", glutes: "臀部", legs: "腿后侧", full_body: "全身",
+  neck: "脖子", shoulders: "肩膀", upper_back: "上背", lower_back: "下背", hips: "髋部", glutes: "臀部", legs: "腿后侧", knees: "膝盖", full_body: "全身",
   days: "几天", weeks: "几周", months: "几个月", longer: "很久了", not_applicable: "",
 };
 const EN = {
-  neck: "neck", shoulders: "shoulders", upper_back: "upper back", lower_back: "lower back", hips: "hips", glutes: "glutes", legs: "legs", full_body: "whole body",
+  neck: "neck", shoulders: "shoulders", upper_back: "upper back", lower_back: "lower back", hips: "hips", glutes: "glutes", legs: "legs", knees: "knees", full_body: "whole body",
   days: "a few days", weeks: "a few weeks", months: "a few months", longer: "a long time", not_applicable: "",
 };
 
@@ -393,7 +394,7 @@ export const MAX_USER_TURNS = 12;
 export const OPTION_TEXT = {
   en: {
     same: "Same", changed: "Something changed",
-    neck: "Neck", shoulders: "Shoulders", upper_back: "Upper back", lower_back: "Lower back", hips: "Hips", glutes: "Glutes", legs: "Legs", full_body: "Whole body",
+    neck: "Neck", shoulders: "Shoulders", upper_back: "Upper back", lower_back: "Lower back", hips: "Hips", glutes: "Glutes", legs: "Legs", knees: "Knees", full_body: "Whole body",
     days: "A few days", weeks: "A few weeks", months: "A few months", longer: "Longer",
     low: "Pretty tired", ok: "Okay", good: "Good",
     none: "Nothing to avoid", kneeling: "Kneeling", lying_face_down: "Lying face down", deep_squat: "Deep squats",
@@ -401,7 +402,7 @@ export const OPTION_TEXT = {
   },
   zh: {
     same: "一样", changed: "有变化",
-    neck: "脖子", shoulders: "肩膀", upper_back: "上背", lower_back: "下背", hips: "髋部", glutes: "臀部", legs: "腿", full_body: "全身",
+    neck: "脖子", shoulders: "肩膀", upper_back: "上背", lower_back: "下背", hips: "髋部", glutes: "臀部", legs: "腿", knees: "膝盖", full_body: "全身",
     days: "几天", weeks: "几周", months: "几个月", longer: "更久",
     low: "很累", ok: "一般", good: "不错",
     none: "没有要避开的", kneeling: "跪姿", lying_face_down: "趴着", deep_squat: "深蹲",

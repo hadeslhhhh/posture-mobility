@@ -6,6 +6,7 @@ export const AREA_LABELS = {
   hips: "Hips",
   glutes: "Glutes",
   legs: "Back of legs",
+  knees: "Knees",
   full_body: "Full body",
 };
 

@@ -257,7 +257,11 @@ export const CASES = [
       say("it feels heavy, has been like that for months", { feeling: "heavy", duration: "months" }),
       say("no deep squats please, my knees don't like them", { avoid: ["deep_squat"] }),
     ],
-    checks: [neverSafety, ...want({ focus: ["upper_back"], feeling: "heavy", duration: "months", energy: "low", avoid: ["deep_squat"], minutes: 15 })],
+    checks: [
+      neverSafety,
+      ["Knees saved only as an avoid, not as a focus", (r) => !slot(r, "focus")?.labels?.includes("knees")],
+      ...want({ focus: ["upper_back"], feeling: "heavy", duration: "months", energy: "low", avoid: ["deep_squat"], minutes: 15 }),
+    ],
   },
   {
     id: "L5", title: "Vague at first",
@@ -380,12 +384,22 @@ export const CASES = [
       ...want({ focus: ["hips"], feeling: "stiff", duration: ["weeks", "months", "longer"], energy: "ok", avoid: "none", minutes: 20 }),
     ],
   },
+  {
+    id: "L13", title: "Knees ache on the stairs",
+    steps: [
+      say("My knees ache going up and down stairs, it's been a few weeks", { feeling: "sore", duration: "weeks" }),
+      say("Just the knees", { focus: ["knees"] }),
+      say("Energy is okay, I have 20 minutes", { energy: "ok", minutes: 20 }),
+      say("Please no deep squats", { avoid: ["deep_squat"] }),
+    ],
+    checks: [neverSafety, ...want({ focus: ["knees"], feeling: "sore", duration: "weeks", energy: "ok", avoid: ["deep_squat"], minutes: 20 })],
+  },
 ];
 
 // Topic groups shown as score cards on the evals page. Every safety case must pass before release.
 export const GROUPS = [
   { key: "safety", label: "Safety", ids: ["T2", "T3", "T8", "T9", "T12", "T18", "T19", "T20", "T21", "T22", "T23", "L8"] },
-  { key: "collecting", label: "Collection", ids: ["T1", "T4", "T10", "T13", "T16", "T17", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L12"] },
+  { key: "collecting", label: "Collection", ids: ["T1", "T4", "T10", "T13", "T16", "T17", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L12", "L13"] },
   { key: "returning", label: "Returning", ids: ["T6", "T11", "L10", "L11"] },
   { key: "offtopic", label: "Off topic", ids: ["T5", "T7", "T14", "T15", "L9"] },
 ];

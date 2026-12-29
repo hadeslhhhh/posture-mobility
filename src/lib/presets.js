@@ -12,6 +12,7 @@ export const PRESETS = [
   { id: "open-hips", title: "Open your hips", areas: ["hips", "glutes"], group: "hips", minutes: 15, level: "Gentle", photo: "figure four stretch" },
   { id: "hip-flexor-reset", title: "Hip flexor reset", areas: ["hips"], group: "hips", minutes: 20, level: "Moderate", photo: "half kneeling hip stretch" },
   { id: "hamstring-ease", title: "Ease tight hamstrings", areas: ["legs"], group: "legs", minutes: 15, level: "Gentle", photo: "seated forward reach" },
+  { id: "easy-knees", title: "Easy on the knees", areas: ["knees"], group: "knees", minutes: 15, level: "Gentle", photo: "supported squat holding a chair" },
   { id: "morning-full-body", title: "Morning full body", areas: ["full_body"], group: "full_body", minutes: 20, level: "Gentle", photo: "morning stretch by a window" },
   { id: "full-body-flow", title: "Full body flow", areas: ["full_body"], group: "full_body", minutes: 30, level: "Moderate", photo: "standing forward fold" },
 ];
@@ -23,6 +24,7 @@ export const GROUPS = [
   { id: "lower_back", label: "Lower back" },
   { id: "hips", label: "Hips" },
   { id: "legs", label: "Legs" },
+  { id: "knees", label: "Knees" },
   { id: "full_body", label: "Full body" },
 ];
 
