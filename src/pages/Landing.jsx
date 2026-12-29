@@ -152,13 +152,18 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* hardware: dark band, round window */}
+        {/* hardware: dark band, stacked picture card */}
         <section id="hardware" className="relative scroll-mt-20 overflow-hidden bg-k-ink text-white">
           <div className="k-flow absolute inset-x-0 bottom-0 h-[45%] opacity-30" aria-hidden="true" />
           <div className="relative mx-auto grid max-w-[1120px] items-center gap-14 px-5 py-20 sm:px-8 md:grid-cols-[1fr_1.1fr] md:py-24">
-            <div className="mx-auto w-full max-w-[420px]">
-              <div className="aspect-square overflow-hidden rounded-[22px] bg-[#FBFAF7]">
-                <img src={HOME_ART.hardware} alt="Person in a glute bridge on the sensor mat, with the motion camera beside the mat" className="h-full w-full object-cover" />
+            {/* picture card with a teal card and a thin outline peeking out behind it */}
+            <div className="relative mx-auto w-[86%] max-w-[400px] sm:w-full">
+              <div className="absolute inset-0 translate-x-[14px] translate-y-[10px] rotate-[4deg] rounded-[20px] bg-k-aqua/35" aria-hidden="true" />
+              <div className="absolute inset-0 -translate-x-[12px] translate-y-[8px] -rotate-[3deg] rounded-[20px] border border-[#7FD6CE]/50" aria-hidden="true" />
+              <div className="relative overflow-hidden rounded-[20px] bg-[#FBFAF7] p-2.5">
+                <div className="aspect-square overflow-hidden rounded-[12px]">
+                  <img src={HOME_ART.hardware} alt="Person in a glute bridge on the sensor mat, with the motion camera beside the mat" className="h-full w-full object-cover" />
+                </div>
               </div>
             </div>
             <div>
