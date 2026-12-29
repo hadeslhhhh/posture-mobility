@@ -17,7 +17,7 @@ const STARTERS = [
   "Is stretching enough?",
   "My neck gets stiff at my desk",
 ];
-const COACH = `${import.meta.env.BASE_URL}art/step-coach.webp`;
+const COACH = `${import.meta.env.BASE_URL}art/coach-k.webp`;
 const AVOID_LABELS = { kneeling: "no kneeling", face_down: "no lying face down", deep_squat: "no deep squats" };
 
 const areaText = (areas) => {
@@ -109,7 +109,7 @@ export default function AskK() {
     <AppLayout title="Ask K">
       <div className="mx-auto flex min-h-[calc(100dvh-60px)] w-full max-w-[760px] flex-col bg-[#F3F1EC]">
         <div className="flex items-center gap-3 border-b border-k-line bg-white px-5 py-3">
-          <img src={COACH} alt="" className="h-11 w-11 rounded-full border border-k-line object-cover object-top" />
+          <img src={COACH} alt="" className="h-11 w-11 rounded-full border border-k-line object-cover" />
           <div className="min-w-0 flex-1">
             <p className="font-kserif text-[20px] leading-none text-k-ink">K</p>
             <p className="mt-1 text-[12.5px] text-k-mute">Your Kinetiq coach</p>
@@ -122,6 +122,7 @@ export default function AskK() {
         </div>
 
         <div className="flex-1 space-y-3 px-4 py-5 sm:px-6">
+          {empty && <img src={`${import.meta.env.BASE_URL}art/coach-k-half.webp`} alt="K, your coach, giving a thumbs up" className="mx-auto h-[210px] w-auto mix-blend-multiply" />}
           <div className={kBubble}>
             Hi, I&rsquo;m K. Every body is different. Ask me anything, from aches and stiffness to the basics of training.
           </div>
