@@ -14,7 +14,7 @@ const QUICK = ["desk-neck", "low-back-unlock", "open-hips", "hamstring-ease"].ma
 const FEEL = { better: "felt better after", same: "about the same", worse: "logged" };
 
 export default function Today() {
-  const { history } = useFlow();
+  const { history, assessed } = useFlow();
   const { start, modal } = useStart();
   const now = new Date();
   const week = thisWeek(history, now);
@@ -61,16 +61,32 @@ export default function Today() {
             <div className="relative overflow-hidden rounded-[20px] bg-k-ink text-white">
               <div className="k-flow pointer-events-none absolute inset-x-0 bottom-0 h-[60%] opacity-30" aria-hidden="true" />
               <div className="relative grid items-center gap-6 p-8 sm:p-10 xl:grid-cols-[1fr_200px]">
-                <div>
-                  <p className="font-kmono text-[11px] uppercase tracking-[0.28em] text-[#7FD6CE]">Today’s session</p>
-                  <h2 className="mt-3 max-w-[420px] font-kserif text-[38px] leading-[1.08]">
-                    Built around how you <em className="text-k-coral">feel today</em>
-                  </h2>
-                  <p className="mt-3 max-w-[380px] text-[15px] leading-relaxed text-white/75">A 1-minute check-in with your coach, then a 15–60 min mat session.</p>
-                  <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-k-coral px-6 py-3 text-[14.5px] font-medium text-white hover:brightness-95">
-                    Start check-in <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
-                  </button>
-                </div>
+                {assessed ? (
+                  <div>
+                    <p className="font-kmono text-[11px] uppercase tracking-[0.28em] text-[#7FD6CE]">Today’s session</p>
+                    <h2 className="mt-3 max-w-[420px] font-kserif text-[38px] leading-[1.08]">
+                      Built around how you <em className="text-k-coral">feel today</em>
+                    </h2>
+                    <p className="mt-3 max-w-[380px] text-[15px] leading-relaxed text-white/75">A 1-minute check-in with your coach, then a 15–60 min mat session.</p>
+                    <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-k-coral px-6 py-3 text-[14.5px] font-medium text-white hover:brightness-95">
+                      Start check-in <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
+                    </button>
+                  </div>
+                ) : (
+                  <div>
+                    <p className="font-kmono text-[11px] uppercase tracking-[0.28em] text-[#7FD6CE]">Start here</p>
+                    <h2 className="mt-3 max-w-[420px] font-kserif text-[38px] leading-[1.08]">
+                      First, a quick <em className="text-k-coral">assessment</em>
+                    </h2>
+                    <p className="mt-3 max-w-[400px] text-[15px] leading-relaxed text-white/75">
+                      Tell your coach where you feel stiff and what to avoid. Your personal workouts are built on it.
+                    </p>
+                    <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-k-coral px-6 py-3 text-[14.5px] font-medium text-white hover:brightness-95">
+                      Start assessment · about 3 min <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
+                    </button>
+                    <p className="mt-4 max-w-[400px] text-[13px] text-white/60">Want to look around first? Go ahead. The quick resets below work without it.</p>
+                  </div>
+                )}
                 <div className="hidden aspect-square overflow-hidden rounded-[18px] bg-[#FBFAF7] xl:block" aria-hidden="true">
                   <img src={ART.todayCard} alt="" className="h-full w-full object-cover" />
                 </div>
@@ -120,7 +136,7 @@ export default function Today() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-[14px] leading-relaxed text-k-mute">Your sessions will show up here after your first workout.</p>
+                <p className="mt-3 text-[14px] leading-relaxed text-k-mute">{assessed ? "Your sessions will show up here after your first workout." : "Do your assessment first. Your sessions will show up here after that."}</p>
               )}
               <Link to="/journal" className="mt-2 inline-flex items-center gap-1.5 text-[14px] text-k-soft hover:text-k-ink">
                 Open journal <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />

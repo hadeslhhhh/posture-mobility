@@ -52,6 +52,8 @@ export function FlowProvider({ children }) {
       ...state,
       ready,
       isReturning: state.history.length > 0,
+      // Done the chat assessment at least once (the chat saves a profile when it finishes).
+      assessed: !!state.profile?.focus,
       update: (patch) => setState((prev) => ({ ...prev, ...patch })),
       newRun: () => setState((prev) => ({ ...prev, ...EMPTY_RUN })),
       forgetEverything: () => {

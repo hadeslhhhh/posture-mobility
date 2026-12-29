@@ -75,7 +75,7 @@ export default function Landing() {
               About
             </button>
             <Link to="/today" className="text-k-ink hover:underline">
-              {history.length ? "Open app" : "Log in"}
+              Open app
             </Link>
             <Button size="sm" className="px-5 py-2.5" onClick={() => start()}>
               Start free
