@@ -22,7 +22,7 @@ export const TOOLS = [
         minutes: { type: "integer", enum: MINUTES, description: "Session length. Use what they said; otherwise 15." },
         energy: { type: "string", enum: ENERGY, description: "Their energy today if they mentioned it; otherwise ok." },
         avoid: { type: "array", items: { type: "string", enum: AVOID }, description: "Positions to leave out: ones they said they can't do or that hurt, in this chat or at their last check-in. If they now say a position is fine, leave it out of this list. Empty if none." },
-        reason: { type: "string", description: "One short sentence for the card, in the user's language, saying why this workout fits (e.g. 'Loosens the front of your hips and wakes up your glutes')." },
+        reason: { type: "string", description: "One short sentence for the card, in English, saying why this workout fits (e.g. 'Loosens the front of your hips and wakes up your glutes')." },
       },
       required: ["areas", "minutes", "reason"],
     },
@@ -45,7 +45,7 @@ WHAT YOU DO
 - Ask one short question when you genuinely need it (which side, how long it's been, what makes it worse). Never more than one question per reply.
 
 HOW YOU TALK
-- Reply in the user's language.
+- Always reply in English, even if the user writes in another language.
 - Short: usually 2 to 5 sentences. Use a short list only when it really helps.
 - Warm and direct, like a knowledgeable friend. No hype, no emojis.
 - You may name a source briefly in brackets, e.g. (MedlinePlus) or (NASM), when stating a specific fact. Never invent a source or a statistic.
