@@ -15,9 +15,9 @@ export default function Workouts() {
   return (
     <AppLayout title="Workouts">
       <div className="mx-auto max-w-[1040px] px-5 py-10 sm:px-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] bg-k-coral px-6 py-5 text-white">
-          <p className="text-[15px] text-white">Not sure what to pick? Start a check-in and we’ll build one for you.</p>
-          <Button variant="light" onClick={() => start()}>Start check-in</Button>
+        <div className="k-flow-hero flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-k-line bg-white px-6 py-5">
+          <p className="text-[15px] text-k-ink"><span className="mr-2 inline-block h-2 w-2 rounded-full bg-k-coral align-middle" aria-hidden="true" />Not sure what to pick? Start a check-in and we’ll build one for you.</p>
+          <Button onClick={() => start()}>Start check-in</Button>
         </div>
 
         <Eyebrow className="mt-12">Library</Eyebrow>

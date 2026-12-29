@@ -58,18 +58,23 @@ export default function Today() {
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_300px]">
           <div className="min-w-0">
             {/* today's session */}
-            <div className="relative overflow-hidden rounded-[20px] bg-k-ink p-8 text-white sm:p-10">
-              <div className="k-flow pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
-              <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-k-coral" aria-hidden="true" />
-              <div className="pointer-events-none absolute right-10 top-24 hidden h-44 w-44 overflow-hidden rounded-full border-[6px] border-white/90 bg-[#FBFAF7] shadow-[0_20px_40px_-20px_rgba(0,0,0,0.5)] md:block" aria-hidden="true">
-                <img src={ART.todayCard} alt="" className="h-full w-full object-cover" />
+            <div className="relative overflow-hidden rounded-[20px] bg-k-ink text-white">
+              <div className="k-flow pointer-events-none absolute inset-x-0 bottom-0 h-[60%] opacity-30" aria-hidden="true" />
+              <div className="relative grid items-center gap-6 p-8 sm:p-10 md:grid-cols-[1fr_200px]">
+                <div>
+                  <p className="font-kmono text-[11px] uppercase tracking-[0.28em] text-[#7FD6CE]">Today’s session</p>
+                  <h2 className="mt-3 max-w-[420px] font-kserif text-[38px] leading-[1.08]">
+                    Built around how you <em className="text-k-coral">feel today</em>
+                  </h2>
+                  <p className="mt-3 max-w-[380px] text-[15px] leading-relaxed text-white/75">A 1-minute check-in with your coach, then a 15–60 min mat session.</p>
+                  <button type="button" onClick={() => start()} className="mt-7 inline-flex items-center gap-2 rounded-full bg-k-coral px-6 py-3 text-[14.5px] font-medium text-white hover:brightness-95">
+                    Start check-in <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
+                  </button>
+                </div>
+                <div className="hidden aspect-square overflow-hidden rounded-[18px] bg-[#FBFAF7] md:block" aria-hidden="true">
+                  <img src={ART.todayCard} alt="" className="h-full w-full object-cover" />
+                </div>
               </div>
-              <p className="relative font-kmono text-[11px] uppercase tracking-[0.28em] text-[#7FD6CE]">Today’s session</p>
-              <h2 className="relative mt-3 max-w-[420px] font-kserif text-[38px] leading-[1.08]">Built around how you feel today</h2>
-              <p className="relative mt-3 max-w-[360px] text-[15px] leading-relaxed text-white/90">A 1-minute check-in with your coach, then a 15–60 min mat session.</p>
-              <Button variant="light" className="relative mt-7" onClick={() => start()}>
-                Start check-in <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
-              </Button>
             </div>
 
             <div className="mt-10 flex items-baseline justify-between">
