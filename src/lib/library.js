@@ -402,7 +402,6 @@ export const LIBRARY = [
     phase: "activate",
     areas: ["hips", "glutes", "knees"],
     patterns: ["hips_tight"],
-    directions: ["knee_valgus"],
     seconds: 45,
     position: "Lying on side",
     cue: "On your side, knees bent, feet together. Open the top knee like a clamshell without rolling back. 10 each side.",
