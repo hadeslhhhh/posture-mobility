@@ -123,7 +123,7 @@ export default function AskK() {
 
         <div className="flex-1 space-y-3 px-4 py-5 sm:px-6">
           <div className={kBubble}>
-            Hi, I&rsquo;m K. A lot of fitness advice tells you to go hard, go fast and push through pain, and that&rsquo;s how healthy people end up hurting. Ask me anything about training the right way, or tell me what feels off.
+            Hi, I&rsquo;m K. Every body is different. Ask me anything, from aches and stiffness to the basics of training.
           </div>
           {empty && (
             <>
