@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const dir = join(process.cwd(), "knowledge");
-const order = ["basics.md", "neck.md", "shoulders-upper-back.md", "lower-back-hips.md", "knees.md", "wrist-elbow.md", "foot-ankle.md"];
+const order = ["basics.md", "home-training.md", "neck.md", "shoulders-upper-back.md", "lower-back-hips.md", "knees.md", "wrist-elbow.md", "foot-ankle.md"];
 const files = readdirSync(dir).filter((f) => f.endsWith(".md"));
 const sorted = [...order.filter((f) => files.includes(f)), ...files.filter((f) => !order.includes(f)).sort()];
 const text = sorted.map((f) => `<file name="${f}">\n${readFileSync(join(dir, f), "utf8").trim()}\n</file>`).join("\n\n");
