@@ -323,7 +323,7 @@ function RestPanel({ remaining, total, next }) {
             style={{ transition: "stroke-dashoffset 1s linear" }}
           />
         </svg>
-        <p className="absolute inset-0 grid place-items-center font-kserif text-[88px] leading-none tabular-nums" style={{ color: ORANGE }} aria-label={`${remaining} seconds of rest left`}>
+        <p className="absolute inset-0 flex items-center justify-center font-kserif text-[88px] leading-none" style={{ color: ORANGE, fontVariantNumeric: "lining-nums tabular-nums" }} aria-label={`${remaining} seconds of rest left`}>
           {remaining}
         </p>
       </div>
