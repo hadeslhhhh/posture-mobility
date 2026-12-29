@@ -155,7 +155,7 @@ export default function CheckIn() {
                 type="button"
                 onClick={next}
                 disabled={!canNext}
-                className="inline-flex items-center gap-2 rounded-full bg-k-act px-6 py-3.5 text-[15px] text-white hover:bg-k-actDark disabled:bg-[#AEB7B3]"
+                className="inline-flex items-center gap-2 rounded-full bg-k-sage px-6 py-3.5 text-[15px] text-white hover:brightness-95 disabled:bg-[#B9CFCB]"
               >
                 {step === 3 ? "Build my workout" : "Next"} <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
               </button>

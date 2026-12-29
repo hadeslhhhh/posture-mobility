@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Camera, Flame } from "lucide-react";
 import AppLayout from "@/components/k/AppLayout";
@@ -10,14 +9,12 @@ import { fmtDay, greeting, thisWeek } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { ART, moveArt } from "@/lib/art";
 import { planFromShape } from "@/lib/coach/buildPlan";
-import WaitlistModal from "@/components/k/WaitlistModal";
 
 const FEEL = { better: "felt better after", same: "about the same", worse: "logged" };
 
 export default function Today() {
   const { history, assessed, update } = useFlow();
   const navigate = useNavigate();
-  const [waitlist, setWaitlist] = useState(false);
   const { start, modal } = useStart();
   const now = new Date();
   const week = thisWeek(history, now);
@@ -193,16 +190,15 @@ export default function Today() {
                 <p className="font-kmono text-[10px] uppercase tracking-[0.28em]">Prototype</p>
               </div>
               <p className="mt-3 font-kserif text-[22px] leading-tight text-k-ink">Sensor mat + motion camera</p>
-              <button type="button" onClick={() => setWaitlist(true)} className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-k-ink px-4 py-2 text-[13.5px] text-white hover:brightness-125">
-                Join the waitlist <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-              </button>
+              <Link to="/equipment" className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-k-ink px-4 py-2 text-[13.5px] text-white hover:brightness-125">
+                See the prototype <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+              </Link>
             </div>
           </div>
         </div>
 
       </div>
       {modal}
-      <WaitlistModal open={waitlist} onClose={() => setWaitlist(false)} />
     </AppLayout>
   );
 }

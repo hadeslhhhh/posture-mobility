@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/k/ui";
 import { sendAccessRequest } from "@/lib/access";
-import { HOME_ART } from "@/lib/art";
 
 const field = "mt-1.5 w-full rounded-[12px] border border-k-line bg-white px-4 py-3 text-[16px] text-k-ink outline-none placeholder:text-k-mute focus:border-k-ink";
 
@@ -47,19 +46,14 @@ export default function WaitlistModal({ open, onClose }) {
         <button type="button" onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-k-soft hover:text-k-ink">
           <X className="h-4 w-4" strokeWidth={1.8} />
         </button>
-        <div className="h-[210px] bg-[#FAF6F3] sm:h-[240px]">
-          <img src={HOME_ART.hardware} alt="A man squatting on the sensor mat while a camera checks his form" className="h-full w-full object-contain" />
-        </div>
-        <div className="px-6 pb-7 pt-5">
-          <p className="font-kmono text-[11px] uppercase tracking-[0.24em] text-k-aquaInk">Prototype · not for sale yet</p>
-          <h2 id="waitlist-title" className="mt-2 font-kserif text-[30px] leading-[1.1] text-k-ink">Sensor mat + motion camera</h2>
-          <p className="mt-2 text-[14.5px] leading-relaxed text-k-soft">They check your form while you train. Join the waitlist and we’ll tell you when it’s ready.</p>
+        <div className="px-6 pb-7 pt-7">
+          <h2 id="waitlist-title" className="pr-10 font-kserif text-[28px] leading-[1.1] text-k-ink">Join the waitlist</h2>
           {status === "sent" ? (
             <p className="mt-6 font-kserif text-[22px] text-k-ink">Thanks, you’re on the list.</p>
           ) : status === "closed" ? (
             <p className="mt-6 text-[15px] text-k-soft">The waitlist isn’t open yet. Please check back soon.</p>
           ) : (
-            <form onSubmit={join} className="mt-5 grid gap-3">
+            <form onSubmit={join} className="mt-4 grid gap-3">
               <label className="text-[13px] text-k-soft">
                 Name
                 <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={field} />

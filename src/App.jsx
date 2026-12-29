@@ -5,6 +5,7 @@ import Today from "./pages/Today";
 import Journal from "./pages/Journal";
 import Profile from "./pages/Profile";
 import CheckIn from "./pages/CheckIn";
+import Equipment from "./pages/Equipment";
 import Plan from "./pages/Plan";
 import Session from "./pages/Session";
 import Done from "./pages/Done";
@@ -27,7 +28,7 @@ export default function App() {
         <Route path="/today" element={<Today />} />
         <Route path="/workouts" element={<Navigate to="/today" replace />} />
         <Route path="/journal" element={<Journal />} />
-        <Route path="/equipment" element={<Navigate to="/" replace />} />
+        <Route path="/equipment" element={<Equipment />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/checkin" element={<CheckIn />} />
         <Route path="/checkin/safety" element={<Navigate to="/workout" replace />} />
