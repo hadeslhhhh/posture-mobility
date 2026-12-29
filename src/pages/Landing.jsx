@@ -121,7 +121,7 @@ export default function Landing() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[440px]">
-            <span className="absolute -left-3 -top-4 z-10 -rotate-3 bg-k-coral px-3.5 py-1.5 font-kmono text-[12px] font-bold uppercase tracking-[0.18em] text-k-ink">
+            <span className="absolute -left-3 -top-4 z-10 -rotate-3 bg-k-coral px-3.5 py-1.5 font-kmono text-[12px] font-bold uppercase tracking-[0.18em] text-white">
               Mat · 15 min
             </span>
             <div className="rotate-[1.2deg] rounded-[16px] border border-k-line bg-white p-3 shadow-[0_24px_50px_-28px_rgba(43,39,35,0.45)]">
