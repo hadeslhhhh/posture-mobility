@@ -10,7 +10,7 @@ import { HOME_ART } from "@/lib/art";
 const STEPS = [
   { n: "01", title: "Tell the coach", text: "Four quick taps: where, how much energy, how much time, and what to avoid.", photo: "Person on a mat chatting with the coach on her phone", art: HOME_ART.coach },
   { n: "02", title: "Loosen up", text: "Ease the tight spots first.", photo: "Woman doing a standing side stretch", art: HOME_ART.loosen },
-  { n: "03", title: "Build strength", text: "Targeted moves for the muscles that should be holding you up, so it doesn’t come back the next day.", photo: "Man doing a bodyweight squat", art: HOME_ART.strength },
+  { n: "03", title: "Build strength", text: "Targeted moves for the muscles that should be holding you up, so it doesn’t come back the next day.", photo: "Man balancing on one leg, hinging forward with both arms reaching out", art: HOME_ART.strength },
   { n: "04", title: "See it get easier", text: "Your journal tracks how you feel after every session, and you can redo the ones you like.", photo: "Journal page with a line that climbs", art: HOME_ART.journal },
 ];
 
