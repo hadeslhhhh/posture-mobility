@@ -60,6 +60,7 @@ export default function Landing() {
   const { history } = useFlow();
   const { start, modal } = useStart();
   const [auth, setAuth] = useState(null);
+  const { user } = useFlow();
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
@@ -79,9 +80,15 @@ export default function Landing() {
             <button type="button" onClick={() => jump("about")} className="hidden hover:text-k-ink md:inline">
               About
             </button>
-            <button type="button" onClick={() => setAuth("login")} className="text-k-ink hover:underline">
-              Log in
-            </button>
+            {user ? (
+              <Link to="/today" className="text-k-ink hover:underline">
+                Open app
+              </Link>
+            ) : (
+              <button type="button" onClick={() => setAuth("login")} className="text-k-ink hover:underline">
+                Log in
+              </button>
+            )}
           </nav>
         </div>
       </header>

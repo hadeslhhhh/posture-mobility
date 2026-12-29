@@ -3,9 +3,11 @@ import AppLayout from "@/components/k/AppLayout";
 import { Button, Eyebrow, H1 } from "@/components/k/ui";
 import { useFlow } from "@/lib/flow";
 import { cn } from "@/lib/utils";
+import AuthSheet from "@/components/k/AuthSheet";
 
 export default function Profile() {
-  const { history, prefs, update, forgetEverything } = useFlow();
+  const { history, prefs, update, forgetEverything, user, accountsOn, signOut } = useFlow();
+  const [auth, setAuth] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [cleared, setCleared] = useState(false);
   const voice = prefs?.voice !== false;
@@ -16,16 +18,33 @@ export default function Profile() {
         <Eyebrow>Profile</Eyebrow>
         <H1 className="mt-3">Settings</H1>
 
-        <section className="k-card mt-8 border-t-4 border-t-k-aqua p-7">
+        {accountsOn && (
+          <section className="k-card mt-8 p-7">
+            <h2 className="font-kserif text-[27px]">Account</h2>
+            {user ? (
+              <>
+                <p className="mt-2 text-[15px] text-k-soft">Logged in as <span className="text-k-ink">{user.email}</span>. Your check-ins and journal are saved to your account.</p>
+                <Button size="sm" variant="ghost" className="mt-5" onClick={signOut}>Log out</Button>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-[15px] text-k-soft">Log in to save your check-ins and journal, and see them on any device.</p>
+                <Button size="sm" className="mt-5" onClick={() => setAuth("login")}>Log in</Button>
+              </>
+            )}
+          </section>
+        )}
+
+        <section className="k-card mt-5 border-t-4 border-t-k-aqua p-7">
           <h2 className="flex items-center gap-3 font-kserif text-[27px]"><span className="h-3 w-3 rounded-full" style={{ background: "#2BA39A" }} aria-hidden="true" />Your data</h2>
           <p className="mt-2 text-[15px] text-k-soft">
-            Your answers and journal are saved in this browser only{history.length ? ` (${history.length} session${history.length === 1 ? "" : "s"})` : ""}. There’s no account.
+            {user ? "Your answers and journal are saved to your account and this browser" : "Your answers and journal are saved in this browser"}{history.length ? ` (${history.length} session${history.length === 1 ? "" : "s"})` : ""}.
           </p>
           {cleared ? (
-            <p className="mt-5 text-[14.5px] text-k-sage">Everything saved in this browser was deleted.</p>
+            <p className="mt-5 text-[14.5px] text-k-sage">Everything was deleted.</p>
           ) : confirm ? (
             <div className="mt-5 rounded-[14px] border border-[#e8c6b4] bg-k-redSoft p-4">
-              <p className="text-[14.5px] text-k-ink">Delete everything saved in this browser? This can’t be undone.</p>
+              <p className="text-[14.5px] text-k-ink">{user ? "Delete everything saved in your account and this browser? This can’t be undone." : "Delete everything saved in this browser? This can’t be undone."}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="ghost" onClick={() => setConfirm(false)}>
                   Keep it
@@ -77,6 +96,7 @@ export default function Profile() {
           </p>
         </section>
       </div>
+      <AuthSheet mode={auth} onClose={() => setAuth(null)} onGuest={() => setAuth(null)} />
     </AppLayout>
   );
 }
