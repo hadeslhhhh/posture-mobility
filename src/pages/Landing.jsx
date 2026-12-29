@@ -190,20 +190,19 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* about: one big sentence, three columns */}
+        {/* about: one big sentence, two paragraphs */}
         <section id="about" className="mx-auto max-w-[1120px] scroll-mt-20 px-5 py-20 sm:px-8 md:py-24">
           <Eyebrow>About us</Eyebrow>
           <p className="mt-5 max-w-[920px] font-kserif text-[40px] leading-[1.06] sm:text-[56px]">
             We built this for anyone whose body feels stiff. <em className="text-k-coral">Small, honest movement beats a perfect plan.</em>
           </p>
-          <div className="mt-10 grid gap-7 text-[15px] leading-relaxed text-k-soft md:grid-cols-3">
-            <p className="border-t-2 border-k-aqua pt-4">
-              You stretch, it feels better, and the next day you’re stiff again. Usually the muscles around it need some work too, so our sessions include both. We ask how you’re feeling before we suggest anything, and we’ll tell you if it sounds like a doctor should take a look. Next, we’re building a mat and camera to check your form.
+          <div className="mt-10 max-w-[920px] space-y-8 text-[17px] leading-relaxed text-k-soft">
+            <p className="border-t-2 border-k-aqua pt-5">
+              You stretch, it feels better, and the next day you’re stiff again. Usually the muscles around it need some work too, so our sessions include both. We ask how you’re feeling before we suggest anything, and we’ll tell you if it sounds like a doctor should take a look.
             </p>
-            <p className="border-t-2 border-k-aqua pt-4">
-              Every session starts with a short conversation, not a workout plan. If something sounds like it needs a doctor, we stop and say so. Everything else is gentle, adjustable, and yours to skip. The goal is that today feels a little better.
+            <p className="border-t-2 border-k-aqua pt-5">
+              You do the moves at home and try to get them right, but sometimes something feels off and there’s no one there to tell you what. That’s what we’re working on next: a mat and camera that check your form as you move.
             </p>
-            <p className="border-t-2 border-k-aqua pt-4">The mat and camera are still a prototype, and the app you’re using now is the first version of the idea.</p>
           </div>
         </section>
       </main>
