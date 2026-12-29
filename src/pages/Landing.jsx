@@ -199,18 +199,20 @@ export default function Landing() {
         </section>
 
         {/* about: one big sentence, two paragraphs */}
-        <section id="about" className="mx-auto max-w-[1120px] scroll-mt-20 px-5 py-20 sm:px-8 md:py-24">
+        <section id="about" className="mx-auto max-w-[1120px] scroll-mt-20 px-5 py-14 sm:px-8 md:py-16">
           <Eyebrow>About us</Eyebrow>
           <p className="mt-5 max-w-[920px] font-kserif text-[40px] leading-[1.06] sm:text-[56px]">
             We built this for anyone whose body feels stiff. <em className="text-k-coral">Small, honest movement beats a perfect plan.</em>
           </p>
-          <div className="mt-10 max-w-[920px] space-y-8 text-[16px] leading-relaxed text-k-soft">
-            <p className="border-t-2 border-k-aqua pt-5">
-              You stretch, it feels better, and the next day you’re stiff again. Usually the muscles around it need some work too, so our sessions include both. We ask how you’re feeling before we suggest anything, and we’ll tell you if it sounds like a doctor should take a look.
-            </p>
-            <p className="border-t-2 border-k-aqua pt-5">
-              You do the moves at home and try to get them right, but sometimes something feels off and there’s no one there to tell you what. That’s what we’re working on next: a mat and camera that check your form as you move.
-            </p>
+          <div className="mt-8 max-w-[920px] space-y-6 text-[16px] leading-relaxed text-k-soft">
+            <div className="border-t border-k-aqua/40 pt-4">
+              <p className="font-kmono text-[12px] uppercase tracking-[0.2em] text-k-ink">Stretch and strengthen, together</p>
+              <p className="mt-2">You stretch, it feels better, and the next day you’re stiff again. Usually the muscles around it need some work too, so our sessions include both. We ask how you’re feeling before we suggest anything, and we’ll tell you if it sounds like a doctor should take a look.</p>
+            </div>
+            <div className="border-t border-k-aqua/40 pt-4">
+              <p className="font-kmono text-[12px] uppercase tracking-[0.2em] text-k-ink">Someone to check your form</p>
+              <p className="mt-2">You do the moves at home and try to get them right, but sometimes something feels off and there’s no one there to tell you what. So turn on your camera and we’ll check your form as you move. Next, we’re building a sensor mat that shows where your weight is and whether both sides are working evenly.</p>
+            </div>
           </div>
         </section>
       </main>
