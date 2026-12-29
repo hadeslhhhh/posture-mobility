@@ -82,7 +82,9 @@ export async function buildPlan({ tags, patterns, attempt = 0, checked = true, p
   const avoid = new Set(tags.avoid);
   const low = tags.energy === "low";
 
-  const usable = LIBRARY.filter((m) => !isBlocked(m, avoid));
+  // Moves for one specific direction (e.g. knees caving in vs bowing out) only once a check found it.
+  const unlocked = new Set(tags.directions || []);
+  const usable = LIBRARY.filter((m) => !isBlocked(m, avoid) && (!m.directions || m.directions.some((d) => unlocked.has(d))));
   const score = (m) =>
     m.patterns.filter((p) => patterns.includes(p)).length * 3 +
     m.areas.filter((a) => tags.areas.includes(a)).length * 2 +
