@@ -217,7 +217,6 @@ export default function Session() {
             {checkable && !resting && <FormCheckBar on={formOn} fc={fc} onStart={() => setFormOn(true)} onStop={() => { setFormOn(false); fc.stop(); }} />}
           </div>
           )}
-          {!resting && <p className="mt-4 text-[14px] text-k-mute">For: {current.why}</p>}
         </div>
 
         <aside className="flex flex-col border-t border-k-line bg-[#FFFFFF] px-5 py-6 lg:border-l lg:border-t-0">
