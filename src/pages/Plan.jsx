@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import AppLayout from "@/components/k/AppLayout";
-import { Button, Photo, Tag } from "@/components/k/ui";
+import { Button, Photo } from "@/components/k/ui";
 import { useFlow } from "@/lib/flow";
 import { makePlan } from "@/lib/coach";
-import { PHASE_LABELS, formatClock } from "@/lib/labels";
+import { formatClock } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { moveArt } from "@/lib/art";
 
@@ -89,10 +89,7 @@ export default function Plan() {
                           <Photo src={moveArt(item, true)} alt={item.name} className="h-14 w-14 shrink-0 rounded-[10px]" />
                           <div className="min-w-0 flex-1">
                             <p className="text-[16px] text-k-ink">{item.name}</p>
-                            <p className="mt-1.5 flex flex-wrap items-center gap-2.5">
-                              <Tag>{PHASE_LABELS[item.phase]}</Tag>
-                              <span className="text-[13.5px] text-k-soft">{doseLine(item)}</span>
-                            </p>
+                            <p className="mt-1 text-[13.5px] text-k-soft">{doseLine(item)}</p>
                           </div>
                           <ChevronDown className={cn("h-4 w-4 shrink-0 text-k-mute transition", on && "rotate-180")} strokeWidth={1.6} />
                         </button>

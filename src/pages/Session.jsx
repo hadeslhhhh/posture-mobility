@@ -5,7 +5,7 @@ import AppLayout from "@/components/k/AppLayout";
 import { Photo } from "@/components/k/ui";
 import HurtSheet from "@/components/session/HurtSheet";
 import { useFlow } from "@/lib/flow";
-import { PHASE_LABELS, formatClock } from "@/lib/labels";
+import { formatClock } from "@/lib/labels";
 import { moveArt, moveFrames } from "@/lib/art";
 import MoveFrames from "@/components/k/MoveFrames";
 import { cn } from "@/lib/utils";
@@ -188,7 +188,7 @@ export default function Session() {
               ) : (
                 <div className="min-w-0 max-w-[560px]">
                   <p className="font-kmono text-[11px] uppercase tracking-[0.24em] text-k-mute">
-                    {PHASE_LABELS[current.phase]} · {current.position}
+                    {current.position}
                     {current.sets > 1 && (current.phase === "activate" || current.phase === "integrate") && ` · set ${current.set} of ${current.sets}`}
                   </p>
                   <h1 className="mt-2 font-kserif text-[34px] leading-[1.05] sm:text-[42px]">{current.name}</h1>
@@ -204,12 +204,12 @@ export default function Session() {
               {resting ? (
                 <div className="text-right">
                   <p className="font-kmono text-[11px] uppercase tracking-[0.24em] text-k-mute">Rest</p>
-                  <p className="mt-1 font-kserif text-[56px] leading-none tabular-nums sm:text-[64px]" aria-label={`${remaining} seconds of rest left`}>
+                  <p className="mt-1 font-kserif text-[56px] leading-none [font-variant-numeric:lining-nums_tabular-nums] sm:text-[64px]" aria-label={`${remaining} seconds of rest left`}>
                     {formatClock(remaining)}
                   </p>
                 </div>
               ) : (
-                <p className="font-kserif text-[56px] leading-none tabular-nums sm:text-[64px]" aria-label={`${remaining} seconds left`}>
+                <p className="font-kserif text-[56px] leading-none [font-variant-numeric:lining-nums_tabular-nums] sm:text-[64px]" aria-label={`${remaining} seconds left`}>
                   {formatClock(remaining)}
                 </p>
               )}
@@ -228,7 +228,6 @@ export default function Session() {
                   <Photo src={moveArt(it, true)} alt="" className="h-12 w-12 shrink-0 rounded-[8px]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] text-k-ink">{it.name}</span>
-                    <span className="font-kmono text-[10px] uppercase tracking-[0.2em] text-k-mute">{PHASE_LABELS[it.phase]}</span>
                   </span>
                   <span className="font-kmono text-[12px] text-k-soft">{formatClock(it.seconds)}</span>
                 </li>
