@@ -3,15 +3,23 @@ const base = import.meta.env.BASE_URL;
 const src = (name) => `${base}art/${name}.webp`;
 const sq = (name) => `${base}art/${name}-sq.webp`; // one pose, square crop
 
-export const MOVE_ART = {
-  "upper-back-roll": "upper-back-roll",
-  "hip-flexor-stretch": "half-kneeling",
-  "knee-to-chest": "knee-hug",
-  "cat-cow": "cat-cow",
-  "glute-bridge": "glute-bridge",
-  "dead-bug": "dead-bug",
-  "wall-posture-reset": "wall-posture",
-};
+// Move drawings in public/art/moves (Dec 28 set, four characters). Two-step moves have a start
+// frame (-a) and an end frame (-b); the player alternates between them.
+const SINGLE_MOVES = ["calf-roll", "chair-lat-stretch", "chest-ball-release", "childs-pose", "cross-body-shoulder-stretch", "diagonal-neck-stretch", "figure-four-stretch", "floor-cobra", "floor-crunch", "forearm-plank", "glute-release", "hip-flexor-stretch", "hip-front-release", "inner-thigh-roll", "knee-to-chest", "lat-roll", "leg-roll", "lying-hamstring-stretch", "neck-shoulder-massage", "prone-t", "prone-y", "roller-upper-back-extension", "seated-glute-stretch", "side-hip-stretch", "side-lunge-stretch", "side-lying-inner-thigh-lift", "side-neck-stretch", "skull-base-release", "sphinx-stretch", "standing-quad-stretch", "thigh-side-roll", "upper-back-roll", "wall-calf-stretch", "wall-chest-stretch"];
+const TWO_STEP_MOVES = ["band-hamstring-curl", "band-outward-rotation", "band-pull-down", "cat-cow", "chin-tuck", "clamshell", "dead-bug", "floor-angel", "glute-bridge", "lying-march", "single-leg-bridge", "toe-lifts", "wall-pushup-plus"];
+// Older drawings still used for moves not yet redrawn
+const OLD_MOVE_ART = { "wall-posture-reset": "wall-posture" };
+
+// All frames for a move, in order. Empty if there is no drawing yet.
+export function moveFrames(item) {
+  if (!item) return [];
+  if (item.swapped) return EASIER_ART[item.name] ? [src(EASIER_ART[item.name])] : [];
+  const id = item.moveId;
+  if (TWO_STEP_MOVES.includes(id)) return [`${base}art/moves/${id}-a.webp`, `${base}art/moves/${id}-b.webp`];
+  if (SINGLE_MOVES.includes(id)) return [`${base}art/moves/${id}.webp`];
+  if (OLD_MOVE_ART[id]) return [src(OLD_MOVE_ART[id])];
+  return [];
+}
 
 // Drawings for the easier versions, by easier-move name
 const EASIER_ART = {
@@ -20,12 +28,14 @@ const EASIER_ART = {
   "One knee at a time": "knee-hug",
 };
 
+// One picture for a move: the end frame of a two-step move, for thumbnails.
 export function moveArt(item, square = false) {
   if (!item) return null;
-  const pick = square ? sq : src;
-  if (item.swapped) return EASIER_ART[item.name] ? pick(EASIER_ART[item.name]) : null;
-  const name = MOVE_ART[item.moveId];
-  return name ? pick(name) : null;
+  if (item.swapped) return EASIER_ART[item.name] ? (square ? sq : src)(EASIER_ART[item.name]) : null;
+  const id = item.moveId;
+  if (!TWO_STEP_MOVES.includes(id) && !SINGLE_MOVES.includes(id) && OLD_MOVE_ART[id]) return (square ? sq : src)(OLD_MOVE_ART[id]);
+  const f = moveFrames(item);
+  return f.length ? f[f.length - 1] : null;
 }
 
 export const PRESET_ART = {

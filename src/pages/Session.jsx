@@ -6,7 +6,8 @@ import { Photo } from "@/components/k/ui";
 import HurtSheet from "@/components/session/HurtSheet";
 import { useFlow } from "@/lib/flow";
 import { PHASE_LABELS, formatClock } from "@/lib/labels";
-import { moveArt } from "@/lib/art";
+import { moveArt, moveFrames } from "@/lib/art";
+import MoveFrames from "@/components/k/MoveFrames";
 
 export default function Session() {
   const navigate = useNavigate();
@@ -101,7 +102,7 @@ export default function Session() {
   const left = Math.max(0, total - done);
   const isLast = index === items.length - 1;
   const upNext = items.slice(index + 1);
-  const art = moveArt(current);
+  const frames = moveFrames(current);
 
   return (
     <AppLayout collapseNav title="Workout player">
@@ -129,9 +130,9 @@ export default function Session() {
           </div>
 
           <div className="mt-5 flex flex-1 flex-col overflow-hidden rounded-[18px] border border-k-line bg-white">
-            <div className="relative flex-1 bg-[#FBFAF7]">
-              {art ? (
-                <img src={art} alt={current.name} className="absolute inset-0 h-full w-full object-contain" />
+            <div className={`relative flex-1 ${frames.length ? "bg-[#FCF6ED]" : "bg-[#FBFAF7]"}`}>
+              {frames.length ? (
+                <MoveFrames frames={frames} alt={current.name} paused={!running} className="absolute inset-0" />
               ) : (
                 <Photo label="Illustration coming soon" className="absolute inset-0 rounded-none border-0" />
               )}

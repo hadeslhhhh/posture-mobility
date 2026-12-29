@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { LIBRARY } from "@/lib/library";
 import { AREA_LABELS, PATTERNS, PHASES } from "@/lib/labels";
-import { moveArt } from "@/lib/art";
+import { moveFrames } from "@/lib/art";
 import { MOVE_ZH, TWO_STEP } from "@/lib/movesZh";
 
 // Internal move list: every move in the library with all its tags, in Chinese or English.
@@ -98,10 +98,10 @@ export default function Admin() {
   }, []);
 
   const rows = useMemo(
-    () => LIBRARY.map((m) => ({ m, z: MOVE_ZH[m.id] || [], img: moveArt({ moveId: m.id }), two: TWO_STEP.has(m.id) })),
+    () => LIBRARY.map((m) => ({ m, z: MOVE_ZH[m.id] || [], img: moveFrames({ moveId: m.id }), two: TWO_STEP.has(m.id) })),
     []
   );
-  const withArt = rows.filter((r) => r.img).length;
+  const withArt = rows.filter((r) => r.img.length).length;
 
   const L = (kind, key, en) => (zh ? ZH[kind][key] || key : en || key);
   const phaseName = (id) => L("phase", id, PHASES.find((p) => p.id === id)?.label);
@@ -110,8 +110,8 @@ export default function Admin() {
   const shown = rows.filter(({ m, z, img }) => {
     if (phase !== "all" && m.phase !== phase) return false;
     if (area !== "all" && !m.areas.includes(area)) return false;
-    if (art === "has" && !img) return false;
-    if (art === "missing" && img) return false;
+    if (art === "has" && !img.length) return false;
+    if (art === "missing" && img.length) return false;
     const s = q.trim().toLowerCase();
     return !s || [m.id, m.name, m.cue, z[0], z[1]].some((x) => x && x.toLowerCase().includes(s));
   });
@@ -198,9 +198,20 @@ export default function Admin() {
             <ul className="mt-4 grid gap-3 md:grid-cols-2">
               {g.items.map(({ m, z, img, two }) => (
                 <li key={m.id} className="overflow-hidden rounded-[14px] border border-k-line bg-white">
-                  <div className="relative grid aspect-[2/1] place-items-center overflow-hidden border-b border-k-line bg-[#FBFAF7]">
-                    {img ? (
-                      <img src={img} alt={m.name} className="absolute inset-0 h-full w-full object-contain" loading="lazy" />
+                  <div className="relative grid aspect-[2/1] place-items-center overflow-hidden border-b border-k-line bg-[#FCF6ED]">
+                    {img.length > 1 ? (
+                      <div className="absolute inset-0 grid grid-cols-2 gap-px bg-k-line">
+                        {img.map((f, n) => (
+                          <div key={f} className="relative bg-[#FCF6ED]">
+                            <img src={f} alt={n === 0 ? m.name : ""} className="absolute inset-0 h-full w-full object-contain" loading="lazy" />
+                            <span className="absolute left-2 top-2 font-kmono text-[10px] uppercase tracking-[0.18em] text-k-mute">
+                              {n === 0 ? (zh ? "起始" : "start") : (zh ? "结束" : "end")}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : img.length ? (
+                      <img src={img[0]} alt={m.name} className="absolute inset-0 h-full w-full object-contain" loading="lazy" />
                     ) : (
                       <span className="font-kmono text-[11px] uppercase tracking-[0.2em] text-k-mute">
                         {t.noArt} · {two ? t.twoStep : t.single}
