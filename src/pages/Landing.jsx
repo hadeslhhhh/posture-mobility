@@ -2,13 +2,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button, Eyebrow, Photo } from "@/components/k/ui";
 import useStart from "@/components/k/useStart";
 import { useFlow } from "@/lib/flow";
-import { ART } from "@/lib/art";
+import { HOME_ART } from "@/lib/art";
 
 const STEPS = [
-  { n: "01", title: "Tell the coach", text: "A one-minute chat about how your body feels today.", photo: "coach chat on a phone" },
-  { n: "02", title: "Safety first", text: "If something needs a doctor, we say so before you move.", photo: "seated on a mat", art: ART.safety },
-  { n: "03", title: "Your workout", text: "15 to 60 minutes on a mat, built around today.", photo: "mat workout", art: ART.workout },
-  { n: "04", title: "See it get easier", text: "Your journal tracks how you feel after every session.", photo: "handwritten journal page" },
+  { n: "01", title: "Tell the coach", text: "A one-minute chat about how your body feels today.", photo: "Person on a mat chatting with the coach on her phone", art: HOME_ART.coach },
+  { n: "02", title: "Safety first", text: "If something needs a doctor, we say so before you move.", photo: "Checklist with two ticks and one warning mark", art: HOME_ART.safety },
+  { n: "03", title: "Your workout", text: "15 to 60 minutes on a mat, built around today.", photo: "Person doing a dead bug on a mat", art: HOME_ART.workout },
+  { n: "04", title: "See it get easier", text: "Your journal tracks how you feel after every session.", photo: "Journal page with a line that climbs", art: HOME_ART.journal },
 ];
 
 // Positions of the four steps along the arc (desktop only; phones get a simple grid).
@@ -19,7 +19,7 @@ const ARC_POS = [
   { left: "89%", top: 180 },
 ];
 
-// Round picture for each step. Steps 1 and 4 have no drawing yet, so they get a small chat / chart icon.
+// Round picture for each step (all four have drawings; the icon fallbacks stay for safety).
 function StepArt({ step }) {
   const ring = "mx-auto grid h-[150px] w-[150px] place-items-center overflow-hidden rounded-full border-[6px] border-k-bg shadow-[0_0_0_1px_#E6E8E3,0_20px_40px_-26px_rgba(26,36,34,0.5)]";
   if (step.art) {
@@ -115,7 +115,7 @@ export default function Landing() {
               Mat · 15 min
             </span>
             <div className="rotate-[1.2deg] rounded-[16px] border border-k-line bg-white p-3 shadow-[0_24px_50px_-28px_rgba(43,39,35,0.45)]">
-              <Photo src={ART.hero} alt="Person doing cat-cow on a mat" className="aspect-[4/3] w-full" />
+              <Photo src={HOME_ART.hero} alt="A person hunched at a desk, then standing tall on a mat with arms up" className="aspect-[4/3] w-full" />
             </div>
           </div>
         </section>
@@ -158,7 +158,7 @@ export default function Landing() {
           <div className="relative mx-auto grid max-w-[1120px] items-center gap-14 px-5 py-20 sm:px-8 md:grid-cols-[1fr_1.1fr] md:py-24">
             <div className="mx-auto w-full max-w-[420px]">
               <div className="aspect-square overflow-hidden rounded-[22px] bg-[#FBFAF7]">
-                <img src={ART.hardware} alt="Sensor mat and motion camera on a tripod" className="h-full w-full object-cover" />
+                <img src={HOME_ART.hardware} alt="Person in a glute bridge on the sensor mat, with the motion camera beside the mat" className="h-full w-full object-cover" />
               </div>
             </div>
             <div>
