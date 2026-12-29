@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copy-mediapipe-wasm.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-mediapipe-wasm.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -14,6 +16,7 @@
     "@fontsource/inter": "^6.0.1",
     "@fontsource/jetbrains-mono": "^6.0.1",
     "@fontsource/public-sans": "^6.0.1",
+    "@mediapipe/tasks-vision": "^1.5.0",
     "clsx": "^2.1.1",
     "framer-motion": "^11.16.4",
     "lucide-react": "^0.475.0",

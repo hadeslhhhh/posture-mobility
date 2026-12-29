@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Pause, Play, SkipForward, Volume2, VolumeX } from "lucide-react";
+import { Camera, Check, Pause, Play, ShieldCheck, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 import AppLayout from "@/components/k/AppLayout";
 import { Photo } from "@/components/k/ui";
 import HurtSheet from "@/components/session/HurtSheet";
@@ -9,6 +9,8 @@ import { PHASE_LABELS, formatClock } from "@/lib/labels";
 import { moveArt, moveFrames } from "@/lib/art";
 import MoveFrames from "@/components/k/MoveFrames";
 import { cn } from "@/lib/utils";
+import PoseOverlay from "@/components/k/PoseOverlay";
+import useFormCheck from "@/lib/pose/useFormCheck";
 
 export default function Session() {
   const navigate = useNavigate();
@@ -20,6 +22,19 @@ export default function Session() {
   const [voice, setVoice] = useState(prefs?.voice !== false);
   const [hurtOpen, setHurtOpen] = useState(false);
   const events = useRef([]);
+  // Form check: the camera compares the user's pose with the move's drawing. Not for release
+  // (rolling) moves or rest. Once turned on it stays on from move to move until turned off.
+  const step = items[index];
+  const checkable = step && step.phase !== "rest" && step.phase !== "release" ? step.moveId : null;
+  const fc = useFormCheck(checkable);
+  const [formOn, setFormOn] = useState(false);
+  const [camAspect, setCamAspect] = useState(4 / 3);
+  useEffect(() => {
+    if (formOn && checkable && fc.status === "idle") fc.start();
+  }, [formOn, checkable, fc.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (fc.status === "denied" || fc.status === "error" || fc.status === "unsupported") setFormOn(false);
+  }, [fc.status]);
   const started = useRef(false);
   const finished = useRef(false);
 
@@ -122,6 +137,30 @@ export default function Session() {
           </div>
 
           <div className="mt-5 flex flex-1 flex-col overflow-hidden rounded-[18px] border border-k-line bg-white">
+            {formOn && checkable ? (
+              <div className="grid grid-cols-2 gap-px bg-k-line">
+                <div className="relative bg-[#FCF6ED]" style={{ aspectRatio: camAspect }}>
+                  <img src={moveArt(current)} alt={current.name} className="absolute inset-0 h-full w-full object-contain" />
+                  <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 font-kmono text-[10px] uppercase tracking-[0.18em] text-k-aquaInk">Target</span>
+                </div>
+                <div className="relative overflow-hidden bg-[#3A3A38]" style={{ aspectRatio: camAspect }}>
+                  <video
+                    ref={fc.videoRef}
+                    playsInline
+                    muted
+                    onLoadedMetadata={(e) => e.currentTarget.videoWidth && setCamAspect(e.currentTarget.videoWidth / e.currentTarget.videoHeight)}
+                    className="absolute inset-0 h-full w-full -scale-x-100 object-cover"
+                  />
+                  <PoseOverlay lm={fc.userLm} mirror color={fc.correct ? "#2A9D8F" : "#E07A5F"} />
+                  <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 font-kmono text-[10px] uppercase tracking-[0.18em] text-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#E5484D]" /> You
+                  </span>
+                  {fc.status === "loading" && (
+                    <p className="absolute inset-0 grid place-items-center px-4 text-center text-[13px] text-white/85">Starting the camera…</p>
+                  )}
+                </div>
+              </div>
+            ) : (
             <div className={`relative flex-1 ${frames.length ? "bg-[#FCF6ED]" : "bg-[#FBFAF7]"}`}>
               {frames.length ? (
                 <MoveFrames frames={frames} alt={shown.name} paused={!running || resting} className={cn("absolute inset-0", resting && "opacity-60")} />
@@ -130,6 +169,7 @@ export default function Session() {
               )}
               <div className="relative aspect-[16/9] lg:aspect-auto" />
             </div>
+            )}
             <div className="flex flex-wrap items-end justify-between gap-4 border-t border-k-line px-6 py-5 sm:px-7">
               {resting ? (
                 <div className="min-w-0 max-w-[560px]">
@@ -171,6 +211,7 @@ export default function Session() {
                 </p>
               )}
             </div>
+            {checkable && !resting && <FormCheckBar on={formOn} fc={fc} onStart={() => setFormOn(true)} onStop={() => { setFormOn(false); fc.stop(); }} />}
           </div>
           {!resting && <p className="mt-4 text-[14px] text-k-mute">For: {current.why}</p>}
         </div>
@@ -218,3 +259,42 @@ export default function Session() {
   );
 }
 
+
+// Under the move: the "Check my form" button, or while the camera is on, the verdict and a way
+// to turn it off.
+function FormCheckBar({ on, fc, onStart, onStop }) {
+  if (!on) {
+    return (
+      <div className="border-t border-k-line px-6 py-3.5 sm:px-7">
+        <button type="button" onClick={onStart} className="inline-flex items-center gap-2 rounded-full border border-k-line bg-white px-4 py-2.5 text-[14px] text-k-ink hover:border-k-mute">
+          <Camera className="h-4 w-4" strokeWidth={1.7} /> Check my form
+        </button>
+        {fc.status === "denied" && <p className="mt-2 text-[13px] text-[#9A4A1F]">Camera access is blocked. Allow it in your browser settings to use the form check.</p>}
+        {(fc.status === "error" || fc.status === "unsupported") && <p className="mt-2 text-[13px] text-[#9A4A1F]">The form check couldn’t start on this device.</p>}
+      </div>
+    );
+  }
+  const r = fc.result;
+  const ok = fc.correct;
+  return (
+    <div className="border-t border-k-line px-6 py-4 sm:px-7">
+      <div className={`flex items-start gap-3 rounded-[12px] px-3.5 py-3 ${ok ? "bg-[#E6F4EF] text-[#1F6B5C]" : "bg-[#FDF0E6] text-[#9A4A1F]"}`} aria-live="polite">
+        <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full ${ok ? "bg-[#2A9D8F]" : "bg-[#E07A5F]"} text-white`}>
+          {ok ? <Check className="h-3.5 w-3.5" strokeWidth={2.4} /> : <X className="h-3.5 w-3.5" strokeWidth={2.4} />}
+        </span>
+        <p className="min-w-0 flex-1 text-[15px] font-medium">
+          {ok ? "Looks right. Hold it there." : r?.match ? "Looks right. Hold it…" : r?.hint || "Get into the position in the picture, side-on to the camera."}
+        </p>
+        {r && <span className="shrink-0 font-kmono text-[12px]">{Math.round(r.score * 100)}%</span>}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-1.5 text-[12.5px] text-k-mute">
+          <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.7} /> Camera stays on your device. Nothing is recorded.
+        </p>
+        <button type="button" onClick={onStop} className="inline-flex items-center gap-1.5 text-[13.5px] text-k-soft underline underline-offset-4 hover:text-k-ink">
+          <Camera className="h-3.5 w-3.5" strokeWidth={1.7} /> Turn off camera
+        </button>
+      </div>
+    </div>
+  );
+}
