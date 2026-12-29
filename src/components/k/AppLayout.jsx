@@ -43,7 +43,7 @@ export default function AppLayout({ children, step, collapseNav = false, dark = 
 
   useEffect(() => setDrawer(false), [pathname]);
   useEffect(() => {
-    document.title = title ? `${title} — Kinetiq AI` : "Kinetiq AI";
+    document.title = "Kinetiq AI";
   }, [title]);
 
   const activeFor = (to) => (to === "/today" ? pathname === "/today" || pathname.startsWith("/checkin") || pathname.startsWith("/workout/") || pathname === "/workout" : pathname.startsWith(to));
