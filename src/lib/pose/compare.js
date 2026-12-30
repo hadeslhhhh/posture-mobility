@@ -28,8 +28,9 @@ export const JOINTS = [
 const SWAP = { lElbow: "rElbow", rElbow: "lElbow", lShoulder: "rShoulder", rShoulder: "lShoulder", lHip: "rHip", rHip: "lHip", lKnee: "rKnee", rKnee: "lKnee" };
 
 export const MIN_VIS = 0.5; // ignore points the model isn't sure it can see
-export const JOINT_OK = 25; // degrees a joint may be off and still count as right
-export const MATCH_SCORE = 0.8; // overall similarity needed for "correct"
+export const JOINT_OK = 28; // degrees a joint may be off and still count as right
+export const MATCH_SCORE = 0.75; // overall similarity needed for "correct"
+const TRUNK_OK = 33;
 const TRUNK_WEIGHT = 1.5;
 
 const deg = (r) => (r * 180) / Math.PI;
@@ -111,25 +112,37 @@ export function comparePose(userLm, refLm, { userAspect = 1, refAspect = 1 } = {
   if (best.joints < Math.max(2, Math.ceil(needed * 0.6))) {
     return { score: 0, match: false, hint: "Step back so the camera can see your whole body.", diffs: best.diffs, mirrored: best.mirrored };
   }
-  const worst = best.diffs.filter((d) => Math.abs(d.diff) > JOINT_OK).sort((a, b) => Math.abs(b.diff) * b.weight - Math.abs(a.diff) * a.weight);
-  const trunkOff = best.trunkDiff != null && best.trunkDiff > 30;
+  const ranked = [...best.diffs].sort((a,b) => Math.abs(b.diff)*b.weight - Math.abs(a.diff)*a.weight);
+  const worst = ranked.filter(d => Math.abs(d.diff) > JOINT_OK);
+  const trunkOff = best.trunkDiff != null && best.trunkDiff > TRUNK_OK;
   const match = best.score >= MATCH_SCORE && !worst.length && !trunkOff;
   // Undo the scoring swap before drawing or speaking about the user's own joints.
-  const corrections = worst.map(d => best.mirrored
+  const corrections = ranked.map(d => best.mirrored
     ? { ...d, ...JOINTS.find(j => j.id === SWAP[d.id]) } : d);
-  const errors = { joints: corrections.map(d => d.pts), trunk: trunkOff };
+  const errors = { joints: corrections.filter(d => Math.abs(d.diff) > JOINT_OK).map(d => d.pts), trunk: trunkOff };
   return { score: best.score, match, errors, hint: match ? null : hintFor(corrections, best, user, ref), diffs: best.diffs, mirrored: best.mirrored };
 }
 
 // One short instruction for the biggest problem.
-function hintFor(worst, best, user, ref) {
-  if (best.trunkDiff != null && best.trunkDiff > 60) return "Get into the starting position shown in the picture.";
-  if (ref.span != null && user.span != null && ref.span < 0.45 && user.span > 0.8) return "Turn so your side faces the camera, like the picture.";
-  if (best.trunkDiff != null && best.trunkDiff > 30) return "Tilt your body to match the angle in the picture.";
-  if (!worst.length) return "Almost there. Hold the position a little more like the picture.";
-  const top = worst[0];
+function hintFor(ranked, best, user, ref) {
+  const top = ranked.find(d => Math.abs(d.diff) > JOINT_OK) || ranked[0];
+  // Overall similarity can fall below the threshold even when no single joint is red.
+  if (best.trunkDiff > TRUNK_OK || best.trunkDiff > Math.abs(top.diff)) {
+    const unit = ({x,y,z}) => {
+      const length = Math.hypot(x,y,z) || 1;
+      return {y:y/length, z:z/length};
+    };
+    const actual = unit(user.trunk.direction);
+    const goal = unit(ref.trunk.direction);
+    const dy = goal.y - actual.y, dz = goal.z - actual.z;
+    if (Math.abs(dz) > Math.abs(dy) && Math.abs(dz) > .15)
+      return dz < 0 ? "Move your shoulders closer to the camera." : "Move your shoulders farther from the camera.";
+    if (Math.abs(dy) > .08)
+      return dy < 0 ? "Raise your shoulders relative to your hips." : "Lower your shoulders relative to your hips.";
+    return "Turn your torso sideways to the camera.";
+  }
   // Both sides off the same way: one instruction for both.
-  const pair = worst.find((d) => d !== top && d.part === top.part && Math.sign(d.diff) === Math.sign(top.diff));
+  const pair = ranked.find((d) => d !== top && Math.abs(d.diff) >= Math.min(JOINT_OK, Math.abs(top.diff)*.75) && d.part === top.part && Math.sign(d.diff) === Math.sign(top.diff));
   const side = pair ? "" : `${top.side} `;
   const name = pair ? { elbow: "elbows", shoulder: "arms", hip: "hips", knee: "knees" }[top.part] : { elbow: "elbow", shoulder: "arm", hip: "hip", knee: "knee" }[top.part];
   const more = top.diff > 0; // user's joint is straighter / more open than the picture
@@ -142,9 +155,9 @@ function hintFor(worst, best, user, ref) {
     case "hip":
       // Lying on the back or front (trunk near horizontal) with hips too bent: the hips are low.
       if (!more && Math.abs(Math.abs(ref.trunk.angle) - 90) < 35) return "Lift your hips higher.";
-      return more ? `Bend more at your ${side}${name}.` : `Open up your ${side}${name}: bring your body and thigh further apart.`;
+      return more ? `Bend more at your ${side}${name}.` : `Move your ${side}${pair ? "thighs" : "thigh"} farther from your torso.`;
     default:
-      return "Match the picture a little more closely.";
+      return "Keep your shoulders and hips in view.";
   }
 }
 

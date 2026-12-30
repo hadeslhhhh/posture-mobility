@@ -1,3 +1,4 @@
+import { drawOutline } from "./outline";
 import { createTracker } from "./tracking";
 // Live form check: the phone or laptop camera, MediaPipe Pose Landmarker Full running in the
 // browser, compared with the move's reference pose a few times a second.
@@ -27,6 +28,8 @@ async function getLandmarker() {
         baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
         runningMode: "VIDEO",
         numPoses: 3,
+        minPoseDetectionConfidence: 0.4,
+        minPosePresenceConfidence: 0.4,
         outputSegmentationMasks: true,
         minTrackingConfidence: 0.6,
       });
@@ -55,6 +58,7 @@ function average(frames) {
  * ref: the move's reference pose ({ frame, lm, aspect }) or null if this move has none
  */
 export default function useFormCheck(moveId) {
+  const outlineRef = useRef(null);
   const videoRef = useRef(null);
   const generation = useRef(0);
   const streamRef = useRef(null);
@@ -70,14 +74,15 @@ export default function useFormCheck(moveId) {
 
   const tracker = useRef(null);
   const [tracking, setTracking] = useState("searching");
-  const clearScore = useCallback(() => {
+  const clearScore = useCallback((preview = null) => {
     history.current = [];
     matchedSince.current = 0;
     setResult(null);
     setCorrect(false);
-    setUserLm(null);
+    drawOutline(outlineRef.current, null);
+    setUserLm(preview);
   }, []);
-  const relock = useCallback(() => {
+  const resetTracker = useCallback(() => {
     tracker.current = createTracker();
     setTracking("searching");
     clearScore();
@@ -88,15 +93,15 @@ export default function useFormCheck(moveId) {
     cancelAnimationFrame(rafRef.current);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
-    relock();
+    resetTracker();
     setStatus("idle");
-  }, [relock]);
+  }, [resetTracker]);
 
   const start = useCallback(async () => {
     if (!ref) return;
     if (!navigator.mediaDevices?.getUserMedia) return setStatus("unsupported");
     const token = ++generation.current;
-    relock();
+    resetTracker();
     setStatus("loading");
     let stream;
     try {
@@ -124,7 +129,11 @@ export default function useFormCheck(moveId) {
       const { status, target } = tracker.current(out.landmarks, out.segmentationMasks, now);
       const world = target && out.worldLandmarks?.[target.index];
       setTracking(target && !world ? "paused" : status);
-      if (!world) return clearScore();
+      if (!world) {
+        const preview = status === "partial" || status === "acquiring";
+        return clearScore(preview ? out.landmarks[0].map(p => [p.x,p.y,p.visibility ?? 0]) : null);
+      }
+      drawOutline(outlineRef.current, out.segmentationMasks?.[target.index]);
       const pose = out.landmarks[target.index];
       const points = world.map((p, i) => [p.x, p.y, p.z, p.visibility ?? pose[i].visibility ?? 0]);
       history.current = [...history.current, points].slice(-SMOOTH_FRAMES);
@@ -163,9 +172,9 @@ export default function useFormCheck(moveId) {
       }
     };
     loop();
-  }, [ref, stop, relock, clearScore]);
+  }, [ref, stop, resetTracker, clearScore]);
 
   useEffect(() => stop, [stop, moveId]); // release the camera when the move changes or the page closes
 
-  return { tracking, relock, videoRef, start, stop, status, result, correct, userLm, ref, available: !!ref };
+  return { tracking, outlineRef, videoRef, start, stop, status, result, correct, userLm, ref, available: !!ref };
 }

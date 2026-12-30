@@ -139,7 +139,7 @@ export default function Session() {
 
           <VoiceCoach enabled={voice} active={running && !hurtOpen} cue={index}
             move={resting ? "Take a rest." : current.name} remaining={remaining}
-            camera={formOn && fc.status === "running"} result={fc.result} correct={fc.correct} />
+            camera={formOn && fc.status === "running" && fc.tracking === "locked"} result={fc.result} correct={fc.correct} />
           {resting ? (
             <RestPanel remaining={remaining} total={current.seconds} next={shown} />
           ) : (

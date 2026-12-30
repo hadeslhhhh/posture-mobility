@@ -59,15 +59,28 @@ export default function VoiceCoach({ enabled, active, move, cue, remaining, came
     if (!camera) return;
     return stop;
   }, [camera, stop]);
-  const hint = correct ? "Great form. Hold it there." : result?.hint;
+  const hint = result?.hint;
+  const held = useRef(false);
+  useEffect(() => {
+    held.current = false;
+  }, [cue, camera]);
+  useEffect(() => {
+    if (!correct) {
+      held.current = false;
+      return;
+    }
+    if (!on || !camera || held.current) return;
+    held.current = true;
+    speak.current("Hold.");
+  }, [on, camera, correct, cue]);
   const countdown = remaining != null && remaining <= 3;
   useEffect(() => {
-    if (!on || !camera || !hint || countdown) return;
+    if (!on || !camera || correct || !hint || countdown) return;
     // Only announce stable changes, with space between instructions.
     const timer = setTimeout(() => speak.current(hint),
-      Math.max(correct ? 150 : 900, last.current + (correct ? 2200 : 4500) - Date.now()));
+      Math.max(900, last.current + 4500 - Date.now()));
     return () => clearTimeout(timer);
-  }, [on, camera, hint, correct, countdown, cue, choice]);
+  }, [on, camera, hint, correct, countdown, cue]);
   if (!synth || !window.SpeechSynthesisUtterance) return <p>Voice guidance unavailable in this browser.</p>;
   return <div className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
     <label>English voice{" "}
@@ -84,7 +97,7 @@ export default function VoiceCoach({ enabled, active, move, cue, remaining, came
         </optgroup>
       </select>
     </label>
-    <button type="button" className="rounded-full border px-4 py-2" onClick={() => say("Great form. Hold this position for three seconds.")}>Preview</button>
+    <button type="button" className="rounded-full border px-4 py-2" onClick={() => say("Bend your left knee a little.")}>Preview</button>
     {(error || !find(choice)) && <small role="status">{error || "Requested voice unavailable. Using default English."}</small>}
   </div>;
 }
